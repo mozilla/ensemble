@@ -22,8 +22,8 @@ it('Puts the page shell inside #root, and refuses an index.html without an empty
     expect(() => transformIndexHtml('<body><div id="app"></div></body>')).toThrow('<div id="root"></div>');
 });
 
-const chunk = (fileName, { name = fileName.replace(/^assets\/|\.js$/g, ''), imports = [], dynamicImports = [], css = [], isEntry = false } = {}) => ({
-    type: 'chunk', fileName, name, isEntry, imports, dynamicImports, viteMetadata: { importedCss: new Set(css) },
+const chunk = (fileName, { name: chunkName = fileName.replace(/^assets\/|\.js$/g, ''), imports = [], dynamicImports = [], css = [], isEntry = false } = {}) => ({
+    type: 'chunk', fileName, name: chunkName, isEntry, imports, dynamicImports, viteMetadata: { importedCss: new Set(css) },
 });
 
 const bundle = Object.fromEntries([
