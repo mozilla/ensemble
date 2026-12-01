@@ -18,7 +18,9 @@ export function preloadTags(bundle) {
         chunks.add(fileName);
         bundle[fileName].imports.forEach(add);
     };
-    entry.dynamicImports.forEach(add);
+    entry.dynamicImports
+        .filter(fileName => bundle[fileName].name !== 'measure')
+        .forEach(add);
 
     const link = attrs => ({ tag: 'link', attrs: { ...attrs, crossorigin: true }, injectTo: 'head' });
     return [
@@ -31,9 +33,8 @@ export function preloadTags(bundle) {
 
 const escapeHtml = text => text.replace(/[&<>"]/g, character => `&#${character.charCodeAt(0)};`);
 
-// The header and an empty main, as views/Application.jsx first renders them, so
-// that the page has something to show before the scripts arrive. React replaces
-// it with its own copy on its first render. It has its own class rather than
+// A copy of the header and a placeholder main, so that the page has something
+// to show before the scripts arrive. React replaces it with its own render. It has its own class rather than
 // #application, whose presence tells the tests that React has rendered.
 export function shellHtml(dashboards) {
     const links = [

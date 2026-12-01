@@ -35,8 +35,7 @@ for (const width of [375, 1280]) {
         await page.evaluate(() => document.fonts.ready);
         const rendered = await headerBoxes(page);
 
-        // The development server adds the styles with the scripts, so swap the
-        // copy back in once they're on the page.
+        // React has already replaced the shell, so swap the copy back in.
         await page.evaluate(markup => {
             document.getElementById('root').innerHTML = markup;
         }, shell);

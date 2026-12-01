@@ -22,20 +22,21 @@ it('Puts the page shell inside #root, and refuses an index.html without an empty
     expect(() => transformIndexHtml('<body><div id="app"></div></body>')).toThrow('<div id="root"></div>');
 });
 
-const chunk = (fileName, { imports = [], dynamicImports = [], css = [], isEntry = false } = {}) => ({
-    type: 'chunk', fileName, isEntry, imports, dynamicImports, viteMetadata: { importedCss: new Set(css) },
+const chunk = (fileName, { name = fileName.replace(/^assets\/|\.js$/g, ''), imports = [], dynamicImports = [], css = [], isEntry = false } = {}) => ({
+    type: 'chunk', fileName, name, isEntry, imports, dynamicImports, viteMetadata: { importedCss: new Set(css) },
 });
 
 const bundle = Object.fromEntries([
-    chunk('assets/index.js', { isEntry: true, css: ['assets/index.css'], dynamicImports: ['assets/Home.js', 'assets/Dashboard.js'] }),
+    chunk('assets/index.js', { isEntry: true, css: ['assets/index.css'], dynamicImports: ['assets/Home.js', 'assets/Dashboard.js', 'assets/measure.js'] }),
     chunk('assets/Home.js', { imports: ['assets/index.js', 'assets/Header.js'], css: ['assets/Home.css'] }),
     chunk('assets/Dashboard.js', { imports: ['assets/index.js', 'assets/Header.js'], dynamicImports: ['assets/Chart.js'] }),
     chunk('assets/Header.js', { imports: ['assets/index.js'], css: ['assets/Header.css'] }),
+    chunk('assets/measure.js'),
     chunk('assets/Chart.js', { imports: ['assets/Dashboard.js'], css: ['assets/Chart.css'] }),
     { type: 'asset', fileName: 'assets/Home.css' },
 ].map(file => [file.fileName, file]));
 
-it('Preloads the routes\' chunks, what they import, and their styles, but not the entry or the chart code', () => {
+it('Preloads the routes\' chunks, what they import, and their styles, but not the entry, the chart code or the analytics', () => {
     expect(preloadTags(bundle).map(({ attrs }) => attrs)).toEqual([
         { rel: 'modulepreload', href: '/assets/Home.js', crossorigin: true },
         { rel: 'modulepreload', href: '/assets/Header.js', crossorigin: true },
