@@ -46,6 +46,10 @@ export default class extends React.Component {
         this.arrowIgnoreThreshold = 4;
 
         this.parentNode = null;
+
+        // The segment whose label and arrow show, kept so that a resize
+        // redraw shows the one the reader chose.
+        this.shownItemId = null;
     }
 
     shouldComponentUpdate(nextProps) {
@@ -53,19 +57,40 @@ export default class extends React.Component {
     }
 
     componentDidMount() {
-        this.parentNode = document.querySelector('#application > main');
+        this.parentNode = this.ref.current.parentNode;
         this._setChartWidth();
         this._drawChart(this.props.data);
+        window.addEventListener('resize', this._onResize);
     }
 
     componentDidUpdate() {
+        // Segment ids follow the new data's order, so the choice doesn't
+        // carry over to another date.
+        this.shownItemId = null;
+
         // Clear the SVG before redrawing it
         this.svg.text('');
         this._drawChart(this.props.data);
     }
 
+    componentWillUnmount() {
+        window.removeEventListener('resize', this._onResize);
+        clearTimeout(this.resizeTimeout);
+    }
+
+    // A window drag fires dozens of resize events, so only redraw once they
+    // stop, and only if the bar's space changed width.
+    _onResize = () => {
+        clearTimeout(this.resizeTimeout);
+        this.resizeTimeout = setTimeout(this._handleResize, 150);
+    };
+
     _handleResize = () => {
+        const previousWidth = this.size.width;
         this._setChartWidth();
+        if (this.size.width === previousWidth) return;
+
+        this.svg.text('');
         this._drawChart(this.props.data);
     };
 
@@ -83,6 +108,7 @@ export default class extends React.Component {
 
     _drawChart = data => {
         const showBarItem = item => {
+            this.shownItemId = item.id;
             this.svg.selectAll('.bar-arrow').style('display', 'none');
             this.svg.selectAll('.bar-label').style('display', 'none');
 
@@ -148,16 +174,13 @@ export default class extends React.Component {
             .attr('height', this.size.barHeight)
             .style('fill', (d, i) => this.colors[i])
 
-            // Until a bar is hovered or clicked, show the first item of the bar chart.
-            .style('display', (d, i) => {
-                if (i === 0) {
-                    showBarItem(d);
-                }
-            })
-
             // Show the currently hovered or clicked bar's arrow and label.
             // d3-selection passes the event first and the bar's datum second.
             .on('mouseenter click', (mouseEvent, item) => showBarItem(item));
+
+        // Show the segment chosen before a resize redraw, or else the first.
+        const shownItem = data.find(item => item.id === this.shownItemId) || data[0];
+        if (shownItem) showBarItem(shownItem);
     };
 
     render() {

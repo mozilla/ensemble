@@ -2,6 +2,8 @@ const path = require('path');
 const fs = require('fs');
 const base = require('@playwright/test');
 
+const { dashboards } = require('../../src/config.json');
+
 
 // Recorded by scripts/recordPlaywrightFixtures.js, mirroring the URL paths
 // under datasetsPrefix.
@@ -33,6 +35,24 @@ function regionFallbackPath(filename) {
 // readFixture('hardware/index.json').
 function readFixture(relativePath) {
     return JSON.parse(fs.readFileSync(path.join(fixturesDirectory, relativePath), 'utf8'));
+}
+
+// A dashboard's recorded index.json as the page shows it: without the metrics
+// that src/config.json hides from that dashboard, or any section they leave
+// empty.
+function readDashboardFixture(dashboardKey) {
+    const index = readFixture(`${dashboardKey}/index.json`);
+    const hiddenMetrics = dashboards.find(dashboard => dashboard.key === dashboardKey).hiddenMetrics || [];
+    const isShown = slug => !hiddenMetrics.includes(slug);
+
+    return {
+        ...index,
+        metrics: index.metrics && index.metrics.filter(isShown),
+        summaryMetrics: index.summaryMetrics && index.summaryMetrics.filter(isShown),
+        sections: index.sections && index.sections
+            .map(section => ({ ...section, metrics: section.metrics.filter(isShown) }))
+            .filter(section => section.metrics.length > 0),
+    };
 }
 
 // A `test` whose page answers every data.firefox.com dataset request from the
@@ -96,4 +116,5 @@ module.exports = {
     test,
     expect: base.expect,
     readFixture,
+    readDashboardFixture,
 };

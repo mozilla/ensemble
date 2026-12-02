@@ -3,10 +3,19 @@
     display: none;
 }
 
-// The size SummaryMetric draws its bar at: as wide as main, up to 450px. main
-// is only narrower than 450px on small screens, where it is 95vw wide.
-.summary-metric-placeholder-bar {
-    height: 90px;
-    max-width: 95vw;
-    width: 450px;
+// SummaryMetric draws its bar as wide as this.
+.summary-metric {
+    max-width: 450px;
+    width: 100%;
+
+    // A segment's label is centred under it, so the first and last segments'
+    // labels can stick out.
+    svg {
+        overflow: visible;
+    }
+
+    .summary-metric-placeholder-bar {
+        height: 90px;
+        width: 100%;
+    }
 }

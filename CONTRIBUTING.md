@@ -185,9 +185,10 @@ on the props it received. Plain-markup views such as `views/DataTable` render fo
 `Chart.test.jsx` renders the real `views/Chart`, because Observable Plot draws real SVG in jsdom, and
 asserts on the drawn chart: `svg.scale('y').domain`, tick text, line strokes against legend colors,
 and the `chart-*` classes on each mark. jsdom can't hover, so the readout tests set `svg.value` and
-dispatch an `input` event, as Plot does. `SummaryMetric.test.jsx` renders the real d3 summary bar inside
-`<div id="application"><main>`, with `HTMLElement.prototype.offsetWidth` spied to 490: jsdom
-reports 0px, and at 490px the bar draws at its 450px maximum, so segment widths are predictable.
+dispatch an `input` event, as Plot does. `SummaryMetric.test.jsx` renders the real d3 summary bar,
+with `HTMLElement.prototype.offsetWidth` spied to 490: the bar sizes itself from its `.summary-metric`
+wrapper, which jsdom reports as 0px, and at 490px the bar draws at its 450px maximum, so segment
+widths are predictable.
 `Routes.test.jsx` renders `views/Application` inside `MemoryRouter` through a single `renderAt(path)`
 function, so a router upgrade changes one place. It wraps the app in react-helmet-async's `HelmetProvider`.
 Any test that renders a page with a `<Helmet>` needs that provider:

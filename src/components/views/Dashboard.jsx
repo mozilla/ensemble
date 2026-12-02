@@ -16,7 +16,7 @@ import './css/LabelledSelector.css';
 
 export default props => {
     let maybeSummaryMetrics = null;
-    if (props.summaryMetrics) {
+    if (props.summaryMetrics && props.summaryMetrics.length > 0) {
         const summaryMetricContainers = [];
         props.summaryMetrics.forEach(summaryMetricSlug => {
             summaryMetricContainers.push(
