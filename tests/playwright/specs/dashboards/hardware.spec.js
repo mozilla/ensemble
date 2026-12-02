@@ -26,9 +26,8 @@ test('Section titles and order are correct', async ({ page }) => {
     await expect(page.locator('#dashboard-sections .dashboard-section:nth-child(1) h4')).toHaveText('Graphics');
     await expect(page.locator('#dashboard-sections .dashboard-section:nth-child(2) h4')).toHaveText('Processor');
     await expect(page.locator('#dashboard-sections .dashboard-section:nth-child(3) h4')).toHaveText('Operating System');
-    await expect(page.locator('#dashboard-sections .dashboard-section:nth-child(4) h4')).toHaveText('Plugins');
 
-    await flagForUpdate(page, '#dashboard-sections .dashboard-section', 'sections in the hardware dashboard', 4);
+    await flagForUpdate(page, '#dashboard-sections .dashboard-section', 'sections in the hardware dashboard', 3);
 });
 
 test('Metric titles and order are correct', async ({ page }) => {
@@ -42,9 +41,8 @@ test('Metric titles and order are correct', async ({ page }) => {
     await metricTitleIsCorrect(page, '#dashboard-sections .dashboard-section:nth-child(3) #operating-system-metric-overview-1 h5', 'Operating System');
     await metricTitleIsCorrect(page, '#dashboard-sections .dashboard-section:nth-child(3) #operating-system-metric-overview-2 h5', 'Browsers by Architecture');
     await metricTitleIsCorrect(page, '#dashboard-sections .dashboard-section:nth-child(3) #operating-system-metric-overview-3 h5', 'Operating Systems by Architecture');
-    await metricTitleIsCorrect(page, '#dashboard-sections .dashboard-section:nth-child(4) #plugins-metric-overview-1 h5', 'Has Flash');
 
-    await flagForUpdate(page, '.metric-overview', 'metrics in the hardware dashboard', 11);
+    await flagForUpdate(page, '.metric-overview', 'metrics in the hardware dashboard', 10);
 });
 
 // Any drawn line counts: a population with a single data point draws a
@@ -81,8 +79,5 @@ test('Charts render', async ({ page }) => {
     await expect(page.locator('#operating-system-metric-overview-3 svg')).toBeVisible();
     await expect(page.locator('#operating-system-metric-overview-3 g.chart-line path').filter({ visible: true }).first()).toBeVisible();
 
-    await expect(page.locator('#plugins-metric-overview-1 svg')).toBeVisible();
-    await expect(page.locator('#plugins-metric-overview-1 g.chart-line path').filter({ visible: true }).first()).toBeVisible();
-
-    await flagForUpdate(page, '.chart', 'charts in the hardware dashboard', 11);
+    await flagForUpdate(page, '.chart', 'charts in the hardware dashboard', 10);
 });

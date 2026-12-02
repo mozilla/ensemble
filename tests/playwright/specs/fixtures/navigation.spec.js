@@ -1,4 +1,4 @@
-const { test, expect, readFixture } = require('../../fixtureData');
+const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
 const { holdRequests } = require('../../utils');
 
 
@@ -23,7 +23,7 @@ async function waitUntilShown(page, linkText) {
         return;
     }
 
-    const dashboard = readFixture(`${pages[linkText].split('/').at(-1)}/index.json`);
+    const dashboard = readDashboardFixture(pages[linkText].split('/').at(-1));
     const metricCount = dashboard.sections
         ? dashboard.sections.flatMap(section => section.metrics).length
         : dashboard.metrics.length;

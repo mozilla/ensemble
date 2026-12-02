@@ -107,3 +107,60 @@ it('A dashboard with one region shows no region selector and ignores the saved p
     expect(container.querySelector('#region-selector')).toBeNull();
     await waitFor(() => expect(requestedUrls()).toContain(`${source}/default/gpu-vendor/index.json`));
 });
+
+it('Metrics in hiddenMetrics are neither summarised nor charted, and a section they leave empty is dropped', async () => {
+    serveDashboard({
+        title: 'Hardware',
+        metrics: ['gpu-vendor', 'has-flash'],
+        summaryMetrics: ['gpu-vendor', 'has-flash'],
+        sections: [
+            { key: 'graphics', title: 'Graphics', metrics: ['gpu-vendor'] },
+            { key: 'plugins', title: 'Plugins', metrics: ['has-flash'] },
+        ],
+        dates: ['2026-01-04'],
+        categories: ['default'],
+    });
+
+    const { container } = render(<DashboardContainer source={source} hiddenMetrics={['has-flash']} />, { wrapper: HelmetProvider });
+
+    await waitFor(() => expect(container.querySelector('#dashboard-title')).toHaveTextContent('Hardware'));
+    expect([...container.querySelectorAll('.dashboard-section-title')].map(title => title.textContent)).toEqual(['Graphics']);
+    expect(container.querySelectorAll('#summary-metrics .summary-metric')).toHaveLength(1);
+    await waitFor(() => expect(requestedUrls()).toContain(`${source}/default/gpu-vendor/index.json`));
+    expect(new Set(requestedUrls())).toEqual(new Set([
+        `${source}/index.json`,
+        `${source}/default/gpu-vendor/index.json`,
+    ]));
+});
+
+it('When hiddenMetrics leaves no summary metrics, there is no Summary section', async () => {
+    serveDashboard({
+        title: 'Hardware',
+        metrics: ['gpu-vendor', 'has-flash'],
+        summaryMetrics: ['has-flash'],
+        dates: ['2026-01-04'],
+        categories: ['default'],
+    });
+
+    const { container } = render(<DashboardContainer source={source} hiddenMetrics={['has-flash']} />, { wrapper: HelmetProvider });
+
+    await waitFor(() => expect(container.querySelector('#dashboard-title')).toHaveTextContent('Hardware'));
+    expect(container.querySelector('#summary-metrics')).toBeNull();
+});
+
+it('A sectioned dashboard with no top-level metrics list still draws its sections', async () => {
+    serveDashboard({
+        title: 'Hardware',
+        sections: [
+            { key: 'graphics', title: 'Graphics', metrics: ['gpu-vendor', 'has-flash'] },
+        ],
+        dates: ['2026-01-04'],
+        categories: ['default'],
+    });
+
+    const { container } = render(<DashboardContainer source={source} hiddenMetrics={['has-flash']} />, { wrapper: HelmetProvider });
+
+    await waitFor(() => expect(container.querySelector('#dashboard-title')).toHaveTextContent('Hardware'));
+    expect([...container.querySelectorAll('.dashboard-section-title')].map(title => title.textContent)).toEqual(['Graphics']);
+    await waitFor(() => expect(requestedUrls()).toContain(`${source}/default/gpu-vendor/index.json`));
+});
