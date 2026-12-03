@@ -48,7 +48,9 @@ and the menu button's name), and its wording comes from the requester.
 - [x] (2026-12-03) Settled the open wording (back link to `/`, the menu button's name) and the
       footer order. Added the open phone menu and the footer from Figma's "System | Nav & Footer"
       section.
-- [ ] Milestone 1: tokens, type, and the white page card.
+- [x] (2026-12-03) Milestone 1: tokens, type, and the white page card. The colour tokens, type
+      mixins, `trim()` and `figma-gap()` are in `includes/lib.styl`, with a condensed Headline
+      fallback face. Charts and Hardware's summary bars size from `mainContentWidth()`.
 - [ ] Milestone 2: the header, at desktop widths.
 - [ ] Milestone 3: the footer, with Firefox first.
 - [ ] Milestone 4: the dashboard intro, metrics, chart panel, dropdowns and table.
@@ -84,13 +86,22 @@ and the menu button's name), and its wording comes from the requester.
   `text-box-trim: trim-both` with `text-box-edge: cap alphabetic`, so a "24px gap" runs from the
   baseline of one line to the cap height of the next. Without trimming, CSS line boxes add half
   the leading above and below each line, and the same margins look larger.
+- Observation: trimming text to its capitals would move the page when the Mozilla fonts arrive.
+  The fallback faces match the Mozilla fonts' widths, not their capitals: measured in Chromium,
+  Mozilla Text's and Headline's capitals are .69em tall, the Text fallback's .78em and the condensed
+  fallback's .51em. With `text-box` trimming every line to its capitals, the dashboard's lines move
+  by up to about 20px in total at the swap, far past `font-fallback.spec.js`'s 0.01 limit.
+  Evidence: a throwaway script that measured, in each face, the height of a span trimmed with
+  `text-box: trim-both cap alphabetic`.
+- Observation: condensed Mozilla Headline needs Arial Bold at `size-adjust: 70.55%` to match its
+  width. Measured as the first-load plan describes, with the dashboard's metric headings at 32px.
 - Observation: the design's chart stand-in is `#efeff1` at 40% opacity. Over white that is
   `#f9f9f9`, within one step of the `grey-1` token `#f9f9fb`.
 - Observation: the heading rule and the table rule come as SVGs in Figma. The heading rule is a
   2px `#e8e8e8` line. The rule under the table header is a 1px black line.
 - Observation: the body text is weight 200 today (`body` in `Application.styl`), not 400.
 - Observation: stylint runs with `valid: true`, so it rejects any property it doesn't know unless
-  it is listed in `customProperties` in `.stylintrc`. `text-box` is not listed.
+  it is listed in `customProperties` in `.stylintrc`.
 - Observation: the deploy copies one `index.html` to every route path, so the header copy in it
   (the "shell", see `Context and Orientation`) can't know which page it is on. It can't mark the
   current link.
@@ -148,12 +159,21 @@ and the menu button's name), and its wording comes from the requester.
   Rationale: keeps the keyboard, screen reader and phone behaviour the browser provides. The
   requester agreed.
   Date/Author: 2026-12-03, requester.
-- Decision: use Figma's spacing values as they are, with `text-box: trim-both cap alphabetic` on
-  the text that has it in Figma. This is an exception to the rule that `src/` uses only Baseline
-  Widely available features, and `CONTRIBUTING.md` records it as one.
-  Rationale: browsers without `text-box` ignore it and show slightly larger gaps. Nothing breaks.
-  The requester accepted that as progressive enhancement.
+- Decision: no `text-box` trimming. Turn each Figma gap between lines of text into a CSS margin
+  with `figma-gap()` in `includes/lib.styl`, which subtracts the part of each line's box that Figma
+  doesn't count, worked out by `trim()` from the Mozilla fonts' metrics.
+  Rationale: this replaces the earlier decision to use `text-box: trim-both cap alphabetic` as
+  progressive enhancement. Trimming moves the text when the fonts swap (see Surprises), which
+  `font-fallback.spec.js` fails. With margins the gaps are exact in the Mozilla fonts, and the
+  fallback fonts only differ in where the capitals sit inside an unchanged line box. The requester
+  chose it.
   Date/Author: 2026-12-03, requester.
+- Decision: the footer-at-the-bottom check in `footer.spec.js` uses a 1280×1000 window, not
+  1280×900.
+  Rationale: the card's 80px top and bottom padding make Contact 933px tall at 1280px, so it is no
+  longer shorter than a 900px window, which is what the check needs. Milestone 3 checks the height
+  again once the footer changes.
+  Date/Author: 2026-12-03, Claude.
 - Decision: rename `src/components/decorators/withNextButton.jsx` to `withPageButtons.jsx`, and
   `src/components/views/NextButton.jsx` to `PageButtons.jsx`. The forward link keeps its
   `.next-button` class.
@@ -275,8 +295,9 @@ rule there are 16px. Paragraphs are 16px apart. The white card under the header 
 
 **Stylus.** The styles are Stylus files in `src/components/views/styl/`, one per component, plus
 `Application.styl` for global rules and `includes/lib.styl` for shared variables (breakpoints
-`$base-tablet` at 550px and `$base-desktop` at 1200px, link colours, `$dark-purple` and the font
-stacks). The `stylus` CLI compiles them to `src/components/views/css/`, which is gitignored. Run
+`$base-tablet` at 550px and `$base-desktop` at 1200px, link colours, the design's colour tokens,
+the font stacks and the column paddings) and mixins (one per type style, plus `trim()` and
+`figma-gap()`, which convert Figma's gaps between lines of text to margins). The `stylus` CLI compiles them to `src/components/views/css/`, which is gitignored. Run
 `npm run build:css` before Vitest on a fresh clone, or the CSS imports fail. Never edit `css/`.
 stylint enforces the brackets-and-semicolons dialect, single quotes, `.5` rather than `0.5`, `0`
 rather than `0px`, and no `*` selector. Its `valid: true` rule rejects any property missing from
@@ -342,8 +363,8 @@ rounded bottom corners over dark purple, in a 934px column.
 
 1. In `src/components/views/styl/includes/lib.styl`, add the colour tokens above as Stylus
    variables named after Figma (`$black-4`, `$grey-1`, and so on). `$dark-purple` already exists.
-2. In `.stylintrc`, add `text-box` to `customProperties`. Add any other property stylint rejects
-   in later milestones the same way (`appearance` is a likely one).
+2. If stylint rejects a property in this or a later milestone, add it to `customProperties` in
+   `.stylintrc` (`appearance` is a likely one).
 3. In `Application.styl`, set `body` to Mozilla Text 400, 16px / 1.4, colour `$black-2`. Replace
    the global `p, span` rule (28px lines, 10px margins, 1.1rem from 550px) with 16px / 1.4 and
    16px between paragraphs. Leave `span` out of it: a global margin on every `span` is why
@@ -358,7 +379,7 @@ rounded bottom corners over dark purple, in a 934px column.
    side padding, `unquote('max(16px, calc((100% - 1408px) / 2))')`, so it sits in a centred box at
    most 1440px wide with 16px inside each edge.
 6. Add `mainContentWidth()` to `src/lib/utils.js`. It returns the width of `#application > main`
-   without its side padding (`clientWidth` minus the computed left and right padding), or `null`
+   without its side padding (`offsetWidth` minus the computed left and right padding), or `null`
    if there is no `main`.
 7. In `ChartContainer.jsx`, change `getChartSize()` to use `mainContentWidth()` in place of
    `this.parentNode.offsetWidth`.
@@ -367,8 +388,8 @@ rounded bottom corners over dark purple, in a 934px column.
    no wider than the content column rather than `95vw`. `max-width: 100%` does that if every parent
    between it and `main` is as wide as the column. Check that with DevTools at 375px, and if a
    parent is narrower, cap it with the same padding expression `main` uses instead.
-9. Add a short exception to "Supported browsers" in `CONTRIBUTING.md`: `text-box` is used as
-   progressive enhancement, because browsers without it only show slightly larger gaps.
+9. Add `trim($font-size, $line-height)` and `figma-gap($gap, $above, $below)` to
+   `includes/lib.styl` (see the Decision Log), and use them for the paragraph margins.
 
 Proof: `footer.spec.js`'s footer-at-the-bottom tests, `shell.spec.js`, `placeholders.spec.js`
 (both the chart and the summary metric tests, at 375px and 1280px), `resize.spec.js`,
@@ -664,10 +685,9 @@ result.
 The design's spacing scale, as Figma variables: 4, 8, 12, 16, 24, 32, 40, 48, 64, 80 and 148px,
 plus 200px for fully rounded corners.
 
-The design measures 39px for its 18px button text. That comes from 8px of padding, a 1px border,
-and 18px text with its box trimmed to the cap height. Without `text-box`, the pills come out a few
-pixels taller. That is the accepted progressive-enhancement difference, so don't set a fixed
-height to hide it.
+The design measures 39px for its pills with 18px button text. In Figma that comes from 8px of
+padding, a 1px border, and the text's box trimmed to its capitals. Without trimming, the padding
+gives a different height, so set the pills' height to 39px and centre their content instead.
 
 ## Interfaces and Dependencies
 
@@ -717,3 +737,7 @@ the charts, through a shared `mainContentWidth()`. The header's images are now C
 because paths written into the shell don't survive a production build. Milestones 2 and 6 now test
 the shell on a production build with JavaScript off. Milestone 6 now carries an open menu and its
 focus through React's first render.
+
+2026-12-03: trimming text with `text-box` turned out to move the page when the fonts swap, so the
+requester chose margins converted from Figma's gaps instead. Milestone 1 now adds `trim()` and
+`figma-gap()` instead of a `text-box` exception, and the pills get a fixed 39px height.

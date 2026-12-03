@@ -50,7 +50,8 @@ html {
 // Arial, or Liberation Sans or Arimo, which share its metrics on Linux and
 // ChromeOS, scaled so that a line of the site's text is as wide in it as in the
 // Mozilla fonts, so that text doesn't reflow when they arrive. Arial Bold is
-// wider than Arial, so it has its own scale. ascent-override and friends would
+// wider than Arial, so it has its own scale, and condensed headings, about a
+// quarter narrower, have a smaller one. ascent-override and friends would
 // match the line heights too, but Safari doesn't support them.
 @font-face {
     src: local('Arial'), local('Liberation Sans'), local('Arimo');
@@ -80,6 +81,13 @@ html {
     size-adjust: 98.55%;
 }
 
+@font-face {
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold');
+    font-family: 'Mozilla Headline Condensed Fallback';
+    font-weight: 600 700;
+    size-adjust: 70.55%;
+}
+
 // @stylint on
 
 /* Jon Neal approach to a box-sizing reset. */
@@ -88,36 +96,32 @@ html {
 }
 
 body {
-    color: #000;
-    font-family: $font-family-text;
-    font-size: 16px;
-    font-weight: 200;
+    color: $black-2;
+    text-body-sm();
     margin: 0;
     padding: 0;
     background-size: 1920px auto;
 }
 
 // A column at least as tall as the window, with main taking the spare height,
-// so that on a short page the footer sits at the bottom of the window. The gap
-// above the header is padding, not an offset, so it counts toward that height.
+// so that on a short page the footer sits at the bottom of the window. The
+// background shows below main's rounded corners, and matches the footer's.
 // .app-shell is the copy of the header in index.html, shown until React
 // renders, and must sit exactly where #application will.
 #application, .app-shell {
+    background-color: $dark-purple;
     display: flex;
     flex-direction: column;
     min-height: 100svh;
-    padding-top: 10px;
     position: relative;
 }
 
-#main-header, main, footer > div {
-    margin: 0 auto;
-    width: 95vw;
-}
-
+// The page itself: a white card, with the content in a centred column.
 main {
+    background-color: #fff;
+    border-radius: 0 0 48px 48px;
     flex-grow: 1;
-    padding: 12px 0;
+    padding: 80px $column-padding;
 }
 
 // Until a dashboard loads, keep the footer below the fold, so that it doesn't
@@ -170,10 +174,9 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
-p, span {
-    font-size: 1rem;
-    line-height: 28px;
-    margin: 10px 0;
+// 16px between paragraphs, as Figma measures it.
+p {
+    margin: figma-gap(16px, trim(16px, 1.4), trim(16px, 1.4)) 0;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -201,30 +204,8 @@ dd {
     margin: 0;
 }
 
-@media $base-tablet {
-    body {
-        font-size: 16px;
-    }
-
-    #application, .app-shell {
-        padding-top: 40px;
-    }
-
-    #main-header, main, footer > div {
-        width: 85vw;
-    }
-
-    p, span {
-        font-size: 1.1rem;
-    }
-
-    main {
-        padding: 20px 0;
-    }
-}
-
 @media $base-desktop {
-    #main-header, main, footer > div {
-        width: 1170px;
+    main {
+        border-radius: 0 0 148px 148px;
     }
 }

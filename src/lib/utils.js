@@ -53,6 +53,19 @@ export function prettifyNumber(n) {
     }
 }
 
+/**
+ * Return the width of the page's content column: #application > main, less
+ * its side padding. Return null if there is no main.
+ */
+export function mainContentWidth() {
+    const main = document.querySelector('#application > main');
+    if (!main) return null;
+
+    const style = window.getComputedStyle(main);
+    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    return main.offsetWidth - padding;
+}
+
 export function dashboardIndexUrl(source) {
     return `${source}/index.json`;
 }

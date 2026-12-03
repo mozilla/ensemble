@@ -68,8 +68,10 @@ test('Hardware charts redraw once after a series of resizes', async ({ page }) =
     }
 
     await expect.poll(() => page.evaluate(selector => {
-        const mainWidth = document.querySelector('#application > main').offsetWidth;
-        return [...document.querySelectorAll(selector)].every(svg => Number(svg.getAttribute('width')) === mainWidth);
+        const main = document.querySelector('#application > main');
+        const style = getComputedStyle(main);
+        const columnWidth = main.offsetWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        return [...document.querySelectorAll(selector)].every(svg => Number(svg.getAttribute('width')) === columnWidth);
     }, chartSelector)).toBe(true);
 
     // Long enough for any trailing debounced redraw.

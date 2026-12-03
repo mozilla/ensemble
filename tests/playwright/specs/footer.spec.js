@@ -8,10 +8,10 @@ test('Footer appears', async ({ page }) => {
 
 const notFoundPaths = ['/this-page-does-not-exist', '/dashboard/not-a-dashboard'];
 
-// The 375px window is tall enough to fit the header, the page, and the footer,
-// whose sections stay expanded on a phone, making it taller than most phone
-// screens on its own.
-for (const [width, height] of [[1280, 900], [375, 1600]]) {
+// Each window is tall enough to fit the header, the shortest page, and the
+// footer. On a phone the footer's sections stay expanded, making it taller than
+// most phone screens on its own.
+for (const [width, height] of [[1280, 1000], [375, 1600]]) {
     for (const path of ['/contact', ...notFoundPaths]) {
         test(`On a page shorter than the window, the footer sits at the bottom of the window (${path} at ${width}×${height})`, async ({ page }) => {
             test.skip(

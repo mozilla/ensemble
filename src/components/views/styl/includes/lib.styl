@@ -7,11 +7,96 @@ $base-desktop = unquote('all and (min-width: 1200px)');
 $link-color = #0060df;
 $link-color-hover = #0250bb;
 
-// Firefox dark purple (springfield's --token-color-dark-purple)
+// The Firefox.com design system's colours, named as in its Figma file.
+// $dark-purple is also springfield's --token-color-dark-purple.
 $dark-purple = #210340;
+$soft-purple-1 = #f1e7f8;
+$black-4 = #15141a;
+$black-2 = #23222b;
+$black-1 = #42414d;
+$grey-1 = #f9f9fb;
+$grey-2 = #efeff1;
+$grey-3 = #e8e8e8;
 
-// TODO: padding/margin spacing.
+// Side padding that centres a column of at most this width, with at least
+// 16px either side of it. A percentage of the window's width: put it on a box
+// as wide as the window. Stylus has its own max(), hence unquote.
+$column-padding = unquote('max(16px, calc((100% - 934px) / 2))');
+$frame-padding = unquote('max(16px, calc((100% - 1408px) / 2))');
 
 // Fonts, from springfield's --token-font-family-* tokens
 $font-family-headline = 'Mozilla Headline VF', 'Mozilla Headline Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 $font-family-text = 'Mozilla Text VF', 'Mozilla Text Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// The design's condensed headings are Mozilla Headline at font-stretch: 75%,
+// which needs its own, narrower fallback.
+$font-family-headline-condensed = 'Mozilla Headline VF', 'Mozilla Headline Condensed Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// The design's type styles, named as in its Figma file.
+text-title-md() {
+    font-family: $font-family-headline-condensed;
+    font-size: 48px;
+    font-stretch: 75%;
+    font-weight: 600;
+    letter-spacing: -.005em;
+    line-height: .95;
+}
+
+text-title-sm() {
+    font-family: $font-family-headline-condensed;
+    font-size: 32px;
+    font-stretch: 75%;
+    font-weight: 600;
+    line-height: 1;
+}
+
+text-title-xxxs() {
+    font-family: $font-family-headline;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+text-body-md() {
+    font-family: $font-family-text;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+text-body-sm() {
+    font-family: $font-family-text;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+text-body-xs() {
+    font-family: $font-family-text;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+text-button-sm() {
+    font-family: $font-family-text;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+// Figma measures the space between two lines of text from the baseline of
+// one to the top of the capitals of the next, so its gaps leave out part of
+// each line's box. This is that part, on each side of a line of the given
+// size and line height. Subtract it from a Figma gap to get the CSS margin.
+// From the Mozilla fonts' metrics: ascent .945em, descent .255em, capitals
+// .69em, so (line-height - 1.2) / 2 + .255 on each side.
+trim($font-size, $line-height) {
+    return ($line-height / 2 - .345) * $font-size;
+}
+
+// The CSS distance for a Figma gap: the gap less the trim() of the text above
+// it and of the text below it, rounded to hundredths of a pixel.
+figma-gap($gap, $above = 0, $below = 0) {
+    return round($gap - $above - $below, 2);
+}

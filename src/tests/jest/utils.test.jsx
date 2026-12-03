@@ -1,4 +1,6 @@
-import { bumpSort, isFloat, prettifyNumber, getPageTitle } from '../../lib/utils';
+import { render } from '@testing-library/react';
+
+import { bumpSort, isFloat, prettifyNumber, getPageTitle, mainContentWidth } from '../../lib/utils';
 
 
 it('bumpSort returns a sorted copy with the bumped value first, leaving the input alone', () => {
@@ -32,4 +34,20 @@ it('prettifyNumber gives floats exactly VITE_VALUE_DECIMAL_PLACES (3) decimal pl
 it('getPageTitle appends the site title to a subtitle, or uses the site title alone', () => {
     expect(getPageTitle('Hardware')).toBe('Hardware | Firefox Public Data Report');
     expect(getPageTitle()).toBe('Firefox Public Data Report');
+});
+
+it('mainContentWidth is the width of main less its side padding', () => {
+    // jsdom does no layout, so main reports the width a 1440px window gives it.
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1440);
+    render(
+        <div id="application">
+            <main style={{ paddingLeft: '253px', paddingRight: '253px' }} />
+        </div>
+    );
+
+    expect(mainContentWidth()).toBe(934);
+});
+
+it('mainContentWidth is null when there is no main', () => {
+    expect(mainContentWidth()).toBeNull();
 });

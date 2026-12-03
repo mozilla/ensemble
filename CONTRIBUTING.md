@@ -53,7 +53,7 @@ plain text, so a real credential never belongs in one, and this `.env` file deli
   `with` prefix; `lib/lazyLoad.jsx` and `lib/LazyBoundary.jsx` are the exceptions (a small loader
   helper and an error-boundary component, not components themselves in the first case).
 - One component per file, always `export default`. There are no named component exports anywhere in
-  this repository; the only named exports at all are the four helpers in `lib/utils.js`,
+  this repository; the only named exports at all are the helpers in `lib/utils.js`,
   `initPlausible` in `lib/measure.js`, and `unregister` in `registerServiceWorker.js`.
 - The container/view split is the organizing principle — see `docs/architecture/frontend.md`.
   `containers/X.jsx` holds state and fetching and renders `views/X.jsx` with formatted props
@@ -118,13 +118,21 @@ built-in method outside the policy ships as-is and throws in older browsers. Tes
 CLI (`npm run build:css` / `watch:css`). Vite never sees the Stylus — this pipeline predates the
 build tool and remains fully independent of it. One `.styl` file per component (PascalCase,
 mirroring the component), plus `Application.styl` (global reset, Mozilla Headline and Mozilla
-Text `@font-face`, body type, roughly 146 lines) and shared partials `Metric.styl` and
-`LabelledSelector.styl`.
+Text `@font-face`, body type, the page's frame, roughly 210 lines) and shared partials
+`Metric.styl` and `LabelledSelector.styl`.
 
-Shared variables live in `src/components/views/styl/includes/lib.styl`, and it is nearly empty:
-`$base-tablet`, `$base-desktop`, `$link-color-normal = #0070ff`, and a `// TODO: padding/margin
-spacing.` comment. Import it per-file with `@import 'includes/lib'` — it is not globally injected.
-There is no mixins file; most colors are hardcoded hex inline (stylint's `colors` check is off).
+Shared variables and mixins live in `src/components/views/styl/includes/lib.styl`: the
+breakpoints, the link colours, the Firefox.com design system's colours (named as in its Figma
+file), the font stacks, `$column-padding` and `$frame-padding` for the centred content column and
+the header's and footer's content, a mixin for each of the design's type styles, and `trim()` and
+`figma-gap()`. Import it per-file with `@import 'includes/lib'` — it is not globally injected.
+Older stylesheets still hardcode hex colours inline (stylint's `colors` check is off).
+
+Figma measures the space between two lines of text from the baseline of one to the top of the
+capitals of the next. Turn such a gap into a CSS margin with `figma-gap()`, rather than trimming
+the text with `text-box-trim`: the fallback fonts' capitals are a different height from the
+Mozilla fonts', so trimmed text would move when the fonts arrive, which `font-fallback.spec.js`
+catches.
 
 This styling is not BEM. ID selectors carry the page landmarks — `#application`, `#main-header`,
 `#main-navigation`, `#dashboard`, `#summary-metrics`, `#region`,

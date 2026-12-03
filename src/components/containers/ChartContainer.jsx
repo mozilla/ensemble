@@ -2,6 +2,7 @@ import React from 'react';
 import memoizeOne from 'memoize-one';
 
 import Chart from '../views/Chart';
+import { mainContentWidth } from '../../lib/utils';
 
 
 class ChartContainer extends React.Component {
@@ -12,7 +13,7 @@ class ChartContainer extends React.Component {
         this.maxChartHeight = 400;
 
         // Initial state, including the initial chart size. It will later be set
-        // based on the width of a rendered layout wrapper DOM node.
+        // based on the width of the page's content column.
         this.state = {
             chartWidth: 0,
             chartHeight: this.maxChartHeight,
@@ -20,7 +21,6 @@ class ChartContainer extends React.Component {
             focusedPopulation: null,
             hiddenPopulations: [],
         };
-        this.parentNode = null;
     }
 
     formatData(populations) {
@@ -60,12 +60,10 @@ class ChartContainer extends React.Component {
     getChartSize() {
         const size = {width: this.minChartWidth, height: this.maxChartHeight};
 
-        if (!this.parentNode) {
+        const parentWidth = mainContentWidth();
+        if (parentWidth === null) {
             return size;
         }
-
-        const parentWidth = this.parentNode.offsetWidth;
-
 
         if (parentWidth > this.minChartWidth) {
             size.width = parentWidth;
@@ -80,7 +78,6 @@ class ChartContainer extends React.Component {
     }
 
     componentDidMount() {
-        this.parentNode = document.querySelector('#application > main');
         this._setChartSize();
         window.addEventListener('resize', this._onResize);
     }

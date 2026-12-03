@@ -2,7 +2,7 @@ import React from 'react';
 import { scaleLinear } from 'd3-scale';
 import { select } from 'd3-selection';
 
-import { prettifyNumber } from '../../lib/utils';
+import { mainContentWidth, prettifyNumber } from '../../lib/utils';
 
 import './css/SummaryMetric.css';
 
@@ -44,8 +44,6 @@ export default class extends React.Component {
         // Don't show arrows (since they'll be bigger than the bar) if they are
         // below this value threshold.
         this.arrowIgnoreThreshold = 4;
-
-        this.parentNode = null;
     }
 
     shouldComponentUpdate(nextProps) {
@@ -53,7 +51,6 @@ export default class extends React.Component {
     }
 
     componentDidMount() {
-        this.parentNode = document.querySelector('#application > main');
         this._setChartWidth();
         this._drawChart(this.props.data);
     }
@@ -70,15 +67,12 @@ export default class extends React.Component {
     };
 
     _setChartWidth() {
-        if (!this.parentNode) {
+        const availableWidth = mainContentWidth();
+        if (availableWidth === null) {
             return;
         }
 
-        if (this.parentNode.offsetWidth < this.size.maxWidth) {
-            this.size.width = this.parentNode.offsetWidth;
-        } else {
-            this.size.width = this.size.maxWidth;
-        }
+        this.size.width = Math.min(availableWidth, this.size.maxWidth);
     }
 
     _drawChart = data => {
