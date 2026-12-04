@@ -1,18 +1,66 @@
+@import 'includes/lib';
+
+// The browser's own dropdown, restyled, so that it keeps the browser's keyboard,
+// screen reader and phone behaviour. The large size, as for the date.
 .labelled-selector {
-    display: flex;
     align-items: center;
+    display: flex;
+    gap: 16px;
     justify-content: center;
     width: 100%;
 
-    select {
-        padding-top: 0;
-        padding-bottom: 0;
-    }
     label {
-        margin-right: 10px;
+        color: $black-4;
+        text-body-md();
 
         &::after {
             content: ': ';
+        }
+    }
+
+    select {
+        appearance: none;
+        background: $grey-1 url('../img/icons/chevron-down-20.svg') no-repeat right 24px center / 20px;
+        border: 1px solid $grey-3;
+        border-radius: 200px;
+        color: $black-4;
+        height: 39px;
+        margin: 0;
+        min-width: 0;
+        padding: 0 56px 0 24px;
+        text-button-sm();
+
+        &:focus-visible {
+            outline: 2px solid $link-color-hover;
+            outline-offset: 2px;
+        }
+    }
+}
+
+#region .labelled-selector {
+    justify-content: flex-start;
+
+    select {
+        background-image: url('../img/icons/chevron-down-20-black-1.svg');
+        color: $black-1;
+        flex-grow: 1;
+    }
+}
+
+// The region dropdown's small size.
+@media $base-tablet {
+    #region .labelled-selector {
+        label {
+            text-body-sm();
+        }
+
+        select {
+            background-position: right 12px center;
+            background-size: 12px;
+            flex-grow: 0;
+            height: 28px;
+            padding: 0 28px 0 12px;
+            text-body-xs();
         }
     }
 }

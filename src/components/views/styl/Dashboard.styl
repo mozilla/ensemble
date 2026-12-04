@@ -1,43 +1,44 @@
 @import 'includes/lib';
 
-#dashboard {
-    h2 {
-        font-size: 1.4rem;
-        font-weight: 200;
-        margin-bottom: 0;
-        text-align: center;
-    }
+// The title and description, and the region dropdown below them on a phone or
+// beside the description from $base-tablet, level with its last line.
+.dashboard-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: figma-gap(80px, trim(16px, 1.4), trim(32px, 1));
+}
+
+#dashboard-title {
+    color: $black-4;
+    margin: 0;
+    text-title-md();
 }
 
 #dashboard-description {
-    margin: 10px;
+    color: $black-4;
+    margin: figma-gap(24px, trim(32px, 1), trim(16px, 1.4)) 0 0;
 
     &:empty {
         margin: 0;
     }
-}
 
-#region {
-    background: #fff;
-    padding: 20px 0;
-    z-index: 10;
-}
+    p:first-child {
+        margin-top: 0;
+    }
 
-.dashboard-header {
-    background-color: #fff;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    top: 0;
-    z-index: 10;
-
-    h2 {
-        margin: 0;
+    p:last-child {
+        margin-bottom: 0;
     }
 }
 
+// The space below the dropdown is as much as below a line of the description,
+// so that the header's margin-bottom works for both.
+#region {
+    margin: figma-gap(40px, trim(16px, 1.4)) 0 trim(16px, 1.4);
+}
+
 .metric-overview-collection {
-    margin-top: 25px;
+    margin-top: 0;
 }
 
 #summary-metrics {
@@ -48,8 +49,25 @@
 
 @media $base-tablet {
     .dashboard-header {
-        flex-direction: row;
-        padding-bottom: 10px;
-        position: sticky;
+        column-gap: 24px;
+        grid-template-columns: minmax(0, 578px) auto;
+        justify-content: space-between;
+    }
+
+    #dashboard-title, #dashboard-description {
+        grid-column: 1;
+    }
+
+    #dashboard-description {
+        margin-top: figma-gap(24px, trim(48px, .95), trim(16px, 1.4));
+    }
+
+    // The bottom of the dropdown is level with the description's last
+    // baseline, as in the design.
+    #region {
+        align-self: end;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        margin-top: 0;
     }
 }

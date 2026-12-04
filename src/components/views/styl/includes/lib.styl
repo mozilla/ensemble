@@ -35,11 +35,16 @@ $font-family-headline-condensed = 'Mozilla Headline VF', 'Mozilla Headline Conde
 // The design's type styles, named as in its Figma file.
 text-title-md() {
     font-family: $font-family-headline-condensed;
-    font-size: 48px;
+    font-size: 32px;
     font-stretch: 75%;
     font-weight: 600;
-    letter-spacing: -.005em;
-    line-height: .95;
+    line-height: 1;
+
+    @media $base-tablet {
+        font-size: 48px;
+        letter-spacing: -.005em;
+        line-height: .95;
+    }
 }
 
 text-title-sm() {

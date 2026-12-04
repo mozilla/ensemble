@@ -10,7 +10,7 @@ import './css/MetricOverview.css';
 export default props => (
     <div className="metric-overview metric-overview-placeholder" aria-hidden="true">
         <StripedHeader tag={props.inSection ? 'h5' : 'h4'} label={' '} />
-        <div className="metric-and-legend">
+        <div className="metric-and-legend chart-panel">
             <Spinner />
         </div>
     </div>

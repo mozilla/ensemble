@@ -55,7 +55,8 @@ and the menu button's name), and its wording comes from the requester.
       passes against the production build as well as the dev server.
 - [x] (2026-12-03) Milestone 3: the footer, with Firefox first. The new footer is 436px tall at
       1280px, so `footer.spec.js` is back to its 1280×900 window.
-- [ ] Milestone 4: the dashboard intro, metrics, chart panel, dropdowns and table.
+- [x] (2026-12-04) Milestone 4: the dashboard intro, metrics, chart panel, dropdowns and table.
+      Milestone 1's paragraph margin was wrong and is fixed here (see Surprises).
 - [ ] Milestone 5: the "Return to …" and "Proceed to …" buttons.
 - [ ] Milestone 6: the phone menu.
 - [ ] Milestone 7: check against Figma, full validation, and `Outcomes & Retrospective`.
@@ -95,6 +96,19 @@ and the menu button's name), and its wording comes from the requester.
   by up to about 20px in total at the swap, far past `font-fallback.spec.js`'s 0.01 limit.
   Evidence: a throwaway script that measured, in each face, the height of a span trimmed with
   `text-box: trim-both cap alphabetic`.
+- Observation: Figma's gap between paragraphs is not measured like its other gaps. A metric's
+  description is one trimmed text layer holding several paragraphs with a 16px bottom margin
+  each, and trimming only cuts the first line's top and the last line's bottom. So paragraphs are
+  16px apart box to box, and Milestone 1's `figma-gap(16px, …)` (4.64px) was wrong.
+  Evidence: the Section Master layers in `get_design_context`, and the design's render, where the
+  first lines of two paragraphs are 38px apart: a 22.4px line plus 16px.
+- Observation: with the new type, User Activity's description shifted the page by 0.0143 at 412px
+  when the fonts arrived, over `font-fallback.spec.js`'s 0.01. In the Arial fallback its second line
+  filled 378 of 380px, and in Mozilla Text "web." wrapped onto a third line. Measured on the
+  dashboards' descriptions, Mozilla Text is 109.4% of Arial's width overall, as the existing
+  fallback assumed, but from 107.2% to 110.9% a paragraph.
+  Evidence: `getClientRects()` on the description in each font, and DOM widths of each fixture
+  description at 100px.
 - Observation: a header whose height is a fraction of a pixel shows a grey line under it. The
   header and `main` are both white over `#application`'s dark purple, and the pixel row they share
   is drawn half from each, so some purple shows through. The logo is 41.71px tall, which made the
@@ -231,6 +245,27 @@ and the menu button's name), and its wording comes from the requester.
 - Decision: the logo sits at its own size, 40.37 by 41.71px, centred in a 42px-tall box, so the
   header is a whole 66px tall (see Surprises).
   Date/Author: 2026-12-03, Claude.
+- Decision: the Mozilla Text fallback's regular face is scaled to 110.2%, not 109.43%.
+  Rationale: at 110.2% all six of `font-fallback.spec.js`'s checks pass, and User Activity's
+  description stops shifting at 412px. The fallback is now 0.7% wider than Mozilla Text on
+  average, which is inside the range that single paragraphs vary by, so some untested paragraph
+  could wrap differently instead. The requester chose it.
+  Date/Author: 2026-12-04, requester.
+- Decision: the dashboard intro is no longer `position: sticky`.
+  Rationale: the design doesn't show it, and with the 48px title and its description the intro
+  would cover 100px or more of the window all the way down the page. No test or issue records why
+  it was sticky; it came in with the 2018 Stylus conversion.
+  Date/Author: 2026-12-04, Claude.
+- Decision: the region dropdown keeps the browser's width for a `<select>`, the width of its
+  longest option, rather than the design's pill that fits "Worldwide".
+  Rationale: only `field-sizing: content` sizes a `<select>` to its chosen option, and it is not
+  Baseline. A fixed width would clip long region names.
+  Date/Author: 2026-12-04, Claude.
+- Decision: the chart panel has 24px of padding from `$base-tablet` and 16px on a phone, and the
+  chart's own 20px top margin is gone, so the readout line sits at the top of the panel's content.
+  Rationale: Figma's panel is an empty stand-in with no padding of its own, and 24px and 16px are
+  the design's spacing steps used for the page's other insets.
+  Date/Author: 2026-12-04, Claude.
 - Decision: the menu button's accessible name is "Menu", as visually hidden text inside the button.
   It stays "Menu" while the menu is open. The button's expanded state tells screen readers it is
   open.

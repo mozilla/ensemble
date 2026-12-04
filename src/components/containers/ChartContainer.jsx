@@ -13,7 +13,7 @@ class ChartContainer extends React.Component {
         this.maxChartHeight = 400;
 
         // Initial state, including the initial chart size. It will later be set
-        // based on the width of the page's content column.
+        // based on the width of the chart's panel in the page's content column.
         this.state = {
             chartWidth: 0,
             chartHeight: this.maxChartHeight,
@@ -60,10 +60,15 @@ class ChartContainer extends React.Component {
     getChartSize() {
         const size = {width: this.minChartWidth, height: this.maxChartHeight};
 
-        const parentWidth = mainContentWidth();
-        if (parentWidth === null) {
+        const columnWidth = mainContentWidth();
+        if (columnWidth === null) {
             return size;
         }
+        // Every chart sits in a panel with the same padding.
+        const panel = document.querySelector('#application > main .chart-panel');
+        const panelStyle = panel && window.getComputedStyle(panel);
+        const panelPadding = panelStyle ? (parseFloat(panelStyle.paddingLeft) || 0) + (parseFloat(panelStyle.paddingRight) || 0) : 0;
+        const parentWidth = columnWidth - panelPadding;
 
         if (parentWidth > this.minChartWidth) {
             size.width = parentWidth;

@@ -53,11 +53,13 @@ html {
 // wider than Arial, so it has its own scale, and condensed headings, about a
 // quarter narrower, have a smaller one. ascent-override and friends would
 // match the line heights too, but Safari doesn't support them.
+// Body text averages 109.4% but ranges from 107% to 111% a paragraph, and
+// 110.2% wraps User Activity's description at 412px as Mozilla Text does.
 @font-face {
     src: local('Arial'), local('Liberation Sans'), local('Arimo');
     font-family: 'Mozilla Text Fallback';
     font-weight: 200 500;
-    size-adjust: 109.43%;
+    size-adjust: 110.2%;
 }
 
 @font-face {
@@ -174,9 +176,10 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
-// 16px between paragraphs, as Figma measures it.
+// Figma puts 16px between the boxes of paragraphs in the same block of text,
+// not between their text, so this is not a figma-gap().
 p {
-    margin: figma-gap(16px, trim(16px, 1.4), trim(16px, 1.4)) 0;
+    margin: 16px 0;
 }
 
 h1, h2, h3, h4, h5, h6 {
