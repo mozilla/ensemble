@@ -132,7 +132,8 @@ Figma measures the space between two lines of text from the baseline of one to t
 capitals of the next. Turn such a gap into a CSS margin with `figma-gap()`, rather than trimming
 the text with `text-box-trim`: the fallback fonts' capitals are a different height from the
 Mozilla fonts', so trimmed text would move when the fonts arrive, which `font-fallback.spec.js`
-catches.
+catches. Padding is measured to the capitals too, so text right after a padding, such as a
+dashboard's title below `main`'s, needs `figma-gap(0, 0, trim(…))` as its top margin.
 
 This styling is not BEM. ID selectors carry the page landmarks — `#application`, `#main-header`,
 `#main-navigation`, `#dashboard`, `#summary-metrics`, `#region`,

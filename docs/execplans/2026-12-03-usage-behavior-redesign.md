@@ -64,7 +64,20 @@ and the menu button's name), and its wording comes from the requester.
       API is not Widely available (see Decision Log). The no-JavaScript specs and `menu.spec.js`,
       whose icon test covers the open menu, pass against the production build. The new
       `shell.spec.js` test fails with the `index.jsx` change reverted.
-- [ ] Milestone 7: check against Figma, full validation, and `Outcomes & Retrospective`.
+- [x] (2026-12-04) Milestone 7: compared Usage Behavior with both Figma frames, and looked over the
+      other pages at 1440px and 393px, then at 768px and 1024px. Fixed three things this found:
+      the dashboard title sat 6.24px low (4.96px on a phone), superscripts made their lines
+      taller, and the narrower charts' year labels touched on a phone (see Surprises). Validation,
+      by item: (1) lint clean. (2) Vitest 163 passed. (3) recorded Playwright 150 passed, 1
+      failed: `measure.spec.js`, because the dev server it reused on :3000 wasn't started with
+      `VITE_PLAUSIBLE_SCRIPT_URL`. All 4 of its tests pass against a server that was. (4) live
+      data 68 passed. (5) build succeeds. (6) matches apart from the decisions. (7) and (8)
+      `menu.spec.js`, `jsDisabled.spec.js` and `font-fallback.spec.js` pass on the dev server and
+      on the production build. (9) all four summary bars at 375px sit in the 16–359px column, and
+      `placeholders.spec.js` passes. (10) at 2560px the header and footer content runs from 576px
+      to 1984px. (11) Tab reaches the logo, the four links (the menu button on a phone), the
+      region dropdown, the six legend entries, the date dropdown and both page buttons, each
+      with an outline.
 
 ## Surprises & Discoveries
 
@@ -132,6 +145,22 @@ and the menu button's name), and its wording comes from the requester.
 - Observation: the deploy copies one `index.html` to every route path, so the header copy in it
   (the "shell", see `Context and Orientation`) can't know which page it is on. It can't mark the
   current link.
+- Observation: `main`'s 80px top padding in Figma runs to the capitals of the dashboard title, so
+  the title, with no gap to convert, still needed its trim taken off. It sat 6.24px lower than
+  the design at 1440px, and 4.96px lower on a phone, and everything below it moved down with it.
+  Evidence: `#dashboard-title` started at 146px, which is where the design puts its capitals. The
+  fix is `figma-gap(0, 0, trim(…))` as its top margin. It is in `AGENTS.md` and
+  `CONTRIBUTING.md` now.
+- Observation: the metric descriptions' superscripts ("2<sup>nd</sup>", from `markdown-it-sup`)
+  made their lines 2–3px taller than 22.4px. Top Languages' second paragraph was 72px tall instead
+  of 67.2px. `sup { line-height: 0 }` fixes it.
+- Observation: the chart panel's padding left phone charts 32px narrower, and with a y-axis label
+  User Activity's chart has about 210px to draw in. Its six requested x ticks became yearly
+  labels about 36px apart, each about 37px wide, so they touched.
+- Observation: `shell.spec.js`'s two focus tests hold back `/src/index.jsx`, which only the dev
+  server serves. Against `vite preview` nothing is held, so React renders first and they fail.
+  A temporary copy that held `/assets/index-*.js` passed against the build, so the handover works
+  there too.
 
 ## Decision Log
 
@@ -314,10 +343,61 @@ and the menu button's name), and its wording comes from the requester.
   Rationale: the button would be new content, and the site's own content is the authority. The
   requester can add it later as a separate change.
   Date/Author: 2026-12-03, Claude.
+- Decision: on a phone the page buttons sit at the column's edges, 16px from the window, not 32px
+  as in the 393px frame.
+  Rationale: the frame places the mobile `Pagination` component, which has its own 16px side
+  padding for spanning the full 393px, inside the column's 16px padding. The desktop component
+  has no padding and lines up with the column, and everything else on the phone frame is 16px
+  from the edge.
+  Date/Author: 2026-12-04, Claude.
+- Decision: a chart asks for at most one x-axis tick per 50px of plotting width, up to the six it
+  asked for before.
+  Rationale: a fixed six put year labels on top of each other in a narrow chart. 50px fits a
+  37px year label with room between. Desktop charts still get yearly labels, and a phone's
+  User Activity chart gets every other year.
+  Date/Author: 2026-12-04, Claude.
 
 ## Outcomes & Retrospective
 
-Nothing yet.
+Usage Behavior now matches the Figma "Coat of Paint" frames at 1440px and 393px, and every page has
+the new frame. That frame is the header with the current page marked, the phone menu, the white
+card, the footer with Firefox first, and the grey "Return to …" and "Proceed to …" buttons. Apart
+from the decisions above, the remaining differences are: the region dropdown is as wide as its
+longest option, the chart panels hold real charts that are taller than Figma's stand-ins, and
+Chromium on macOS draws the type slightly heavier than Figma's renders do, especially white on the
+footer's purple. The computed sizes and weights match.
+
+Validation passed, with one failure that comes from the environment rather than the code: the
+recorded `measure.spec.js` fails on a dev server that wasn't started with
+`VITE_PLAUSIBLE_SCRIPT_URL` (see `Progress`).
+
+Not done, and out of scope:
+
+- Home keeps its purple `.contrasted` section bars, its Empowerment and Transparency columns and
+  its sections table.
+- Hardware keeps the `.contrasted` bars over its groups of metrics, and its summary keeps its
+  centred date and its own headings.
+- Contact and Not Found keep their small bold headings.
+
+Each of these pages needs its own design and plan.
+
+Other follow-ups:
+
+- Give the region dropdown its own width once `field-sizing: content` is Baseline Widely available.
+- Make the shell's menu button work before React renders, perhaps as a popover once that is
+  Widely available, around mid-2027.
+- The chart legend's buttons still use the browser's default focus outline, unlike the 2px blue
+  outline elsewhere.
+- `shell.spec.js`'s focus tests could hold back the built entry script as well as `src/index.jsx`,
+  so that they also mean something against `vite preview`.
+
+Lessons:
+
+- Figma measures every space to the capitals of the text, including padding, so the first text
+  inside a padded box needs its trim taken off like any other gap. Checking each box's position
+  against `get_metadata` found what comparing screenshots by eye had missed.
+- Chromium's full-page captures of very tall pages, such as Hardware at 9535px, repeat the top of
+  the page further down. Check long pages a window at a time.
 
 ## Context and Orientation
 
@@ -758,12 +838,12 @@ The work is done when all of these hold:
 6. At 1440px, <http://localhost:3000/dashboard/usage-behavior> matches Figma frame
    `123822:166365` in colours, type, spacing and layout, apart from the decisions above. At 393px it
    matches `123845:175118` the same way.
-7. On a phone-sized window, the menu button opens the four links, with JavaScript on and off.
-   Following a link closes the menu. A menu opened before the scripts finish stays open when React
-   takes over, and keeps its focus.
+7. On a phone-sized window, the menu button opens the four links, and following a link closes
+   the menu. With JavaScript off, the links show under the title and the button doesn't. A menu
+   button or link focused before the scripts finish keeps its focus when React takes over.
 8. On the production build served by `vite preview`, with JavaScript off, a deep link such as
-   <http://localhost:4173/dashboard/usage-behavior> shows the header logo and, with the menu open
-   at phone width, every menu icon.
+   <http://localhost:4173/dashboard/usage-behavior> shows the header logo. With JavaScript on, the
+   open menu at phone width shows every menu icon.
 9. On <http://localhost:3000/dashboard/hardware> at 375px, each summary bar fits inside the text
    column, and its placeholder takes the same box.
 10. At 2560px wide, the header's logo and links and the footer's content sit in a centred column
@@ -841,3 +921,8 @@ focus through React's first render.
 2026-12-03: trimming text with `text-box` turned out to move the page when the fonts swap, so the
 requester chose margins converted from Figma's gaps instead. Milestone 1 now adds `trim()` and
 `figma-gap()` instead of a `text-box` exception, and the pills get a fixed 39px height.
+
+2026-12-04: Validation items 7 and 8 now describe what Milestone 6 built. The shell's menu button
+stays closed until React renders (see Decision Log), so item 7 checks that focus on it is kept
+rather than that an open menu stays open. With JavaScript off there is no menu to open, so item
+8's icon check runs with JavaScript on. Milestone 7 added three fixes it found (see Surprises).

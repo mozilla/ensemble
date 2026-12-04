@@ -8,9 +8,10 @@
     margin-bottom: figma-gap(80px, trim(16px, 1.4), trim(32px, 1));
 }
 
+// main's padding runs to the title's capitals, as in the design.
 #dashboard-title {
     color: $black-4;
-    margin: 0;
+    margin: figma-gap(0, 0, trim(32px, 1)) 0 0;
     text-title-md();
 }
 
@@ -56,6 +57,10 @@
 
     #dashboard-title, #dashboard-description {
         grid-column: 1;
+    }
+
+    #dashboard-title {
+        margin-top: figma-gap(0, 0, trim(48px, .95));
     }
 
     #dashboard-description {
