@@ -1,27 +1,7 @@
 @import 'includes/lib';
 
-// Forked from Protocol's footer component (mzp-c-footer), with tokens resolved
-// to literal values. Protocol's breakpoints differ from lib.styl's.
-$footer-sm = unquote('(min-width: 480px)');
-$footer-md = unquote('(min-width: 768px)');
-$footer-lg = unquote('(min-width: 1024px)');
-$footer-sm-only = unquote('(min-width: 480px) and (max-width: 1023px)');
-$footer-secondary = #c8b2f6;
-
-footer-line() {
-    border-bottom: 1px solid $footer-secondary;
-}
-
-clearfix() {
-    &::after {
-        clear: both;
-        content: '';
-        display: block;
-        height: 0;
-        visibility: hidden;
-    }
-}
-
+// The class names come from a fork of Protocol's footer component
+// (mzp-c-footer), and the Playwright specs select some of them.
 image-replaced() {
     direction: ltr;
     overflow: hidden;
@@ -31,14 +11,10 @@ image-replaced() {
 }
 
 .c-footer {
-    background: #210340;
-    clear: both;
+    background: $dark-purple;
     color: #fff;
-    font-family: $font-family-text;
-    font-weight: normal;
-    margin: 0;
-    padding: 48px $frame-padding;
-    width: 100%;
+    padding: 80px $frame-padding figma-gap(32px, trim(16px, 1.4));
+    text-body-sm();
 
     // Undo the global link, paragraph, and heading styles from Application.styl.
     // :where() keeps the resets at class-level specificity so the c-footer-*
@@ -46,12 +22,11 @@ image-replaced() {
     a {
         color: #fff;
         font-weight: normal;
-        text-decoration: underline;
+        text-decoration: none;
 
         &:hover, &:focus-visible, &:active {
-            border-bottom: 0;
             color: #fff;
-            text-decoration: none;
+            text-decoration: underline;
         }
 
         &:focus-visible {
@@ -59,179 +34,57 @@ image-replaced() {
         }
     }
 
-    :where(p), :where(span) {
-        font-size: inherit;
-        line-height: inherit;
+    :where(p) {
         margin: 0;
     }
 
     :where(ul) {
+        list-style-type: none;
         margin: 0;
         padding: 0;
     }
 }
 
-
-.c-footer-primary {
-    box-sizing: border-box;
-    font-size: 1rem;
-    line-height: 1.25;
-    margin: 0 auto 32px;
-    clearfix();
-
-    @media $footer-lg {
-        margin-bottom: 24px;
-    }
-}
-
-.c-footer-primary-logo {
-    margin-bottom: 32px;
-
-    @media $footer-lg {
-        margin-bottom: 64px;
-    }
-
-    a {
-        background: url(../img/footer/firefox-logo-white.svg) no-repeat;
-        background-size: contain;
-        display: inline-block;
-        height: 40px;
-        width: 140px;
-        image-replaced();
-    }
-}
-
-.c-footer-sections {
-    padding-bottom: 32px;
-    footer-line();
-    clearfix();
-
-    @media $footer-sm {
-        padding-bottom: 0;
-    }
+.c-footer-primary-logo a {
+    background: url(../img/footer/firefox-logo-white.svg) no-repeat;
+    background-size: contain;
+    display: inline-block;
+    height: 40px;
+    vertical-align: top;
+    width: 140px;
+    image-replaced();
 }
 
 .c-footer-section {
-    margin-bottom: 8px;
-    clearfix();
-
-    @media $footer-sm {
-        margin-bottom: 0;
-    }
-
-    a {
-        text-decoration: none;
-
-        &:hover, &:focus-visible, &:active {
-            text-decoration: underline;
-        }
-    }
-
-    @media $footer-sm-only {
-        box-sizing: border-box;
-        float: left;
-        width: 50%;
-
-        &:nth-child(odd) {
-            clear: left;
-            padding-right: 24px;
-        }
-
-        &:nth-child(even) {
-            padding-left: 24px;
-        }
-    }
-
-    // Protocol sizes columns for 2-6 sections; ensemble only ever has two.
-    @media $footer-lg {
-        float: left;
-        padding: 0 24px;
-        width: calc(50% - 24px);
-
-        &:first-child {
-            padding-left: 0;
-        }
-
-        &:last-child {
-            padding-right: 0;
-        }
-    }
+    margin-top: figma-gap(64px, 0, trim(32px, 1));
 }
 
 .c-footer-heading {
-    background-color: transparent;
-    color: $footer-secondary;
-    font-family: $font-family-text;
-    font-size: 1.1rem;
-    font-weight: bold;
-    line-height: 1.25;
-    margin: 0;
-    padding: 16px 0;
-    position: relative;
-    text-align: left;
-    width: 100%;
-
-    @media $footer-sm {
-        padding: 0 0 16px;
-    }
-
-    @media $footer-lg {
-        padding-bottom: 24px;
-    }
+    color: #fff;
+    margin: 0 0 figma-gap(32px, trim(32px, 1), trim(16px, 1.4));
+    text-title-sm();
 }
 
-.c-footer-list {
-    margin-bottom: 32px;
-    margin-top: 16px;
-
-    @media $footer-sm {
-        margin-top: 0;
-    }
-
-    @media $footer-lg {
-        margin-bottom: 64px;
-    }
-
-    li {
-        list-style-type: none;
-        margin-bottom: 16px;
-    }
-}
-
-.c-footer-secondary {
-    color: $footer-secondary;
-    font-size: 1rem;
-    line-height: 1.25;
-    position: relative;
-
-    .c-footer & a {
-        color: $footer-secondary;
-
-        &:hover, &:focus-visible, &:active {
-            color: $footer-secondary;
-            text-decoration: none;
-        }
-    }
+.c-footer-list > li + li {
+    margin-top: figma-gap(24px, trim(16px, 1.4), trim(16px, 1.4));
 }
 
 .c-footer-links-social {
-    li {
-        display: inline-block;
-        list-style-type: none;
-        margin: 0 16px 0 0;
-        vertical-align: bottom;
-    }
+    display: flex;
+    gap: 16px;
+    margin-top: trim(16px, 1.4);
 
     a {
+        background-position: center;
         background-repeat: no-repeat;
-        border-bottom: 1px solid transparent;
+        background-size: contain;
         display: block;
-        height: 16px;
-        width: 16px;
+        height: 18px;
+        width: 18px;
         image-replaced();
 
         &:hover, &:focus-visible {
-            border-bottom: 1px solid #fff;
+            opacity: .8;
         }
 
         &.bluesky {
@@ -260,32 +113,89 @@ image-replaced() {
     }
 }
 
-.c-footer-legal {
-    li {
-        list-style-type: none;
-        margin-bottom: 16px;
+.c-footer-secondary {
+    border-top: 1px solid #fff;
+    margin-top: 64px;
+    padding-top: figma-gap(64px, 0, trim(14px, 1.4));
+}
 
-        &:last-child {
-            margin-bottom: 0;
-        }
-    }
+.c-footer-license {
+    text-body-xs();
 
-    @media $footer-md {
-        li {
-            display: inline-block;
-            padding-right: 24px;
+    .c-footer & a {
+        text-decoration: underline;
 
-            &:last-child {
-                padding-right: 0;
-            }
+        &:hover, &:focus-visible {
+            text-decoration: none;
         }
     }
 }
 
-.c-footer-license {
-    margin-bottom: 32px;
+.c-footer-terms {
+    margin-top: figma-gap(24px, trim(14px, 1.4), trim(16px, 1.4));
 
-    @media $footer-lg {
-        margin-bottom: 24px;
+    li + li {
+        margin-top: figma-gap(24px, trim(16px, 1.4), trim(16px, 1.4));
+    }
+}
+
+// The logo and the two sections in a row, then the licence and the legal
+// links in a row, each wrapping when the window is too narrow.
+@media $base-tablet {
+    .c-footer {
+        padding-bottom: figma-gap(24px, trim(16px, 1.4));
+    }
+
+    .c-footer-primary {
+        align-items: flex-start;
+        display: flex;
+        gap: 16px;
+    }
+
+    .c-footer-primary-logo {
+        flex: 1 0 auto;
+    }
+
+    .c-footer-sections {
+        display: flex;
+        flex: 0 1 576px;
+        gap: 16px;
+    }
+
+    // Level with the top of the logo, as in the design.
+    .c-footer-section {
+        flex: 0 1 339px;
+        margin-top: figma-gap(0, trim(32px, 1));
+
+        & + & {
+            flex-basis: 221px;
+        }
+    }
+
+    .c-footer-secondary {
+        margin-top: 48px;
+        padding-top: figma-gap(48px, 0, trim(14px, 1.4));
+    }
+
+    .c-footer-legal {
+        align-items: flex-end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: figma-gap(24px, trim(14px, 1.4), trim(16px, 1.4)) 24px;
+    }
+
+    .c-footer-license {
+        flex: 1 1 320px;
+    }
+
+    .c-footer-terms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: figma-gap(24px, trim(16px, 1.4), trim(16px, 1.4)) 40px;
+        margin-top: 0;
+
+        li + li {
+            margin-top: 0;
+        }
     }
 }

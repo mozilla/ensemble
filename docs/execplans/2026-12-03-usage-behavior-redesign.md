@@ -53,7 +53,8 @@ and the menu button's name), and its wording comes from the requester.
       fallback face. Charts and Hardware's summary bars size from `mainContentWidth()`.
 - [x] (2026-12-03) Milestone 2: the header, at desktop widths. `jsDisabled.spec.js`'s logo test
       passes against the production build as well as the dev server.
-- [ ] Milestone 3: the footer, with Firefox first.
+- [x] (2026-12-03) Milestone 3: the footer, with Firefox first. The new footer is 436px tall at
+      1280px, so `footer.spec.js` is back to its 1280×900 window.
 - [ ] Milestone 4: the dashboard intro, metrics, chart panel, dropdowns and table.
 - [ ] Milestone 5: the "Return to …" and "Proceed to …" buttons.
 - [ ] Milestone 6: the phone menu.
@@ -175,11 +176,17 @@ and the menu button's name), and its wording comes from the requester.
   fallback fonts only differ in where the capitals sit inside an unchanged line box. The requester
   chose it.
   Date/Author: 2026-12-03, requester.
-- Decision: the footer-at-the-bottom check in `footer.spec.js` uses a 1280×1000 window, not
-  1280×900.
-  Rationale: the card's 80px top and bottom padding make Contact 933px tall at 1280px, so it is no
-  longer shorter than a 900px window, which is what the check needs. Milestone 3 checks the height
-  again once the footer changes.
+- Decision: Milestone 1 ran `footer.spec.js`'s footer-at-the-bottom check in a 1280×1000 window,
+  and Milestone 3 put it back to 1280×900.
+  Rationale: the check needs a page shorter than the window. The card's 80px top and bottom
+  padding made Contact 933px tall at 1280px with the old 584px footer. With the new 436px footer it
+  is 763px.
+  Date/Author: 2026-12-03, Claude.
+- Decision: between the phone and desktop designs, the footer keeps the desktop rows and lets them
+  shrink and wrap: the two link columns narrow from 339px and 221px, and the legal links wrap below
+  the licence once they no longer fit beside it.
+  Rationale: Figma has no tablet footer. This keeps the desktop order and spacing at every width
+  from 550px.
   Date/Author: 2026-12-03, Claude.
 - Decision: rename `src/components/decorators/withNextButton.jsx` to `withPageButtons.jsx`, and
   `src/components/views/NextButton.jsx` to `PageButtons.jsx`. The forward link keeps its
