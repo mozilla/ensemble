@@ -35,5 +35,22 @@
             "to": "/dashboard/hardware",
             "text": "Proceed to Hardware"
         }
+    ],
+    "previousButtons": [
+        {
+            "from": "/dashboard/user-activity",
+            "to": "/",
+            "text": "Return to Home"
+        },
+        {
+            "from": "/dashboard/usage-behavior",
+            "to": "/dashboard/user-activity",
+            "text": "Return to User Activity"
+        },
+        {
+            "from": "/dashboard/hardware",
+            "to": "/dashboard/usage-behavior",
+            "text": "Return to Usage Behavior"
+        }
     ]
 }

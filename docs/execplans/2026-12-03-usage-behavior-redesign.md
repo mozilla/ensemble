@@ -57,7 +57,9 @@ and the menu button's name), and its wording comes from the requester.
       1280px, so `footer.spec.js` is back to its 1280×900 window.
 - [x] (2026-12-04) Milestone 4: the dashboard intro, metrics, chart panel, dropdowns and table.
       Milestone 1's paragraph margin was wrong and is fixed here (see Surprises).
-- [ ] Milestone 5: the "Return to …" and "Proceed to …" buttons.
+- [x] (2026-12-04) Milestone 5: the "Return to …" and "Proceed to …" buttons. The new Vitest and
+      Playwright walks both fail with `previousButtons` emptied. `forward-16.svg` is deleted, and
+      `links.spec.js` now checks the grey pill's colours instead of the old purple button's.
 - [ ] Milestone 6: the phone menu.
 - [ ] Milestone 7: check against Figma, full validation, and `Outcomes & Retrospective`.
 
@@ -265,6 +267,12 @@ and the menu button's name), and its wording comes from the requester.
   chart's own 20px top margin is gone, so the readout line sits at the top of the panel's content.
   Rationale: Figma's panel is an empty stand-in with no padding of its own, and 24px and 16px are
   the design's spacing steps used for the page's other insets.
+  Date/Author: 2026-12-04, Claude.
+- Decision: each page button's text is in its own `span.page-button-text`, which is visually
+  hidden below `$base-tablet` with a `visually-hidden()` mixin now shared with the
+  `.visually-hidden` class. `includes/lib.styl` gains `$below-tablet` for it, a `max-width` query,
+  because Stylus can't parse media range syntax.
+  Rationale: hiding the text needs an element around it, and the text stays the link's name.
   Date/Author: 2026-12-04, Claude.
 - Decision: the menu button's accessible name is "Menu", as visually hidden text inside the button.
   It stays "Menu" while the menu is open. The button's expanded state tells screen readers it is
@@ -766,8 +774,8 @@ No new npm dependencies.
 `{ previous, next }`, each either `undefined` or `{ to, text }`, and renders:
 
     <div class="page-buttons">
-        <div class="previous-button"><a href="…"><span class="page-button-icon" aria-hidden="true"></span>Return to …</a></div>
-        <div class="next-button"><a href="…">Proceed to …<span class="page-button-icon" aria-hidden="true"></span></a></div>
+        <div class="previous-button"><a href="…"><span class="page-button-icon" aria-hidden="true"></span><span class="page-button-text">Return to …</span></a></div>
+        <div class="next-button"><a href="…"><span class="page-button-text">Proceed to …</span><span class="page-button-icon" aria-hidden="true"></span></a></div>
     </div>
 
 `src/components/views/Header.jsx` uses `Link` and `useLocation` from `react-router` (version 7,

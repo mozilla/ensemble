@@ -1,0 +1,58 @@
+@import 'includes/lib';
+
+// The back link at the left and the forward link at the right, even when
+// there is no back link.
+.page-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin-top: 80px;
+}
+
+.next-button {
+    margin-left: auto;
+}
+
+.previous-button a, .next-button a {
+    align-items: center;
+    background-color: $grey-1;
+    border: 1px solid $grey-2;
+    border-radius: 200px;
+    color: $black-1;
+    display: inline-flex;
+    gap: 12px;
+    height: 39px;
+    padding: 0 24px;
+    text-button-sm();
+
+    &:hover {
+        background-color: $grey-2;
+        color: $black-1;
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        color: $black-1;
+        text-decoration: none;
+    }
+}
+
+// Masked, so that the arrow takes the text's colour.
+.page-button-icon {
+    background-color: currentColor;
+    flex-shrink: 0;
+    height: 20px;
+    mask: url(../img/icons/forward-24.svg) no-repeat center / contain;
+    width: 20px;
+
+    .previous-button & {
+        mask-image: url(../img/icons/back-24.svg);
+    }
+}
+
+// On a phone only the arrows show, and the text stays the links' names.
+@media $below-tablet {
+    .page-button-text {
+        visually-hidden();
+    }
+}

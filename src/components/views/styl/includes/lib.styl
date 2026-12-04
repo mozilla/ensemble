@@ -1,6 +1,8 @@
 // Responsive Breakpoints
 $base-tablet = unquote('all and (min-width: 550px)');
 $base-desktop = unquote('all and (min-width: 1200px)');
+// Stylus can't parse (width < 550px).
+$below-tablet = unquote('all and (max-width: 549.98px)');
 
 // Colours
 // Protocol's $color-link and $color-link-hover tokens
@@ -88,6 +90,18 @@ text-button-sm() {
     font-size: 18px;
     font-weight: 600;
     line-height: 1;
+}
+
+// Hidden from view but still read by screen readers.
+visually-hidden() {
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
 }
 
 // Figma measures the space between two lines of text from the baseline of

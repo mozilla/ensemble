@@ -20,7 +20,8 @@ the data source: you cannot point this application at a local transposer instanc
 this file directly. **Adding a dashboard is adding one entry to this array.**
 
 `nextButtons` has three entries shaped `{ from, to, text }`, each driving one "Proceed to …"
-call-to-action via `src/components/decorators/withNextButton.jsx`.
+link via `src/components/decorators/withPageButtons.jsx`. `previousButtons` has the same shape and
+drives the "Return to …" link that the same decorator puts beside it.
 
 ## Data flow
 
@@ -121,12 +122,12 @@ these architecture docs.
 
     src/
     ├── index.jsx                    entry: createRoot + HelmetProvider + BrowserRouter
-    ├── config.json                  the route/dashboard table + next-button flow (above)
+    ├── config.json                  the route/dashboard table + page-button flow (above)
     ├── registerServiceWorker.js     only unregister() is called
     ├── setupTests.js                jest-dom matchers; fails on console.error
     ├── components/
     │   ├── containers/              6 class components; 3 fetch via withFetch (above)
-    │   ├── decorators/              withNextButton.jsx
+    │   ├── decorators/              withPageButtons.jsx
     │   └── views/                   22 presentational .jsx files
     │       ├── styl/                Stylus source, hand-edited; includes/lib.styl holds shared variables
     │       ├── css/                 generated from styl/, gitignored — see CONTRIBUTING.md

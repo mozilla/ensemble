@@ -24,11 +24,11 @@ test('Header navigation links are underlined on hover', async ({ page }) => {
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
 });
 
-test('Next button uses the Flare primary button colours', async ({ page }) => {
+test('The next button is a grey pill that darkens on hover', async ({ page }) => {
     const link = page.locator('.next-button a');
 
-    await expect(link).toHaveCSS('background-color', 'rgb(117, 67, 227)');
-    await expect(link).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(link).toHaveCSS('background-color', 'rgb(249, 249, 251)');
+    await expect(link).toHaveCSS('color', 'rgb(66, 65, 77)');
     await link.hover();
-    await expect(link).toHaveCSS('background-color', 'rgb(97, 50, 188)');
+    await expect(link).toHaveCSS('background-color', 'rgb(239, 239, 241)');
 });

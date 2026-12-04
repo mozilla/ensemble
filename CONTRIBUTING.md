@@ -137,7 +137,7 @@ catches.
 This styling is not BEM. ID selectors carry the page landmarks — `#application`, `#main-header`,
 `#main-navigation`, `#dashboard`, `#summary-metrics`, `#region`,
 `#introduction` — with flat lowercase-dash classes for repeated pieces (`.metric-overview`,
-`.dashboard-section`, `.data-table-wrapper`, `.labelled-selector`, `.next-button`, `.striped`,
+`.dashboard-section`, `.data-table-wrapper`, `.labelled-selector`, `.page-buttons`, `.next-button`, `.striped`,
 `.highlighted`, `.bar-label`). Descendant nesting with `&` handles states; responsive rules live in
 `@media $base-tablet` / `@media $base-desktop` blocks at the bottom of each file. **Those element
 IDs are also the end-to-end test selectors — renaming one breaks those tests silently.**

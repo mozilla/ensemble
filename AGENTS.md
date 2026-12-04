@@ -4,12 +4,13 @@
 
 `ensemble` (v2.2.0, `private: true`, MPL-2.0, `git@github.com:mozilla/ensemble.git`) is the React app behind <https://data.firefox.com/> — the **Firefox Public Data Report**. It is a **pure client-side React 18 SPA, built with Vite, and it contains no data of its own.** Every metric is fetched at runtime from **[ensemble-transposer](https://github.com/mozilla/ensemble-transposer)** (separate repo), which reformats Mozilla's public telemetry and serves JSON from the same `data.firefox.com` domain. If a number on the site looks wrong, the bug is usually not here.
 
-**`src/config.json` is the spine.** Two arrays, and almost every structural change starts by editing one of them:
+**`src/config.json` is the spine.** Three arrays, and almost every structural change starts by editing one of them:
 
 | Array | Shape | Drives |
 |---|---|---|
 | `dashboards` | `key`, `menuTitle`, `source`, `supportsRegions` | The route table in `src/components/views/Main.jsx` (`/dashboard/<key>`), the nav in `src/components/views/Header.jsx`, and the dashboard's data `source` |
-| `nextButtons` | `from`, `to`, `text` | The "Proceed to …" CTA via `src/components/decorators/withNextButton.jsx` |
+| `nextButtons` | `from`, `to`, `text` | The "Proceed to …" link via `src/components/decorators/withPageButtons.jsx` |
+| `previousButtons` | `from`, `to`, `text` | The "Return to …" link, beside it, via the same decorator |
 
 **Adding a dashboard is adding one entry to `dashboards`.** The `source` values are **absolute production URLs baked into the repo** — there is no env var for the data source, so you cannot point the app at a local transposer without editing `config.json`.
 
@@ -28,12 +29,12 @@ Metric `description` strings are rendered as inline Markdown through `markdown-i
 ```
 src/
 ├── index.jsx                    entry: createRoot + HelmetProvider + BrowserRouter
-├── config.json                  the route/dashboard table + next-button flow
+├── config.json                  the route/dashboard table + page-button flow
 ├── registerServiceWorker.js     create-react-app leftover; only unregister() is called (SW deliberately off)
 ├── setupTests.js                Vitest setup: jest-dom matchers, fails on console.error
 ├── components/
 │   ├── containers/              6 stateful/data-fetching .jsx
-│   ├── decorators/              withNextButton.jsx
+│   ├── decorators/              withPageButtons.jsx
 │   └── views/                   22 presentational .jsx
 │       ├── styl/                Stylus SOURCE (hand-edited); includes/lib.styl
 │       ├── css/                 GENERATED, GITIGNORED — holds only a README stub
@@ -103,7 +104,7 @@ Run one Vitest file: `npx vitest run src/tests/jest/Dashboard.test.jsx`. Run one
 - **PascalCase filenames matching the default-exported component.** Decorators are camelCase with a `with` prefix; `lib/lazyLoad.jsx` and `lib/withFetch.jsx` are camelCase because they are helpers, not components.
 - **One component per file, always `export default`.** There are no named component exports anywhere in the repo; the only named exports at all are the helpers in `lib/utils.js` (including `dashboardIndexUrl` and `mainContentWidth`), `prefetchJSON` in `lib/withFetch.jsx`, `initPlausible` in `lib/measure.js`, `unregister` in `registerServiceWorker.js`, and `preloadTags` and `shellHtml` in `scripts/indexHtmlPlugin.mjs`.
 - **The container/view split is the organizing principle.** `containers/X.jsx` holds state and fetching and renders `views/X.jsx` with formatted props (`ChartContainer`→`Chart`, `DataTableContainer`→`DataTable`). Keep new state out of `views/`.
-- Function components are the default (17 of 22 views), written as anonymous default-exported arrows — `export default props => (...)` — with no `displayName` (hence `react/display-name: off`). The router is react-router 7, imported from `react-router` (not `react-router-dom`), and read with its `useLocation()` hook, in `views/Main.jsx`, `views/Header.jsx` and `withNextButton`. Use a class only where state, refs, or lifecycle are genuinely needed: all 6 containers plus `SummaryMetric.jsx` (d3 + `React.createRef`), `ObservablePlot.jsx` (Observable Plot + `React.createRef`), `Spinner.jsx`, `MetricOverview.jsx`, `Footer.jsx`, and `lib/LazyBoundary.jsx` (error boundaries must be classes).
+- Function components are the default (17 of 22 views), written as anonymous default-exported arrows — `export default props => (...)` — with no `displayName` (hence `react/display-name: off`). The router is react-router 7, imported from `react-router` (not `react-router-dom`), and read with its `useLocation()` hook, in `views/Main.jsx`, `views/Header.jsx` and `withPageButtons`. Use a class only where state, refs, or lifecycle are genuinely needed: all 6 containers plus `SummaryMetric.jsx` (d3 + `React.createRef`), `ObservablePlot.jsx` (Observable Plot + `React.createRef`), `Spinner.jsx`, `MetricOverview.jsx`, `Footer.jsx`, and `lib/LazyBoundary.jsx` (error boundaries must be classes).
 - Leading underscore for private class-property handlers (`_onRegionChange`, `_drawChart`, `_setChartSize`). Keep using it in new code.
 - Locals named `maybeX` hold a JSX fragment **or `null`** (`maybeDescription`, `maybeSummaryMetrics`, `maybeRegion`, `maybeGraphURL`). Keep the idiom.
 - Styles attach via a global CSS side-effect import of the **generated** file at the top of the component: `import './css/Dashboard.css';`. Some components import several (`Chart.jsx` pulls `./css/Chart.css` and `./css/Metric.css`). `Metric.css` and `LabelledSelector.css` are shared partials with no component of their own.
@@ -121,7 +122,7 @@ Errors: `eqeqeq`, `no-var`, `prefer-const`, `no-console`, `no-global-assign`, `n
 
 Shared variables and mixins live in `src/components/views/styl/includes/lib.styl`: the breakpoints `$base-tablet` and `$base-desktop`, the link colours, the Firefox.com design system's colours named as in its Figma file (`$dark-purple`, `$black-2`, `$grey-1`, …), the font stacks, `$column-padding` and `$frame-padding` (side padding that centres the 934px content column and the header's and footer's 1408px of content), one mixin per Figma type style (`text-title-md()`, `text-body-sm()`, …), and `trim()` and `figma-gap()`. Import it per-file with `@import 'includes/lib'`; it is not globally injected. Older stylesheets still hardcode hex colours inline (stylint's `colors` check is off). **Turn a Figma gap into a margin with `figma-gap()`, not `text-box-trim`**: Figma measures from baseline to capitals, and the fallback fonts' capitals are a different height from the Mozilla fonts', so trimmed text would move when the fonts arrive (`font-fallback.spec.js` catches it).
 
-**Not BEM.** ID selectors carry the page landmarks — `#application`, `#main-header`, `#main-navigation`, `#dashboard`, `#summary-metrics`, `#region`, `#introduction` — with flat lowercase-dash classes for repeated pieces (`.metric-overview`, `.dashboard-section`, `.data-table-wrapper`, `.labelled-selector`, `.next-button`, `.striped`, `.highlighted`, `.bar-label`). Descendant nesting with `&` for states; responsive via `@media $base-tablet` / `@media $base-desktop` blocks at the bottom of each file. **Those element IDs are also the Playwright selectors — renaming one breaks the e2e tests.**
+**Not BEM.** ID selectors carry the page landmarks — `#application`, `#main-header`, `#main-navigation`, `#dashboard`, `#summary-metrics`, `#region`, `#introduction` — with flat lowercase-dash classes for repeated pieces (`.metric-overview`, `.dashboard-section`, `.data-table-wrapper`, `.labelled-selector`, `.page-buttons`, `.next-button`, `.striped`, `.highlighted`, `.bar-label`). Descendant nesting with `&` for states; responsive via `@media $base-tablet` / `@media $base-desktop` blocks at the bottom of each file. **Those element IDs are also the Playwright selectors — renaming one breaks the e2e tests.**
 
 stylint (`.stylintrc`) runs with `maxErrors: 0` and `maxWarnings: 0`, so any finding fails the lint. It enforces the **CSS-like** Stylus dialect, not the terse indented syntax: 4-space indent, single quotes, `brackets: always`, `colons: always`, `semicolons: always`. Also `noImportant: true`, `leadingZero: false` (`.5`, not `0.5`), `zeroUnits: never` (`0`, not `0px`), `universal: never` (no `*`), `prefixVarsWithDollar: always`, `namingConvention: lowercase-dash` with `namingConventionStrict: true`, `zIndexNormalize: 10`. Escape hatches are `// @stylint off` / `on` / `ignore` comments — see the `@font-face` block in `Application.styl`.
 
