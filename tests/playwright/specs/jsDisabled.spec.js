@@ -48,3 +48,9 @@ test('The header\'s logo loads when JavaScript is disabled', async ({ page }) =>
     expect(await page.locator('#main-header h1 a').evaluate(link => getComputedStyle(link, '::before').backgroundImage)).toContain('url(');
     expect(brokenImages).toEqual([]);
 });
+
+test('On a phone, the header shows its links, not the menu button, when JavaScript is disabled', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(page.locator('#main-header .menu-button')).toBeHidden();
+    for (const link of await page.locator('#main-navigation a').all()) await expect(link).toBeVisible();
+});

@@ -1,5 +1,12 @@
 @import 'includes/lib';
 
+// The title and four links fit on one line from 860px wide in the Mozilla
+// fonts, with room to spare here for fonts that render wider. Below it they
+// sit behind the menu button, which needs scripts: without them the links
+// wrap under the title instead.
+$header-one-line = unquote('all and (min-width: 880px)');
+$menu-collapsed = unquote('all and (max-width: 879.98px) and (scripting: enabled)');
+
 #main-header {
     align-items: center;
     background-color: #fff;
@@ -8,11 +15,15 @@
     gap: 12px 32px;
     justify-content: space-between;
     padding: 12px $frame-padding;
+    position: relative;
+    z-index: 1;
 
     h1 {
         color: $black-4;
         margin: 0;
         text-title-sm();
+        font-size: 24px;
+        line-height: 1.1;
     }
 
     // The logo is a background, not an <img>: Vite doesn't rewrite image
@@ -22,22 +33,24 @@
         color: inherit;
         display: flex;
         font-weight: inherit;
-        gap: 16px;
+        gap: 12px;
 
-        // A whole number of pixels tall, so that the header is too: at a
-        // fraction, the purple behind the header and main shows between them.
         &::before {
-            background: url('../img/header/firefox-logo.svg') no-repeat center / 40.37px 41.71px;
+            background: url('../img/header/firefox-logo.svg') no-repeat center / 31.03px 32px;
             content: '';
             flex-shrink: 0;
-            height: 42px;
-            width: 40.37px;
+            height: 32px;
+            width: 31.03px;
         }
 
         &:hover, &:focus-visible {
             color: inherit;
         }
     }
+}
+
+.menu-button {
+    display: none;
 }
 
 #main-navigation {
@@ -79,5 +92,127 @@
 
     [aria-current='page'] {
         text-title-xxxs();
+    }
+}
+
+@media $menu-collapsed {
+    #main-header {
+        flex-wrap: nowrap;
+    }
+
+    .menu-button {
+        background: $soft-purple-1 url('../img/icons/app-menu-24.svg') no-repeat right 4px center / 24px;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        display: block;
+        flex-shrink: 0;
+        height: 32px;
+        padding: 0;
+        width: 32px;
+
+        &[aria-expanded='true'] {
+            background-image: url('../img/icons/cross-24.svg');
+        }
+
+        &:focus-visible {
+            outline: 2px solid $link-color-hover;
+            outline-offset: 2px;
+        }
+    }
+
+    .menu-button[aria-expanded='false'] + #main-navigation {
+        display: none;
+    }
+
+    // The open menu: a white panel filling the window below the header, with
+    // a rule at its top and the links centred in the space below that.
+    #main-navigation {
+        background-color: #fff;
+        display: flex;
+        flex-direction: column;
+        height: calc(100svh - 56px);
+        left: 0;
+        padding: 16px $frame-padding 200px;
+        position: absolute;
+        right: 0;
+        top: 100%;
+
+        &::before {
+            border-top: 1px solid $grey-3;
+            content: '';
+        }
+
+        ul {
+            align-items: center;
+            flex: 1 0 auto;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            gap: 40px;
+            justify-content: center;
+            margin-top: 32px;
+        }
+
+        // As tall as its icon, as in the design, whatever the line height of
+        // its text.
+        li {
+            align-items: center;
+            display: flex;
+            height: 16px;
+        }
+
+        a {
+            flex-direction: row;
+            gap: 8px;
+
+            &::before {
+                background: no-repeat center / 16px;
+                content: '';
+                flex-shrink: 0;
+                height: 16px;
+                width: 16px;
+            }
+
+            &::after {
+                display: none;
+            }
+        }
+
+        .nav-user-activity a::before {
+            background-image: url('../img/icons/activity-72.svg');
+        }
+
+        .nav-usage-behavior a::before {
+            background-image: url('../img/icons/cursor-arrow-24.svg');
+        }
+
+        .nav-hardware a::before {
+            background-image: url('../img/icons/local-network-16.svg');
+        }
+
+        .nav-contact a::before {
+            background-image: url('../img/icons/notifications-16.svg');
+        }
+    }
+}
+
+@media $header-one-line {
+    #main-header {
+        h1 {
+            font-size: 32px;
+            line-height: 1;
+        }
+
+        h1 a {
+            gap: 16px;
+
+            // A whole number of pixels tall, so that the header is too: at a
+            // fraction, the purple behind the header and main shows between them.
+            &::before {
+                background-size: 40.37px 41.71px;
+                height: 42px;
+                width: 40.37px;
+            }
+        }
     }
 }

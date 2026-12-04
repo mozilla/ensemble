@@ -60,7 +60,10 @@ and the menu button's name), and its wording comes from the requester.
 - [x] (2026-12-04) Milestone 5: the "Return to …" and "Proceed to …" buttons. The new Vitest and
       Playwright walks both fail with `previousButtons` emptied. `forward-16.svg` is deleted, and
       `links.spec.js` now checks the grey pill's colours instead of the old purple button's.
-- [ ] Milestone 6: the phone menu.
+- [x] (2026-12-04) Milestone 6: the phone menu, with the fallback in step 8, because the Popover
+      API is not Widely available (see Decision Log). The no-JavaScript specs and `menu.spec.js`,
+      whose icon test covers the open menu, pass against the production build. The new
+      `shell.spec.js` test fails with the `index.jsx` change reverted.
 - [ ] Milestone 7: check against Figma, full validation, and `Outcomes & Retrospective`.
 
 ## Surprises & Discoveries
@@ -273,6 +276,33 @@ and the menu button's name), and its wording comes from the requester.
   `.visually-hidden` class. `includes/lib.styl` gains `$below-tablet` for it, a `max-width` query,
   because Stylus can't parse media range syntax.
   Rationale: hiding the text needs an element around it, and the text stays the link's name.
+  Date/Author: 2026-12-04, Claude.
+- Decision: the phone menu is a `<button aria-expanded aria-controls>` that React controls, not a
+  popover.
+  Rationale: webstatus.dev lists the Popover API as Baseline Newly available since 2025-01-27, so
+  it isn't Widely available until mid-2027. This is the plan's fallback, with one change: the
+  shell has the same button, closed and inert until React renders, and Header.styl hides the links
+  behind it only under `@media (scripting: enabled)`, which is Widely available (since
+  2026-06-07). So the header doesn't change shape when React takes over, and with scripts off the
+  links still show, under the title. The cost is that a tap on the button before React renders
+  does nothing. Because the shell's menu can't be opened, `index.jsx` only hands over focus on the
+  menu button, and the shell test for an open menu became one for a focused, closed one.
+  Date/Author: 2026-12-04, Claude.
+- Decision: the menu closes when the location changes, by remembering the location `key` it was
+  opened at rather than resetting it in an effect. Escape closes it too and puts focus on the
+  button.
+  Rationale: a new `key` comes with every navigation, including following the current page's own
+  link, which a path comparison would miss.
+  Date/Author: 2026-12-04, Claude.
+- Decision: the phone header's logo is `firefox-logo.svg` drawn at 31.03 by 32px, rather than a
+  second copy of Figma's 32px logo.
+  Rationale: Figma's file is the same drawing at a smaller scale, and as a background the one SVG
+  renders the same at either size.
+  Date/Author: 2026-12-04, Claude.
+- Decision: each item in the open menu is as tall as its 16px icon, with 40px between items, as in
+  Figma, and the panel keeps the frame's 200px of bottom padding without its "Get Firefox" button.
+  Rationale: with the items as tall as their text, the current page's link, whose line is shorter,
+  changed the spacing. The bottom padding keeps the links where the design puts them.
   Date/Author: 2026-12-04, Claude.
 - Decision: the menu button's accessible name is "Menu", as visually hidden text inside the button.
   It stays "Menu" while the menu is open. The button's expanded state tells screen readers it is

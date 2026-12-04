@@ -8,9 +8,9 @@ it('The page shell links to each dashboard, in order, then Contact', () => {
     ]);
 
     expect(shell).toContain(
-        '<ul><li><a data-label="One" href="/dashboard/one">One</a></li>' +
-        '<li><a data-label="Two &#38; Three" href="/dashboard/two">Two &#38; Three</a></li>' +
-        '<li><a data-label="Contact" href="/contact">Contact</a></li></ul>'
+        '<ul><li class="nav-one"><a data-label="One" href="/dashboard/one">One</a></li>' +
+        '<li class="nav-two"><a data-label="Two &#38; Three" href="/dashboard/two">Two &#38; Three</a></li>' +
+        '<li class="nav-contact"><a data-label="Contact" href="/contact">Contact</a></li></ul>'
     );
     expect(shell).not.toContain('id="application"');
 });

@@ -17,7 +17,8 @@ shaped `{ key, menuTitle, source, supportsRegions }`. `key` drives the route
 currently point at `https://data.firefox.com/datasets/desktop/<key>`, which is exactly the bucket
 path `data-pipeline.md` describes the transposer writing to. There is no environment variable for
 the data source: you cannot point this application at a local transposer instance without editing
-this file directly. **Adding a dashboard is adding one entry to this array.**
+this file directly. **Adding a dashboard is adding one entry to this array**, plus an icon for its
+link in the phone menu, a `.nav-<key> a::before` rule in `Header.styl`.
 
 `nextButtons` has three entries shaped `{ from, to, text }`, each driving one "Proceed to …"
 link via `src/components/decorators/withPageButtons.jsx`. `previousButtons` has the same shape and
@@ -155,8 +156,11 @@ build time and in the dev server, so the header paints as soon as the stylesheet
 replaces it on its first render. Every path serves the same `index.html`, so the copy can't mark
 the current page's link: only React's header sets `aria-current`, and each link reserves the width
 of its current-page style so that nothing moves when it does. The header's images are CSS
-backgrounds, because Vite rewrites image paths in stylesheets but not in the copy. `src/index.jsx` renders that first time synchronously and, if a
-visitor had already tabbed to a shell link, moves focus to the same link in React's header. The dev server only adds styles once the scripts run, so there the
+backgrounds, because Vite rewrites image paths in stylesheets but not in the copy. Below 880px the
+links sit behind a menu button that React controls. The copy has the same button, closed and
+doing nothing until React renders, so that the header doesn't change shape, and when scripts are
+off, `@media (scripting: enabled)` in `Header.styl` lets the links show under the title instead. `src/index.jsx` renders that first time synchronously and, if a
+visitor had already tabbed to a shell link or the menu button, moves focus to the same one in React's header. The dev server only adds styles once the scripts run, so there the
 plugin also links the compiled `Application.css` and `Header.css` from the head, and the shell
 doesn't paint unstyled. In a build, the same plugin lists the route chunks, what they
 import, and their stylesheets as preloads, so they download alongside the main script rather than
