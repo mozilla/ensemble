@@ -18,3 +18,18 @@ test('The correct menu links appear in the correct order', async ({ page }) => {
 test('All menu links work', async ({ page }) => {
     await linksWork(page, '#main-navigation a');
 });
+
+test('Only the current page\'s link is marked as the current page', async ({ page }) => {
+    const current = page.locator('#main-navigation a[aria-current="page"]');
+    await expect(page.locator('#application #main-header')).toBeAttached();
+    await expect(page.locator('#main-navigation a[aria-current]')).toHaveCount(0);
+
+    for (const path of ['/dashboard/user-activity', '/dashboard/usage-behavior', '/dashboard/hardware', '/contact']) {
+        await page.goto(path);
+        await expect(current).toHaveAttribute('href', path);
+        await expect(page.locator('#main-navigation a[aria-current]')).toHaveCount(1);
+    }
+
+    await page.locator('#main-navigation a', { hasText: 'Hardware' }).click();
+    await expect(current).toHaveAttribute('href', '/dashboard/hardware');
+});

@@ -36,3 +36,15 @@ test('The header and its links show when JavaScript is disabled', async ({ page 
         '/contact',
     ]);
 });
+
+// Vite rewrites image paths in the stylesheets, but not in the copy of the
+// header in index.html, so run this against a production build too.
+test('The header\'s logo loads when JavaScript is disabled', async ({ page }) => {
+    const brokenImages = [];
+    page.on('response', response => {
+        if (response.request().resourceType() === 'image' && response.status() >= 400) brokenImages.push(response.url());
+    });
+    await page.goto('/dashboard/usage-behavior');
+    expect(await page.locator('#main-header h1 a').evaluate(link => getComputedStyle(link, '::before').backgroundImage)).toContain('url(');
+    expect(brokenImages).toEqual([]);
+});

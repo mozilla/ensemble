@@ -151,7 +151,10 @@ application that none has been needed. `public/` holds static files served as-is
 `contribute.json`, `img/`, and the Google Search Console verification file); `index.html` itself lives at the repository root, Vite's convention.
 `scripts/indexHtmlPlugin.mjs` puts a copy of the header and an empty `main` into its `#root` at
 build time and in the dev server, so the header paints as soon as the stylesheet arrives. React
-replaces it on its first render. `src/index.jsx` renders that first time synchronously and, if a
+replaces it on its first render. Every path serves the same `index.html`, so the copy can't mark
+the current page's link: only React's header sets `aria-current`, and each link reserves the width
+of its current-page style so that nothing moves when it does. The header's images are CSS
+backgrounds, because Vite rewrites image paths in stylesheets but not in the copy. `src/index.jsx` renders that first time synchronously and, if a
 visitor had already tabbed to a shell link, moves focus to the same link in React's header. The dev server only adds styles once the scripts run, so there the
 plugin also links the compiled `Application.css` and `Header.css` from the head, and the shell
 doesn't paint unstyled. In a build, the same plugin lists the route chunks, what they

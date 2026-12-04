@@ -51,7 +51,8 @@ and the menu button's name), and its wording comes from the requester.
 - [x] (2026-12-03) Milestone 1: tokens, type, and the white page card. The colour tokens, type
       mixins, `trim()` and `figma-gap()` are in `includes/lib.styl`, with a condensed Headline
       fallback face. Charts and Hardware's summary bars size from `mainContentWidth()`.
-- [ ] Milestone 2: the header, at desktop widths.
+- [x] (2026-12-03) Milestone 2: the header, at desktop widths. `jsDisabled.spec.js`'s logo test
+      passes against the production build as well as the dev server.
 - [ ] Milestone 3: the footer, with Firefox first.
 - [ ] Milestone 4: the dashboard intro, metrics, chart panel, dropdowns and table.
 - [ ] Milestone 5: the "Return to …" and "Proceed to …" buttons.
@@ -93,6 +94,12 @@ and the menu button's name), and its wording comes from the requester.
   by up to about 20px in total at the swap, far past `font-fallback.spec.js`'s 0.01 limit.
   Evidence: a throwaway script that measured, in each face, the height of a span trimmed with
   `text-box: trim-both cap alphabetic`.
+- Observation: a header whose height is a fraction of a pixel shows a grey line under it. The
+  header and `main` are both white over `#application`'s dark purple, and the pixel row they share
+  is drawn half from each, so some purple shows through. The logo is 41.71px tall, which made the
+  header 65.7px.
+  Evidence: a screenshot at 1440px, and `elementFromPoint` either side of the line finding only
+  the header and `main`, neither with a border or shadow.
 - Observation: condensed Mozilla Headline needs Arial Bold at `size-adjust: 70.55%` to match its
   width. Measured as the first-load plan describes, with the dashboard's metric headings at 32px.
 - Observation: the design's chart stand-in is `#efeff1` at 40% opacity. Over white that is
@@ -205,6 +212,18 @@ and the menu button's name), and its wording comes from the requester.
   Rationale: the requester's choice, so the header and footer don't stretch across a very wide
   monitor. 1440px is the design's desktop frame.
   Date/Author: 2026-12-03, requester.
+- Decision: the header marks the current link with `Link` and `useLocation()`, not `NavLink`.
+  Rationale: `NavLink` always renders a `class` attribute (empty, or `active`), which the shell's
+  copy of the header would have to match for `shell.spec.js`'s markup comparison. A comparison of
+  the path with each link's target does the same job, because the routes are exact.
+  Date/Author: 2026-12-03, Claude.
+- Decision: the header's title and four links fit on one line from 860px wide, measured in the
+  Mozilla fonts. Milestone 6 shows the menu button below 880px, which leaves room for fonts that
+  render slightly wider.
+  Date/Author: 2026-12-03, Claude.
+- Decision: the logo sits at its own size, 40.37 by 41.71px, centred in a 42px-tall box, so the
+  header is a whole 66px tall (see Surprises).
+  Date/Author: 2026-12-03, Claude.
 - Decision: the menu button's accessible name is "Menu", as visually hidden text inside the button.
   It stays "Menu" while the menu is open. The button's expanded state tells screen readers it is
   open.
@@ -411,8 +430,9 @@ page's link is semibold.
    `::before` of the `h1`'s link, in `Header.styl`, sized as in the design (about 40 by 42px on
    desktop). It is decorative, because the link's text already names the site. Don't add an
    `<img>`: the shell can't carry its URL into a production build (see Surprises).
-2. In `Header.jsx`, use react-router's `NavLink` for the four page links. It sets
-   `aria-current="page"` on the current one. Style `[aria-current='page']` as title-xxxs.
+2. In `Header.jsx`, set `aria-current="page"` on the link to the current path, from
+   `useLocation()` (see the Decision Log for why not `NavLink`). Style `[aria-current='page']` as
+   title-xxxs.
 3. The semibold current link is wider than the others, and the shell can't mark it (see
    Surprises), so the links would move when React renders. Reserve each link's semibold width: give
    each link a `data-label` with its text, and a hidden, zero-height `::after` with
@@ -708,8 +728,8 @@ No new npm dependencies.
         <div class="next-button"><a href="…">Proceed to …<span class="page-button-icon" aria-hidden="true"></span></a></div>
     </div>
 
-`src/components/views/Header.jsx` uses `NavLink` from `react-router` (version 7, imported from
-`react-router`, not `react-router-dom`).
+`src/components/views/Header.jsx` uses `Link` and `useLocation` from `react-router` (version 7,
+imported from `react-router`, not `react-router-dom`), and sets `aria-current="page"` itself.
 
 `src/lib/utils.js` gains a named export, `mainContentWidth()`, returning a number of pixels or
 `null`. `ChartContainer.getChartSize()` and `SummaryMetric`'s sizing both call it.

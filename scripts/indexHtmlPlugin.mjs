@@ -41,7 +41,7 @@ export function shellHtml(dashboards) {
         ...dashboards.map(({ key, menuTitle }) => [`/dashboard/${key}`, menuTitle]),
         ['/contact', 'Contact'],
     ];
-    const items = links.map(([href, text]) => `<li><a href="${href}">${escapeHtml(text)}</a></li>`).join('');
+    const items = links.map(([href, text]) => `<li><a data-label="${escapeHtml(text)}" href="${href}">${escapeHtml(text)}</a></li>`).join('');
     return '<div class="app-shell">' +
         '<header id="main-header"><h1><a href="/">Firefox Public Data Report</a></h1>' +
         `<nav id="main-navigation"><ul>${items}</ul></nav></header>` +

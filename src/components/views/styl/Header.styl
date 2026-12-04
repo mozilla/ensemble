@@ -1,29 +1,41 @@
 @import 'includes/lib';
 
 #main-header {
+    align-items: center;
     background-color: #fff;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    gap: 12px 32px;
     justify-content: space-between;
-    padding: 15px $frame-padding;
+    padding: 12px $frame-padding;
 
-    border-bottom: 1px solid #676767;
-}
+    h1 {
+        color: $black-4;
+        margin: 0;
+        text-title-sm();
+    }
 
-h1 {
-    font-weight: 300;
-    margin: 0;
-
-    a {
+    // The logo is a background, not an <img>: Vite doesn't rewrite image
+    // paths in the copy of the header in index.html, only in stylesheets.
+    h1 a {
+        align-items: center;
         color: inherit;
-        line-height: 1.5;
-        display: inline-block;
-        text-decoration: none;
+        display: flex;
+        font-weight: inherit;
+        gap: 16px;
+
+        // A whole number of pixels tall, so that the header is too: at a
+        // fraction, the purple behind the header and main shows between them.
+        &::before {
+            background: url('../img/header/firefox-logo.svg') no-repeat center / 40.37px 41.71px;
+            content: '';
+            flex-shrink: 0;
+            height: 42px;
+            width: 40.37px;
+        }
 
         &:hover, &:focus-visible {
             color: inherit;
-            text-decoration: underline;
         }
     }
 }
@@ -32,29 +44,40 @@ h1 {
     ul {
         display: flex;
         flex-wrap: wrap;
+        gap: 8px 32px;
         list-style: none;
+        margin: 0;
         padding: 0;
     }
 
-    li {
-        margin: 0 15px;
+    // Each link is as wide as its text in the current page's style, so that
+    // nothing moves when React marks the current page, which the copy of the
+    // header in index.html can't.
+    a {
+        align-items: center;
+        color: $black-4;
+        display: inline-flex;
+        flex-direction: column;
+        text-body-sm();
 
-        &:last-child {
-            margin-right: 0;
+        &::after {
+            content: attr(data-label);
+            height: 0;
+            overflow: hidden;
+            pointer-events: none;
+            text-title-xxxs();
+            user-select: none;
+            visibility: hidden;
         }
 
-        a {
-            color: #000;
-            font-size: 1.1rem;
-            font-weight: 200;
-            text-decoration: none;
-
-            &:hover, &:focus-visible {
-                color: #000;
-                text-decoration: underline;
-                text-decoration-thickness: 2px;
-                text-underline-offset: .3em;
-            }
+        &:hover, &:focus-visible {
+            color: $black-4;
+            text-decoration-thickness: 2px;
+            text-underline-offset: .3em;
         }
+    }
+
+    [aria-current='page'] {
+        text-title-xxxs();
     }
 }
