@@ -28,7 +28,7 @@ async function waitUntilShown(page, linkText) {
         ? dashboard.sections.flatMap(section => section.metrics).length
         : dashboard.metrics.length;
     await expect(page.locator('.metric-and-legend').locator('svg.chart-svg, .customizable-date')).toHaveCount(metricCount);
-    await expect(page.locator('#summary-metrics .summary-metric:not([aria-hidden]):has(rect.bar)')).toHaveCount((dashboard.summaryMetrics || []).length);
+    await expect(page.locator('#summary-metrics .summary-metric:not([aria-hidden]):has(.bar)')).toHaveCount((dashboard.summaryMetrics || []).length);
     await expect(page.locator(loadingSelector)).toHaveCount(0);
 }
 

@@ -26,10 +26,11 @@ drives the "Return to …" link that the same decorator puts beside it.
 
 ## Data flow
 
-This application has no state library, no hooks-based state, and no Redux — state lives in
+This application has no state library and no Redux — state lives in
 `this.state` on class components (the containers, the class `withFetch` wraps them in, `Spinner`,
 and `LazyBoundary`), plus one `sessionStorage` key,
-`preferredRegion`, set in `DashboardContainer.jsx`. Three containers do all of the data fetching:
+`preferredRegion`, set in `DashboardContainer.jsx`. Two views keep their own UI state with
+`useState`: `Header`'s open menu and `SummaryMetric`'s selected segment. Three containers do all of the data fetching:
 
 | Container | Fetches | Notes |
 |---|---|---|
@@ -104,20 +105,6 @@ The one real, structural gap: **there is no Content-Security-Policy**, and the f
 `dangerouslySetInnerHTML` sites above rely entirely on `markdown-it`'s `html: false` default
 holding — true as of this writing, but not enforced by any test or header. Adding a CSP is a genuine
 piece of security work, not something this documentation pass does on its own. It would have to allow `pa.firefox.com` in `script-src` and `connect-src`: Plausible's script runs with full access to the page, and can't be pinned with Subresource Integrity because its contents are controlled from Plausible's side.
-
-## A confirmed code defect, not yet filed as an issue
-
-Found while verifying this repository's own claims about itself. Two others found at the same time
-have since been fixed (`c8422fb`, `96b5afc`).
-
-- `views/SummaryMetric.jsx` line 67 defines a `_handleResize` method that is never attached to any
-  event listener anywhere in the file (confirmed: no `addEventListener` call exists in it at all).
-  The four hardware summary bars this component renders do not respond to window resize.
-
-It is not filed as a GitHub issue as of this writing. Whoever picks it up should file it as an
-issue first — this is exactly the kind of finding that belongs in the tracker, not as a
-permanent list in this file, for the same reason the wider issue backlog isn't summarized in
-these architecture docs.
 
 ## File layout
 

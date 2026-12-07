@@ -9,9 +9,11 @@
     "customProperties": [
         "aspect-ratio",
         "contain",
+        "container-type",
         "gap",
         "mask",
         "-webkit-mask",
+        "rotate",
         "text-decoration-thickness",
         "text-underline-offset"
     ],

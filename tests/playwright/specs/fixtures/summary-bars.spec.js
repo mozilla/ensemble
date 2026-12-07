@@ -37,29 +37,83 @@ function summaryBar(page) {
 test('The largest segment\'s label shows first', async ({ page }) => {
     const bar = summaryBar(page);
 
-    await expect(bar.locator('text.bar-label', { hasText: 'Intel (50%)' })).toBeVisible();
-    await expect(bar.locator('text.bar-label:visible')).toHaveCount(1);
+    await expect(bar.locator('.bar-label', { hasText: 'Intel (50%)' })).toBeVisible();
+    await expect(bar.locator('.bar-label:visible')).toHaveCount(1);
 });
 
 test('Hovering a segment shows its label and hides the previous one', async ({ page }) => {
     const bar = summaryBar(page);
-    await expect(bar.locator('text.bar-label', { hasText: 'Intel (50%)' })).toBeVisible();
+    await expect(bar.locator('.bar-label', { hasText: 'Intel (50%)' })).toBeVisible();
 
-    await bar.locator('rect.bar').nth(1).hover();
+    await bar.locator('.bar').nth(1).hover();
 
-    await expect(bar.locator('text.bar-label', { hasText: 'AMD (30%)' })).toBeVisible();
-    await expect(bar.locator('text.bar-label', { hasText: 'Intel (50%)' })).toBeHidden();
-    await expect(bar.locator('text.bar-label:visible')).toHaveCount(1);
+    await expect(bar.locator('.bar-label', { hasText: 'AMD (30%)' })).toBeVisible();
+    await expect(bar.locator('.bar-label', { hasText: 'Intel (50%)' })).toBeHidden();
+    await expect(bar.locator('.bar-label:visible')).toHaveCount(1);
 });
 
 test('Clicking a segment shows its label and hides the previous one', async ({ page }) => {
     const bar = summaryBar(page);
-    await bar.locator('rect.bar').nth(1).hover();
-    await expect(bar.locator('text.bar-label', { hasText: 'AMD (30%)' })).toBeVisible();
+    await bar.locator('.bar').nth(1).hover();
+    await expect(bar.locator('.bar-label', { hasText: 'AMD (30%)' })).toBeVisible();
 
-    await bar.locator('rect.bar').last().click();
+    await bar.locator('.bar').last().click();
 
-    await expect(bar.locator('text.bar-label', { hasText: 'Other (5%)' })).toBeVisible();
-    await expect(bar.locator('text.bar-label', { hasText: 'AMD (30%)' })).toBeHidden();
-    await expect(bar.locator('text.bar-label:visible')).toHaveCount(1);
+    await expect(bar.locator('.bar-label', { hasText: 'Other (5%)' })).toBeVisible();
+    await expect(bar.locator('.bar-label', { hasText: 'AMD (30%)' })).toBeHidden();
+    await expect(bar.locator('.bar-label:visible')).toHaveCount(1);
+});
+
+test('A bar\'s segments fill it, and follow the window when it is resized', async ({ page }) => {
+    const bar = summaryBar(page);
+    const ends = async () => ({
+        bar: await bar.locator('.bar-segments').evaluate(element => element.getBoundingClientRect().right),
+        segments: await bar.locator('.bar').last().evaluate(element => element.getBoundingClientRect().right),
+        column: await bar.evaluate(element => element.getBoundingClientRect().right),
+    });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(bar.locator('.bar').first()).toBeVisible();
+    const wide = await ends();
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect.poll(async () => (await ends()).bar).toBeLessThan(wide.bar);
+    for (const sides of [wide, await ends()]) {
+        expect(Math.abs(sides.segments - sides.bar)).toBeLessThan(0.5);
+        expect(Math.abs(sides.bar - sides.column)).toBeLessThan(0.5);
+    }
+});
+
+test('At 375px, the label of a segment at the end of the bar stays inside the bar', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    const bar = summaryBar(page);
+    await bar.getByRole('tab', { name: 'Other (5%)' }).click();
+
+    const label = bar.getByRole('tabpanel', { name: 'Other (5%)' });
+    await expect(label).toBeVisible();
+    const labelBox = await label.boundingBox();
+    const barBox = await bar.locator('.bar-segments').boundingBox();
+    expect(labelBox.x).toBeGreaterThanOrEqual(barBox.x);
+    expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(barBox.x + barBox.width + 0.5);
+});
+
+test('Each bar is one Tab stop, and the arrow keys move along its segments', async ({ page }) => {
+    const bars = page.locator('#summary-metrics .summary-metric');
+    await expect(page.locator('#summary-metrics .summary-metric:not([aria-hidden])')).toHaveCount(dashboard.summaryMetrics.length);
+    const tablist = page.getByRole('tablist', { name: 'Controlled Vendors' });
+    await page.locator('#summary-metrics #date-selector').focus();
+
+    await page.keyboard.press('Tab');
+    const largest = tablist.getByRole('tab', { name: 'Intel (50%)' });
+    await expect(largest).toBeFocused();
+    await expect(largest).toHaveCSS('box-shadow', /rgb\(2, 80, 187\)/);
+
+    await page.keyboard.press('Tab');
+    await expect(bars.nth(1).getByRole('tab', { selected: true })).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(largest).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(tablist.getByRole('tab', { name: 'AMD (30%)' })).toBeFocused();
+    await expect(summaryBar(page).getByRole('tabpanel', { name: 'AMD (30%)' })).toBeVisible();
+    await expect(summaryBar(page).locator('.bar-label:visible')).toHaveCount(1);
 });

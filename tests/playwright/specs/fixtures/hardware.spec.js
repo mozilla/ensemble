@@ -34,14 +34,14 @@ test('Each summary metric draws bars labelled with the largest population first'
         const summaryMetric = summaryMetrics.nth(index);
 
         await expect(summaryMetric.locator('h4')).toHaveText(metric.title);
-        await expect(summaryMetric.locator('rect.bar').first()).toBeVisible();
+        await expect(summaryMetric.locator('.bar').first()).toBeVisible();
 
         const populations = Object.entries(metric.data.populations);
         if (populations.length > 1) {
             const [largestName] = populations
                 .map(([populationName, points]) => [populationName, (points.find(point => point.x === mostRecentDate) || { y: 0 }).y])
                 .sort((a, b) => b[1] - a[1])[0];
-            await expect(summaryMetric.locator('text.bar-label').first()).toContainText(largestName);
+            await expect(summaryMetric.locator('.bar-label').first()).toContainText(largestName);
         }
     }
 });

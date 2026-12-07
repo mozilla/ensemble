@@ -57,13 +57,13 @@ plain text, so a real credential never belongs in one, and this `.env` file deli
   `initPlausible` in `lib/measure.js`, and `unregister` in `registerServiceWorker.js`.
 - The container/view split is the organizing principle — see `docs/architecture/frontend.md`.
   `containers/X.jsx` holds state and fetching and renders `views/X.jsx` with formatted props
-  (`ChartContainer` → `Chart`, `DataTableContainer` → `DataTable`). Keep new state out of `views/`.
-- Function components are the default (15 of 20 views), written as anonymous default-exported
+  (`ChartContainer` → `Chart`, `DataTableContainer` → `DataTable`). Keep new data state out of
+  `views/`: a view may hold only its own UI state, with `useState`.
+- Function components are the default (18 of 22 views), written as anonymous default-exported
   arrows — `export default props => (...)` — with no `displayName` (hence `react/display-name:
   off`). Use a class only where state, refs, or lifecycle are genuinely needed: all 6 containers
-  plus `SummaryMetric.jsx` (d3 + `React.createRef`), `MetricsGraphics.jsx` (metrics-graphics +
-  `React.createRef`), `Spinner.jsx`, `MetricOverview.jsx`, `Footer.jsx`, and `LazyBoundary.jsx` (an error boundary, which must be a class component).
-- Leading underscore for private class-property handlers (`_onRegionChange`, `_drawChart`,
+  plus `ObservablePlot.jsx` (Observable Plot + `React.createRef`), `Spinner.jsx`, `MetricOverview.jsx`, `Footer.jsx`, and `LazyBoundary.jsx` (an error boundary, which must be a class component).
+- Leading underscore for private class-property handlers (`_onRegionChange`, `_onDateChange`,
   `_setChartSize`). Keep using it in new code.
 - Locals named `maybeX` hold a JSX fragment or `null` (`maybeDescription`, `maybeSummaryMetrics`,
   `maybeRegion`, `maybeGraphURL`). Keep the idiom.
@@ -188,15 +188,14 @@ with `vi.spyOn(console, 'error').mockImplementation(() => {})`. The existing sty
 Containers fetch through `src/lib/withFetch.jsx`, which calls `window.fetch` with a `Request` each
 time it fetches. Stub it with `fetchMock = vi.spyOn(window, 'fetch')` in `beforeEach` and read the
 URL from `fetchMock.mock.calls[n][0].url`; `SummaryMetricContainer.test.jsx` is the simplest
-example. The setup file restores the spy after each test. Containers whose view needs real layout (`views/Chart` uses Observable Plot,
-`views/SummaryMetric` draws with d3) are tested by replacing that view with `vi.mock` and asserting
-on the props it received. Plain-markup views such as `views/DataTable` render for real.
+example. The setup file restores the spy after each test. Containers whose view needs real layout (`views/Chart` uses Observable Plot) are tested by
+replacing that view with `vi.mock` and asserting on the props it received, as
+`SummaryMetricContainer.test.jsx` also does. Plain-markup views such as `views/DataTable` render for real.
 `Chart.test.jsx` renders the real `views/Chart`, because Observable Plot draws real SVG in jsdom, and
 asserts on the drawn chart: `svg.scale('y').domain`, tick text, line strokes against legend colors,
 and the `chart-*` classes on each mark. jsdom can't hover, so the readout tests set `svg.value` and
-dispatch an `input` event, as Plot does. `SummaryMetric.test.jsx` renders the real d3 summary bar inside
-`<div id="application"><main>`, with `HTMLElement.prototype.offsetWidth` spied to 490: jsdom
-reports 0px, and at 490px the bar draws at its 450px maximum, so segment widths are predictable.
+dispatch an `input` event, as Plot does. `SummaryMetric.test.jsx` renders the real summary bar, which is plain
+markup: each segment's share is its inline `flex-grow`, and the tests find its tabs and panels by role.
 `Routes.test.jsx` renders `views/Application` inside `MemoryRouter` through a single `renderAt(path)`
 function, so a router upgrade changes one place. It wraps the app in react-helmet-async's `HelmetProvider`.
 Any test that renders a page with a `<Helmet>` needs that provider:

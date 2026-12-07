@@ -39,7 +39,14 @@ sidebar of section links is not part of this plan (see Decision Log).
       Behavior's headers measure the same as before at 1440px and 393px. `npm run lint` and
       `npm run test:jest` pass. `npm run test:playwright:recorded` passes apart from
       `measure.spec.js` on the reused server.
-- [ ] Milestone 2: the summary bar rebuilt as HTML, without D3.
+- [x] (2026-12-07) Milestone 2: the summary bar rebuilt as HTML, without D3. 11 of the 12 tests
+      in the new `SummaryMetric.test.jsx` failed against the old bar, and all pass against the new
+      one. The 3 new `summary-bars.spec.js` tests pass. Measured at 1440px: the bar is 19.08px below
+      its title, the pointer and the label are centred on their segment, the label is 26.32px below
+      the bar, and an item is 107.59px from its title's capitals to its label's baseline. `npm run
+      lint`, `npm run test:jest` (169 tests) and `npm run build` pass. `npm run
+      test:playwright:recorded` passes 154 tests, and fails only `measure.spec.js` on the reused
+      server.
 - [ ] Milestone 3: the summary section's layout.
 - [ ] Milestone 4: check against Figma, full validation, and `Outcomes & Retrospective`.
 
@@ -65,6 +72,17 @@ sidebar of section links is not part of this plan (see Decision Log).
   instance with `showDateDropdown` false, but the same component's dropdown, used under Usage
   Behavior's Top Add-ons, shows where it goes: 24px below the heading's rule and 24px above what
   follows.
+- Observation: removing `d3-scale` and `d3-selection` from `package.json` doesn't remove them from
+  `node_modules`. Observable Plot depends on all of `d3`, which depends on both. So
+  `npm ls d3-scale d3-selection` still lists them, under `@observablehq/plot`. Validation item 5
+  now checks that they aren't direct dependencies.
+  Evidence: `npm ls d3-scale d3-selection` shows `@observablehq/plot@0.6.19 > d3@7.9.2 > d3-scale@4.0.3`.
+- Observation: `AGENTS.md`, `CONTRIBUTING.md` and `docs/architecture/frontend.md` said the
+  application had no state hooks. That had been untrue since the Usage Behavior plan gave the
+  header's menu button a `useState`. All three now say that two views keep their own UI state with
+  `useState`, and the rule "keep new state out of `views/`" now says data state.
+- Observation: stylint's list of valid properties doesn't have `container-type` or `rotate`. Both
+  are now in `.stylintrc`'s `customProperties`, beside `mask` and `gap`.
 - Observation: the section label's 40px desktop title has no type style in Figma. The phone
   label uses `Mobile/text-title-md`, 32px on a 1 line height. The desktop label is condensed
   Mozilla Headline 600 at 40px, 0.95 line height and -0.2px tracking, with no style name.
@@ -142,6 +160,30 @@ sidebar of section links is not part of this plan (see Decision Log).
   groups start at `$base-tablet` (550px). Below it they are 32px, one column and 80px.
   Rationale: Figma has only the 1440px and 393px frames, and the Usage Behavior work switches its
   type and layout at `$base-tablet` too.
+  Date/Author: 2026-12-07, Claude.
+- Decision: a label is kept inside the bar with CSS, not measured with JavaScript. `.summary-bar`
+  is a size container, and a label's `translate` is
+  `clamp(0px, var(--centre) * 100cqw - 50%, 100cqw - 100%)`, where `--centre` is the middle of
+  its segment as a fraction of the bar. The pointer uses the same `--centre`.
+  Rationale: it needs no layout effect and no `ResizeObserver`. It also follows the label's own
+  width when the fonts arrive, which an observer on the bar would miss.
+  Date/Author: 2026-12-07, Claude.
+- Decision: the focus ring is inside the focused segment, a 2px blue ring with 2px of white inside
+  it, drawn with inset `box-shadow`. The bar clips its segments to its rounded ends.
+  Rationale: a plain blue outline inside a purple segment has a contrast of about 1.2:1. An outline
+  outside the segment would mean rounding the end segments instead of clipping the bar, and the
+  bar then loses its rounded end when its last segment is thinner than its 4px corner, as Has
+  Flash's 0.18% "True" is. With two colours, one of them stands out against any segment.
+  Date/Author: 2026-12-07, Claude.
+- Decision: each segment's width is its value as `flex-grow`, on a `flex-basis` of 0, not its
+  value as a percentage `flex-basis`.
+  Rationale: the values don't always add up to exactly 100. Growing in proportion always fills
+  the bar exactly.
+  Date/Author: 2026-12-07, Claude.
+- Decision: the selection goes back to the largest segment when the bar's names and values change,
+  not whenever `data` is a new array.
+  Rationale: `SummaryMetricContainer` builds a new array on every render, so comparing arrays
+  would reset the selection, and move the Tab stop, on renders that change nothing.
   Date/Author: 2026-12-07, Claude.
 - Decision: a summary bar's placeholder is the same size as the bar, with nothing drawn in it.
   Rationale: Figma has no loading state, and today's placeholder is empty too.
@@ -460,7 +502,8 @@ The work is done when all of these hold:
    server (see `Concrete Steps`). If that is the only failure, run it against a server started
    with `VITE_PLAUSIBLE_SCRIPT_URL`.
 4. `npm run test:playwright:live` passes, or fails only because the weekly data changed. Say which.
-5. `npm run build` succeeds. `npm ls d3-scale d3-selection` lists neither package.
+5. `npm run build` succeeds. `package.json` doesn't list `d3-scale` or `d3-selection`. `npm ls`
+   shows them only under `@observablehq/plot`.
 6. At 1440px, <http://localhost:3000/dashboard/hardware> matches Figma frame `123822:166630` in
    colours, type, spacing and layout, apart from the decisions above. At 393px it matches
    `123845:175626` in the same way.
@@ -513,20 +556,22 @@ array `SummaryMetricContainer` builds: `{ id, name, value }`, largest first and 
 
     div.summary-metric
       h4                                  the title, with an id from useId()
-      div.summary-bar
-        div.bar-segments                  role="tablist", aria-labelledby the h4, onKeyDown
+      div.summary-bar                     a size container, for the label's clamp
+        div.bar-segments                  role="tablist", aria-labelledby the h4
           button.bar  (one per segment)   type="button", role="tab", id, aria-selected,
                                           aria-controls its label, tabIndex 0 if selected else -1,
-                                          aria-label "<name> (<value>%)",
-                                          style { flexBasis: "<value>%", backgroundColor }
-        span.bar-arrow  (one per segment) aria-hidden, hidden unless its segment is selected,
-                                          and always hidden when value < 4
+                                          aria-label "<name> (<value>%)", onKeyDown,
+                                          style { flexGrow: value, backgroundColor }
+        span.bar-arrow  (one)             aria-hidden, the selected segment's, left out when
+                                          its value is under 4; style { --centre, backgroundColor }
         div.bar-label   (one per segment) role="tabpanel", id, aria-labelledby its segment,
-                                          hidden unless its segment is selected, "<name> (<value>%)"
+                                          hidden unless its segment is selected, "<name> (<value>%)",
+                                          style { --centre }
 
 The value is formatted by `prettifyNumber` from `src/lib/utils.js`, as now. `SummaryMetricPlaceholder.jsx`
 renders `div.summary-metric[aria-hidden="true"]` with the same `h4`, `div.summary-bar` and
-`div.bar-segments`, and an empty `div.bar-label`. It has no segments, no pointer and no roles.
+`div.bar-segments`, and a `div.bar-label` holding a non-breaking space, so that it has a line's
+height. It has no segments, no pointer and no roles.
 
 Remove from `package.json`'s dependencies: `d3-scale` and `d3-selection`. Add no new dependency.
 `ResizeObserver` and CSS `mask` are Baseline Widely available.
@@ -537,3 +582,11 @@ Remove from `package.json`'s dependencies: `d3-scale` and `d3-selection`. Add no
 its segments as in tabs, and for fitting ARIA roles. The segments had been planned as separate
 buttons, each its own Tab stop. They now follow the APG tabs pattern (see Decision Log). This
 changes Milestone 2's steps 3, 5, 6 and 8, Validation item 8 and `Interfaces and Dependencies`.
+
+2026-12-07: Milestone 2 changed four things from the plan, each recorded in the Decision Log. The
+label is clamped in CSS instead of by a layout effect, the focus ring is inside the segment in two
+colours, segments grow by their value instead of taking it as a basis, and the selection resets
+when the values change. The keyboard handler is on each tab rather than on the tab list, because
+`jsx-a11y` requires an element with a key handler and the `tablist` role to be focusable, and the
+APG's tab list isn't. There is one pointer rather than one per segment, since only one shows.
+Validation item 5 now allows for Observable Plot's own copy of the two D3 packages.

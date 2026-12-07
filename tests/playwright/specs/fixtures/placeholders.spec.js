@@ -60,7 +60,7 @@ for (const width of [375, 1280]) {
         const placeholder = await box(firstSummaryMetric);
 
         releaseSummaryMetric();
-        await expect(firstSummaryMetric.locator('rect.bar').first()).toBeAttached();
+        await expect(firstSummaryMetric.locator('.bar').first()).toBeAttached();
         expectSameBox(await box(firstSummaryMetric), placeholder);
     });
 }

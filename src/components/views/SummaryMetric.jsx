@@ -1,165 +1,104 @@
-import React from 'react';
-import { scaleLinear } from 'd3-scale';
-import { select } from 'd3-selection';
+import { useId, useRef, useState } from 'react';
 
-import { mainContentWidth, prettifyNumber } from '../../lib/utils';
+import { prettifyNumber } from '../../lib/utils';
 
 import './css/SummaryMetric.css';
 
 
+// The design's light purple, red, orange +1 and yellow -1, then its purple and
+// black 1 for bars with more segments than the design draws.
+const colors = ['#7543e3', '#ff453f', '#ff9456', '#ffe500', '#3a0f6e', '#42414d'];
+
+// The pointer is wider than a segment under this percentage of the bar.
+const arrowIgnoreThreshold = 4;
+
+const keyMoves = {
+    ArrowLeft: (index, count) => (index - 1 + count) % count,
+    ArrowRight: (index, count) => (index + 1) % count,
+    Home: () => 0,
+    End: (index, count) => count - 1,
+};
+
+const describe = item => `${item.name} (${prettifyNumber(item.value)}%)`;
+
 /**
  * Based on Ali Almosawi's work for the original Firefox Hardware Report:
  * https://github.com/mozilla/firefox-hardware-report/blob/archive/static/js/main.js
+ *
+ * Each bar is a set of tabs, one per segment, and each segment's label is its
+ * tab panel.
  */
-export default class extends React.Component {
-    constructor(props) {
-        super(props);
+export default function SummaryMetric({ title, data }) {
+    const id = useId();
+    const tablist = useRef(null);
 
-        this.ref = React.createRef();
+    // The container builds a new array on every render, so compare the values:
+    // when they change, as when another date is chosen, the largest segment is
+    // selected again.
+    const dataKey = data.map(item => `${item.name} ${item.value}`).join('\n');
+    const [selection, setSelection] = useState({ dataKey, index: 0 });
+    const selectedIndex = selection.dataKey === dataKey ? selection.index : 0;
+    const select = index => setSelection({ dataKey, index });
 
-        this.size = {
-            width: 450,
-            height: 90,
-            xPaddingLeft: 0,
-            xPaddingRight: 40,
-            barYPosition: 15,
-            barHeight: 22,
-            maxWidth: 450,
-        };
+    const total = data.reduce((sum, item) => sum + item.value, 0);
+    let start = 0;
+    const segments = data.map((item, index) => {
+        const centre = (start + item.value / 2) / total;
+        start += item.value;
+        return { ...item, centre, color: colors[index % colors.length], label: describe(item) };
+    });
+    const selected = segments[selectedIndex];
 
-        this.colors = [
-            '#2bacfb',
-            '#f44d29',
-            '#31d620',
-            '#fd9213',
-            '#fdb813',
-            '#fdd413',
-            '#fdf513',
-            '#75cbff',
-            '#454545',
-            '#b4b4b4',
-            '#f1f1f1',
-        ];
+    const handleKeyDown = (keyEvent, index) => {
+        const move = keyMoves[keyEvent.key];
+        if (!move || keyEvent.altKey || keyEvent.ctrlKey || keyEvent.metaKey) return;
 
-        // Don't show arrows (since they'll be bigger than the bar) if they are
-        // below this value threshold.
-        this.arrowIgnoreThreshold = 4;
-    }
-
-    shouldComponentUpdate(nextProps) {
-        return nextProps.data !== this.props.data;
-    }
-
-    componentDidMount() {
-        this._setChartWidth();
-        this._drawChart(this.props.data);
-    }
-
-    componentDidUpdate() {
-        // Clear the SVG before redrawing it
-        this.svg.text('');
-        this._drawChart(this.props.data);
-    }
-
-    _handleResize = () => {
-        this._setChartWidth();
-        this._drawChart(this.props.data);
+        keyEvent.preventDefault();
+        const nextIndex = move(index, segments.length);
+        select(nextIndex);
+        tablist.current.children[nextIndex].focus();
     };
 
-    _setChartWidth() {
-        const availableWidth = mainContentWidth();
-        if (availableWidth === null) {
-            return;
-        }
-
-        this.size.width = Math.min(availableWidth, this.size.maxWidth);
-    }
-
-    _drawChart = data => {
-        const showBarItem = item => {
-            this.svg.selectAll('.bar-arrow').style('display', 'none');
-            this.svg.selectAll('.bar-label').style('display', 'none');
-
-            this.svg.select(`.bar-label_${item.id}`).style('display', 'inline');
-            this.svg.select(`.bar-arrow_${item.id}`).style('display', 'inline');
-        };
-
-        const xScale = scaleLinear().domain([0, 1])
-                           .range([0, this.size.width - this.size.xPaddingRight]);
-
-        this.svg = select(this.ref.current);
-        const rects = this.svg.selectAll('rect.bar');
-        let xMarker = 0;
-
-        this.svg.attr('width', this.size.width)
-            .attr('height', this.size.height);
-
-        this.svg.attr('viewBox', `0 0 ${this.size.width} ${this.size.height}`)
-            .attr('preserveAspectRatio', 'xMinYMin meet');
-
-        rects.data(data).enter().append('rect')
-            .attr('class', d => 'bar bar-' + d.id)
-            .attr('width', d => {
-                if (d.value === undefined) {
-                    return xScale(0);
-                } else {
-                    return xScale(d.value / 100).toFixed(1);
-                }
-            })
-            .attr('x', (d, i) => {
-                if (d.value === undefined) d.value = 0;
-
-                const myXMarker = xMarker;
-                xMarker += d.value / 100;
-
-                // append circle
-                this.svg.append('circle')
-                    .attr('r', 8)
-                    .attr('class', () => 'bar-arrow bar-arrow_' + d.id)
-                    .attr('cx', () => this.size.xPaddingLeft + xScale(
-                        myXMarker + ((xMarker - myXMarker) / 2)
-                    ))
-                    .attr('cy', this.size.barYPosition + this.size.barHeight - 3)
-                    .style('fill', () => this.colors[i])
-                    .style('opacity', () => {
-                        if (d.value < this.arrowIgnoreThreshold) return 0;
-                    });
-
-                // append text labels
-                this.svg.append('text')
-                    .attr('class', `bar-label bar-label_${d.id}`)
-                    .attr('text-anchor', 'middle')
-                    .attr('x', () => this.size.xPaddingLeft + xScale(
-                        myXMarker + ((xMarker - myXMarker) / 2))
-                    )
-                    .attr('y', this.size.barYPosition + this.size.barHeight + 22)
-                    .text(`${d.name} (${prettifyNumber(d.value)}%)`)
-                    .style('fill', '#000000');
-
-                return this.size.xPaddingLeft + xScale(myXMarker);
-            })
-            .attr('y', this.size.barYPosition)
-            .attr('height', this.size.barHeight)
-            .style('fill', (d, i) => this.colors[i])
-
-            // Until a bar is hovered or clicked, show the first item of the bar chart.
-            .style('display', (d, i) => {
-                if (i === 0) {
-                    showBarItem(d);
-                }
-            })
-
-            // Show the currently hovered or clicked bar's arrow and label.
-            // d3-selection passes the event first and the bar's datum second.
-            .on('mouseenter click', (mouseEvent, item) => showBarItem(item));
-    };
-
-    render() {
-        return (
-            <div className="summary-metric">
-                <h4>{this.props.title}</h4>
-                <svg ref={this.ref} />
+    return (
+        <div className="summary-metric">
+            <h4 id={`${id}title`}>{title}</h4>
+            <div className="summary-bar">
+                <div className="bar-segments" role="tablist" aria-labelledby={`${id}title`} ref={tablist}>
+                    {segments.map((segment, index) => (
+                        <button
+                            key={segment.id}
+                            type="button"
+                            role="tab"
+                            className="bar"
+                            id={`${id}tab-${index}`}
+                            aria-selected={index === selectedIndex}
+                            aria-controls={`${id}panel-${index}`}
+                            aria-label={segment.label}
+                            tabIndex={index === selectedIndex ? 0 : -1}
+                            style={{ flexGrow: segment.value, backgroundColor: segment.color }}
+                            onMouseEnter={() => select(index)}
+                            onClick={() => select(index)}
+                            onKeyDown={keyEvent => handleKeyDown(keyEvent, index)}
+                        />
+                    ))}
+                </div>
+                {selected && selected.value >= arrowIgnoreThreshold && (
+                    <span className="bar-arrow" aria-hidden="true" style={{ '--centre': selected.centre, backgroundColor: selected.color }} />
+                )}
+                {segments.map((segment, index) => (
+                    <div
+                        key={segment.id}
+                        className="bar-label"
+                        role="tabpanel"
+                        id={`${id}panel-${index}`}
+                        aria-labelledby={`${id}tab-${index}`}
+                        hidden={index !== selectedIndex}
+                        style={{ '--centre': segment.centre }}
+                    >
+                        {segment.label}
+                    </div>
+                ))}
             </div>
-        );
-    }
+        </div>
+    );
 }
