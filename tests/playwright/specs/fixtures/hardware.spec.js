@@ -45,3 +45,14 @@ test('Each summary metric draws bars labelled with the largest population first'
         }
     }
 });
+
+test('The description fills the column and each group opens with a purple label', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const dashboardWidth = await page.locator('#dashboard').evaluate(element => element.getBoundingClientRect().width);
+    expect(await page.locator('#dashboard-description').evaluate(element => element.getBoundingClientRect().width))
+        .toBe(dashboardWidth);
+
+    const labels = page.locator('.dashboard-section-title');
+    await expect(labels).toHaveCount(dashboard.sections.length);
+    for (const label of await labels.all()) await expect(label).toHaveCSS('background-color', 'rgb(58, 15, 110)');
+});

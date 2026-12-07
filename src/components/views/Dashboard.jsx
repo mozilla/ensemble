@@ -142,7 +142,7 @@ export default props => {
                 {maybeMetaDescription}
             </Helmet>
             <article id="dashboard">
-                <header className="dashboard-header">
+                <header className={maybeRegion ? 'dashboard-header has-region' : 'dashboard-header'}>
                     <h2 id="dashboard-title" tabIndex={-1} data-page-heading>{props.title}</h2>
                     {maybeDescription}
                     {maybeRegion}

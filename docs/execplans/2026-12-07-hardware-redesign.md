@@ -31,7 +31,14 @@ sidebar of section links is not part of this plan (see Decision Log).
 
 - [x] (2026-12-07) Compared the Hardware frames with the page and the code, recorded the
       requester's decisions (this branch, no sidebar for now) and drafted this plan.
-- [ ] Milestone 1: section labels, the full-width description and the spacing between groups.
+- [x] (2026-12-07) Milestone 1: section labels, the full-width description and the spacing
+      between groups. The new `hardware.spec.js` test failed without the changes (description
+      578px wide, not 934px) and passes with them. Measured: labels are 107.59px tall at 1440px
+      (Figma's 108 is 40 + 27.6 + 40, rounded) and 102.08px at 393px, 59.04px above their first
+      metric heading, and 104px or 80px below the group before. User Activity's and Usage
+      Behavior's headers measure the same as before at 1440px and 393px. `npm run lint` and
+      `npm run test:jest` pass. `npm run test:playwright:recorded` passes apart from
+      `measure.spec.js` on the reused server.
 - [ ] Milestone 2: the summary bar rebuilt as HTML, without D3.
 - [ ] Milestone 3: the summary section's layout.
 - [ ] Milestone 4: check against Figma, full validation, and `Outcomes & Retrospective`.
