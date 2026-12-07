@@ -19,8 +19,9 @@ opens with a rounded purple label. The summary is a section like the others, wit
 dropdown at the left. Below that are four 24px bars in the design's purples, reds, oranges and
 yellows, in two columns on wider screens. Each bar has a pointer and a label under the segment
 being read. The bars fill their column at any width and keep filling it as the window changes.
-The segments can be reached with the keyboard, so keyboard and screen reader users can read
-every segment's value, not only the largest. The description runs the full width of the column.
+Each bar is a single stop in the keyboard's Tab order, and the arrow keys move between its
+segments, as they do in a set of tabs. So keyboard and screen reader users can read every
+segment's value, not only the largest. The description runs the full width of the column.
 
 To see it, run the dev server and open <http://localhost:3000/dashboard/hardware> at 1440px and
 at 393px. Compare it with the Figma frames named in `Context and Orientation`. The design's
@@ -82,11 +83,28 @@ sidebar of section links is not part of this plan (see Decision Log).
   without measuring it. That also fixes the resize defect (see Surprises). The label is ordinary
   text in the site's fonts. `SummaryMetric.jsx` is the only file that imports either package.
   Date/Author: 2026-12-07, Claude.
-- Decision: each segment is a `<button>`, named by its label, for example "Intel (63.744%)".
-  Hovering, focusing or clicking a segment shows its pointer and label. The visible labels are
-  hidden from screen readers, because the buttons already say the same.
+- Decision: each bar follows the tabs pattern of the WAI-ARIA Authoring Practices Guide (APG),
+  with automatic activation. The row of segments is a `tablist`, labelled by the item's title.
+  Each segment is a `<button role="tab">` with `aria-selected`, and with `aria-controls` pointing
+  at its label. Each label is a `tabpanel` labelled by its segment, hidden unless that segment is
+  selected. The bar is one Tab stop, which lands on the selected segment: that segment has
+  `tabindex="0"` and the others `-1`, a "roving tabindex". Left and Right select the previous or
+  next segment and move focus to it, wrapping at the ends, and Home and End go to the first and
+  last. Up and Down are left to scroll the page, as the APG says for a horizontal tab list.
+  Hovering or clicking a segment selects it too, without moving focus.
   Rationale: today only the mouse can show a segment's value, and a screen reader reads only the
-  largest. The chart legends are already buttons, so this follows the page's own pattern.
+  largest. The requester asked for one Tab stop per bar, with arrow keys inside it as in tabs,
+  and for fitting ARIA roles. The APG defines tabs as panels shown one at a time, each labelled by
+  a tab, and that is how the bar works: a segment shows its own label below. The radio group and
+  listbox patterns use the same keys, but they announce a choice to be made, as in a form, which
+  this isn't. The APG recommends automatic activation when a panel shows at once, as these do.
+  Date/Author: 2026-12-07, requester (one Tab stop, arrow keys) and Claude (the tabs pattern).
+- Decision: each segment's tab is named with its value as well as its name, for example
+  "Intel (63.744%)". The panels are not in the Tab order.
+  Rationale: a screen reader reads a tab's name as focus reaches it, so arrowing along the bar
+  reads every value. The APG says a panel with nothing focusable in it should have
+  `tabindex="0"`. Here that would give every bar a second Tab stop, for text its tab has just read
+  out. A screen reader can still reach a panel with its reading keys.
   Date/Author: 2026-12-07, Claude.
 - Decision: the segments are coloured in the order light purple `#7543e3`, red `#ff453f`,
   orange +1 `#ff9456`, yellow -1 `#ffe500`, purple `#3a0f6e` and black 1 `#42414d`, then the same
@@ -268,15 +286,15 @@ changes on User Activity or Usage Behavior, whose descriptions sit beside a regi
 Proof: add a test to `tests/playwright/specs/fixtures/hardware.spec.js` at 1280px. It checks that
 `#dashboard-description` is as wide as `#dashboard`, and that each `.dashboard-section-title`'s
 computed background is `rgb(58, 15, 110)`. Both checks fail before this milestone and pass after
-it. Run
-`npm run build:css`, `npm run lint`, `npm run test:jest` and `npm run test:playwright:recorded`. At
-1440px, compare a label with Figma's `123845:171357`.
+it. Run `npm run build:css`, `npm run lint`, `npm run test:jest` and
+`npm run test:playwright:recorded`. At 1440px, compare a label with Figma's `123845:171357`.
 
 ### Milestone 2: the summary bar rebuilt as HTML, without D3
 
-At the end of this milestone, each summary bar is the design's 24px bar. It is a row of buttons,
-with a pointer and a label, and it fills its column at any width. Keyboard users can Tab to each
-segment and see its value. The layout around the bars doesn't change until Milestone 3.
+At the end of this milestone, each summary bar is the design's 24px bar. It is a row of segments,
+with a pointer and a label, and it fills its column at any width. Each bar is one Tab stop, and
+the arrow keys move between its segments. The layout around the bars doesn't change until
+Milestone 3.
 
 1. Save the pointer, unchanged, to `src/components/views/img/summary/pointer.svg`. It is the
    `Rectangle 1` asset from `get_design_context` on `123845:173533`. Download it into a new empty
@@ -286,24 +304,36 @@ segment and see its value. The layout around the bars doesn't change until Miles
    Figma style of that name: `$font-family-headline-condensed`, `font-stretch: 75%`, weight 600,
    24px on a 1.1 line height.
 3. Rewrite `views/SummaryMetric.jsx` as a function component, to the markup in `Interfaces and
-   Dependencies`. It keeps the index of the selected segment in state, starting at 0, which is the
-   largest. A segment's `mouseenter`, `focus` and `click` select it. Each segment's width is its
-   `value` as a percentage, through `flex-basis`, so nothing measures the column. The colours are
-   the six in the Decision Log, in a constant with their Figma names in a comment. The pointer and
-   label of the selected segment show, and the others' are `hidden`. A segment under 4% shows no
-   pointer.
+   Dependencies`, with the tabs pattern in the Decision Log.
+   - It keeps the index of the selected segment in state. It starts at 0, the largest segment, and
+     goes back to 0 when `data` changes, for example when another date is chosen.
+   - A segment's `mouseenter` and `click` select it.
+   - A `keydown` handler on the tablist handles ArrowRight and ArrowLeft (next and previous,
+     wrapping at the ends), Home and End. It selects that segment and moves focus to it. It calls
+     `preventDefault()` only for those four keys, and leaves every other key alone.
+   - Only the selected segment has `tabIndex={0}`. The others have `-1`.
+   - Build the ids that `aria-labelledby` and `aria-controls` need with React's `useId()`, so that
+     no two bars on a page share one.
+   - Each segment's width is its `value` as a percentage, through `flex-basis`, so nothing measures
+     the column.
+   - The colours are the six in the Decision Log, in a constant with their Figma names in a
+     comment.
+   - The pointer and label of the selected segment show, and the others' are `hidden`. A segment
+     under 4% shows no pointer.
 4. Keep each label inside the bar. In a layout effect, and again from a `ResizeObserver` on the
    bar, measure the selected label. Set its `left` to the segment's centre less half its width,
    held between 0 and the bar's width less the label's. Disconnect the observer on unmount.
-5. Rewrite `views/SummaryMetricPlaceholder.jsx` to the same markup, with an empty bar, no buttons
-   and an empty label line of one line's height. Keep `aria-hidden="true"` on its
+5. Rewrite `views/SummaryMetricPlaceholder.jsx` to the same markup, with an empty bar, no
+   segments, no roles and an empty label line of one line's height. Keep `aria-hidden="true"` on its
    `div.summary-metric`.
 6. Rewrite `SummaryMetric.styl`. The title (`h4`) gets `text-title-xs()` in `#000`, with margin 0.
    - `.bar-segments` is 24px tall, `display: flex`, with 4px corners and `overflow: hidden`,
      `figma-gap(24px, trim(24px, 1.1))` below the title.
    - `.bar` resets the button's border, padding and background, keeps the colour it is given
      inline, and gets the 2px `$link-color-hover` focus outline the site uses elsewhere, inset by
-     2px so the bar's clipping doesn't cut it off.
+     2px so the bar's clipping doesn't cut it off. The APG asks for selection and focus to look
+     different. Here the pointer and label show the selected segment and the outline shows the
+     focused one.
    - `.bar-arrow` is 24px wide and 13.33px tall. It is absolutely positioned at the bar's bottom
      edge, centred on its segment, with `mask: url('../img/summary/pointer.svg')`, `rotate: 180deg`,
      and its segment's colour as its background.
@@ -320,11 +350,18 @@ segment and see its value. The layout around the bars doesn't change until Miles
    - Change `rect.bar` to `.bar`, `text.bar-label` to `.bar-label`, and `circle.bar-arrow` to
      `.bar-arrow` in the specs listed in `Context and Orientation`. "Visible" now means not
      `hidden`.
-   - Add to `SummaryMetric.test.jsx`: focusing a segment shows its label and hides the others'.
-     Each `.bar` button's accessible name is its label.
-   - Add to `summary-bars.spec.js`: at 375px, after clicking the last segment, its label's box is
-     inside the bar's box. Pressing Tab from the date dropdown focuses the first segment, with an
-     outline.
+   - Add to `SummaryMetric.test.jsx`, finding things by role as Testing Library does:
+     - `getByRole('tablist', { name: 'GPU Vendor' })` finds the bar, and its tabs are named
+       "Intel (50%)" and so on.
+     - Only the selected tab has `aria-selected="true"` and `tabindex="0"`.
+     - ArrowRight moves focus and selection to the next tab and shows its panel. ArrowLeft on the
+       first tab wraps to the last. Home and End go to the ends. ArrowDown does nothing.
+     - The shown label has the role `tabpanel` and is named by its tab.
+   - Add to `summary-bars.spec.js`:
+     - At 375px, after clicking the last segment, its label's box is inside the bar's box.
+     - Pressing Tab from the date dropdown focuses the first bar's selected segment, with an
+       outline. Pressing it again focuses the second bar's selected segment, not the first bar's
+       next segment. ArrowRight then shows the next segment's label.
 9. Update the docs that describe the old bar:
    - `AGENTS.md`'s class list (`SummaryMetric.jsx` is no longer a class) and its two testing notes
      that describe D3 and the `offsetWidth` stub;
@@ -335,7 +372,7 @@ segment and see its value. The layout around the bars doesn't change until Miles
 
 Proof: the new tests fail against the old bar and pass against the new one. Run `npm run lint`,
 `npm run test:jest`, `npm run test:playwright:recorded` and `npm run build`. Drag the window from
-1440px down to 375px and watch the bars follow it. Then Tab through a bar.
+1440px down to 375px and watch the bars follow it. Then Tab into a bar and arrow along it.
 
 ### Milestone 3: the summary section's layout
 
@@ -423,8 +460,11 @@ The work is done when all of these hold:
 7. Between 375px and 2560px, every summary bar fills its column. It follows the window as it is
    dragged narrower and wider, with no reload. No label crosses either end of its bar, and the
    page never scrolls sideways.
-8. Tab reaches each segment of each summary bar, with a visible outline, and focusing one shows
-   its label. A screen reader names each segment with its label, such as "Intel (63.744%)".
+8. Each summary bar is one stop in the Tab order, which lands on its selected segment with a
+   visible outline. Left and Right move between its segments, wrapping at the ends, and Home and
+   End go to the first and last. Each move shows that segment's label. A screen reader announces
+   the bar as a tab list named after its metric, and each segment as a tab named with its value,
+   such as "Intel (63.744%)".
 9. Choosing an older date in the summary's dropdown redraws the bars with that week's values.
    `dates.spec.js` checks this.
 10. User Activity and Usage Behavior look as they did before this work, at 1440px and 393px.
@@ -465,18 +505,28 @@ array `SummaryMetricContainer` builds: `{ id, name, value }`, largest first and 
 `value` is a percentage. It renders:
 
     div.summary-metric
-      h4                                  the title
+      h4                                  the title, with an id from useId()
       div.summary-bar
-        div.bar-segments
-          button.bar  (one per segment)   type="button", aria-label "<name> (<value>%)",
+        div.bar-segments                  role="tablist", aria-labelledby the h4, onKeyDown
+          button.bar  (one per segment)   type="button", role="tab", id, aria-selected,
+                                          aria-controls its label, tabIndex 0 if selected else -1,
+                                          aria-label "<name> (<value>%)",
                                           style { flexBasis: "<value>%", backgroundColor }
         span.bar-arrow  (one per segment) aria-hidden, hidden unless its segment is selected,
                                           and always hidden when value < 4
-        p.bar-label     (one per segment) aria-hidden, hidden unless selected, "<name> (<value>%)"
+        div.bar-label   (one per segment) role="tabpanel", id, aria-labelledby its segment,
+                                          hidden unless its segment is selected, "<name> (<value>%)"
 
 The value is formatted by `prettifyNumber` from `src/lib/utils.js`, as now. `SummaryMetricPlaceholder.jsx`
 renders `div.summary-metric[aria-hidden="true"]` with the same `h4`, `div.summary-bar` and
-`div.bar-segments`, and an empty `p.bar-label`. It has no buttons and no pointer.
+`div.bar-segments`, and an empty `div.bar-label`. It has no segments, no pointer and no roles.
 
 Remove from `package.json`'s dependencies: `d3-scale` and `d3-selection`. Add no new dependency.
 `ResizeObserver` and CSS `mask` are Baseline Widely available.
+
+## Revisions
+
+2026-12-07: the requester asked for each summary bar to be one Tab stop, with arrow keys between
+its segments as in tabs, and for fitting ARIA roles. The segments had been planned as separate
+buttons, each its own Tab stop. They now follow the APG tabs pattern (see Decision Log). This
+changes Milestone 2's steps 3, 5, 6 and 8, Validation item 8 and `Interfaces and Dependencies`.
