@@ -56,7 +56,20 @@ sidebar of section links is not part of this plan (see Decision Log).
       Usage Behavior's Top Add-ons dropdown and table measure the same as before at both widths.
       `npm run lint` and `npm run test:jest` pass, and `npm run test:playwright:recorded` passes
       157 tests, failing only `measure.spec.js` on the reused server.
-- [ ] Milestone 4: check against Figma, full validation, and `Outcomes & Retrospective`.
+- [x] (2026-12-07) Milestone 4: check against Figma, full validation, and `Outcomes &
+      Retrospective`. The page's boxes agree with `get_metadata` on both frames: the intro at 146px
+      (136px on a phone), 80px to the summary, 104px (80px) to the first label, 64px from each
+      label to its first metric and between metrics, 104px (80px) between groups, and 80px from the
+      last group to the page buttons. Windows of the page at 1440px and 393px match the frames'
+      screenshots apart from the decided differences, and look right at 768px and 1024px. Against
+      a worktree of `b30847c`, User Activity, Usage Behavior and Home are pixel-identical at 1440px
+      and 393px. At 375px, 1440px and 2560px, arrowing through all 12 segments selects each one,
+      keeps its label inside its bar, and never makes the page scroll sideways. Validation: `npm run
+      lint` clean; `npm run test:jest` 169 passed; `npm run build` succeeds, and `package.json` no
+      longer lists `d3-scale` or `d3-selection`; `npm run test:playwright:recorded` 154 passed and
+      4 skipped against a server started with `VITE_PLAUSIBLE_SCRIPT_URL` (the 4 skip whenever
+      `PLAYWRIGHT_BASE_URL` is set, and passed on the reused server); `npm run
+      test:playwright:live` 68 passed.
 
 ## Surprises & Discoveries
 
@@ -210,7 +223,34 @@ sidebar of section links is not part of this plan (see Decision Log).
 
 ## Outcomes & Retrospective
 
-Nothing yet.
+Hardware now matches the Figma frames at 1440px and 393px. Its groups open with rounded purple
+labels, its description takes the whole column, and its summary has the design's heading, a date
+dropdown at the left, and four 24px bars in two columns, one on a phone. The bars are HTML, fill
+their column at any width and follow the window, so the resize defect is gone. Each bar is a set of
+tabs: one Tab stop, arrow keys between segments, and every segment's value read out. `d3-scale` and
+`d3-selection` are no longer dependencies of the site, though Observable Plot still brings its own
+copies. User Activity, Usage Behavior and Home didn't change.
+
+Apart from the decisions above (no sidebar, the site's own text, the date dropdown where the design
+has a paragraph, real charts, and four groups rather than two), the one difference is the one the
+Usage Behavior plan found: Chromium on macOS draws the type heavier than Figma's renders, most of
+all white on the labels' purple. The computed sizes and weights match.
+
+What worked: measuring every gap against `get_metadata` and the `trim()` arithmetic, not by eye,
+and keeping the label inside the bar with container query units instead of JavaScript. Two
+planned details changed once they were drawn: the inset blue focus outline didn't show on purple,
+and the bar's rounded ends broke when a segment was thinner than its corner. Both are in the
+Decision Log.
+
+Follow-ups:
+
+- The sidebar of section links (`Side Bar`, `123822:167196`), deferred by the requester. Its names
+  can come from the metrics' own files (see Surprises).
+- A segment under about 1px wide, like Has Flash's 0.18% "True", can't be hovered or clicked. The
+  keyboard still reaches it. A minimum width, or a bar that rounds small values up, would need a
+  design decision.
+- Home, Contact and Not Found still need their own designs and plans, as the Usage Behavior plan
+  says.
 
 ## Context and Orientation
 
