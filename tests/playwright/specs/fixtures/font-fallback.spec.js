@@ -2,7 +2,7 @@ const { test, expect } = require('../../fixtureData');
 const { holdRequests } = require('../../utils');
 
 
-for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity', '#dashboard-title']]) {
+for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity', '#dashboard-title'], ['/dashboard/hardware', '#summary-metrics']]) {
     // At 412px the navigation wraps differently in other fonts, so a fallback
     // the wrong width moves most of the page.
     for (const width of [375, 412, 1280]) {
@@ -18,7 +18,7 @@ for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity'
             // Fonts in use hold up the load event.
             await page.goto(path, { waitUntil: 'domcontentloaded' });
             await expect(page.locator(ready)).toBeVisible();
-            await expect(page.locator('.spinner, .metric-overview-placeholder')).toHaveCount(0);
+            await expect(page.locator('.spinner, .metric-overview-placeholder, .summary-metric[aria-hidden]')).toHaveCount(0);
             const before = await page.evaluate(() => window.layoutShift);
 
             releaseFonts();

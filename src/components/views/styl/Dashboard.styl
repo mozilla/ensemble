@@ -42,13 +42,41 @@
     margin-top: 0;
 }
 
-#summary-metrics {
-    align-items: center;
-    display: flex;
-    flex-direction: column;
+// Between two summary bars, from one's label to the next one's title.
+$summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
+
+// The heading and the date dropdown span the grid. The dropdown's margins make
+// up the rest of the design's 24px above it and 24px below it.
+#summary-metrics .customizable-date {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: $summary-row-gap;
+
+    .striped, .labelled-selector {
+        grid-column: 1 / -1;
+    }
+
+    .labelled-selector {
+        justify-content: flex-start;
+        margin-bottom: figma-gap(24px - $summary-row-gap, 0, trim(24px, 1.1));
+        margin-top: figma-gap(24px - $summary-row-gap);
+    }
+}
+
+#dashboard-sections {
+    margin-top: figma-gap(80px, trim(16px, 1.4));
 }
 
 @media $base-tablet {
+    #summary-metrics .customizable-date {
+        column-gap: 80px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #dashboard-sections {
+        margin-top: figma-gap(104px, trim(16px, 1.4));
+    }
+
     .dashboard-header.has-region {
         column-gap: 24px;
         grid-template-columns: minmax(0, 578px) auto;

@@ -47,7 +47,15 @@ sidebar of section links is not part of this plan (see Decision Log).
       lint`, `npm run test:jest` (169 tests) and `npm run build` pass. `npm run
       test:playwright:recorded` passes 154 tests, and fails only `measure.spec.js` on the reused
       server.
-- [ ] Milestone 3: the summary section's layout.
+- [x] (2026-12-07) Milestone 3: the summary section's layout. Measured at 1440px and 393px: the
+      description's last baseline is 80px above the heading's capitals, the dropdown is 24px below
+      the rule, the first titles' capitals are 24px below the dropdown, rows (and, on a phone,
+      items) are 24px apart from label baseline to title capitals, and the last label's baseline
+      is 104px (80px on a phone) above the first group's label. The columns are 427px wide and
+      80px apart at 1440px. `font-fallback.spec.js` passes on Hardware at 375px, 412px and 1280px.
+      Usage Behavior's Top Add-ons dropdown and table measure the same as before at both widths.
+      `npm run lint` and `npm run test:jest` pass, and `npm run test:playwright:recorded` passes
+      157 tests, failing only `measure.spec.js` on the reused server.
 - [ ] Milestone 4: check against Figma, full validation, and `Outcomes & Retrospective`.
 
 ## Surprises & Discoveries
@@ -184,6 +192,17 @@ sidebar of section links is not part of this plan (see Decision Log).
   not whenever `data` is a new array.
   Rationale: `SummaryMetricContainer` builds a new array on every render, so comparing arrays
   would reset the selection, and move the Tab stop, on renders that change nothing.
+  Date/Author: 2026-12-07, Claude.
+- Decision: the old `.customizable-date` rules in `CustomizableDate.styl` (a centred, wrapping
+  flex row, a 20px margin round the dropdown, and a `spaced` class) are deleted, and so is the
+  code in `CustomizableDate.jsx` that added `spaced`. What is left is the Top Add-ons rules.
+  Rationale: the summary was the last thing they styled, and it now has its own grid. Top Add-ons
+  overrode every one of them. Its dropdown and table measure the same without them.
+  Date/Author: 2026-12-07, Claude.
+- Decision: `font-fallback.spec.js` waits for Hardware's summary, and for no summary placeholders
+  to be left, before it lets the fonts load.
+  Rationale: the bars arrive after `#dashboard-title`, and their titles and labels are what might
+  move when the fonts load.
   Date/Author: 2026-12-07, Claude.
 - Decision: a summary bar's placeholder is the same size as the bar, with nothing drawn in it.
   Rationale: Figma has no loading state, and today's placeholder is empty too.
