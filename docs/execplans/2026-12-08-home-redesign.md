@@ -46,7 +46,21 @@ with the Figma frames named in `Context and Orientation`.
       scrolls sideways at 393px, 550px, 768px or 1440px. `npm run lint` and `npm run test:jest` pass
       (169 tests), and `npm run test:playwright:recorded` passes 162, failing only `measure.spec.js`
       on the reused server.
-- [ ] Milestone 3: check against Figma, full validation, and `Outcomes & Retrospective`.
+- [x] (2026-12-08) Milestone 3: checked against Figma and validated. Measured against
+      `get_metadata`, at 1440px every section is within 1.5px of the frame: the intro ends at 33.44
+      (Figma 33), Purpose runs from 97.44 to 417.33 (97 to 416) and Content from 481.33 to 762.83
+      (480 to 761). Methodology is 223.5px tall where Figma's is 221, because Figma's is one
+      placeholder paragraph; its heading, rule and first line are where Figma has them. At 393px
+      the intro, the headings and the first cards line up, and the cards are shorter than the phone
+      frame's (see Surprises). Between 375px and 2560px nothing overflows the column or scrolls
+      sideways, the cards are one column up to 767px and in rows from 768px, and the headings are
+      in the order Validation 9 gives. Against `b18a065`, User Activity, Usage Behavior, Hardware,
+      Contact and Not Found are pixel-identical at 1440px and 393px. `npm run lint` and
+      `npm run build` pass, `npm run test:jest` passes 169 tests, `npm run test:playwright:recorded`
+      against a server with `VITE_PLAUSIBLE_SCRIPT_URL` passes 159 and skips the four
+      `footer.spec.js` tests (which pass on the default server), and `npm run
+      test:playwright:live` passes 73. `home.spec.js` and `menu.spec.js` also pass against
+      `vite preview` of the build.
 
 ## Surprises & Discoveries
 
@@ -63,6 +77,18 @@ with the Figma frames named in `Context and Orientation`.
   now. The Hardware plan took it off the dashboard section labels.
   Evidence: `grep -rn contrasted src` lists only `Application.styl`, its compiled CSS and
   `Home.jsx`.
+
+- Observation: the phone frame's cards are all 264px tall, which is 20px more than their padding,
+  globe, title and five lines add up to. The desktop frame's cards are exactly as tall as their
+  content (222px for Transparency's four lines).
+  Evidence: `get_metadata` on `I123845:173645;123845:174198` gives two 264px cards whose `Upper`
+  frame is 188px, inside 24px of padding above and 32px below; `get_design_context` gives the
+  instance `size-full`, a fixed size from its slot.
+- Observation: in a build, Vite inlines `globe-24.svg` as a `data:` URL, because it is under
+  `assetsInlineLimit`, so no `globe-24` file appears in `build/assets/`. The inlined SVG keeps
+  Figma's group id, `globe / globe-24`, which is what lets the globe test pass on the deployed site,
+  where the deploy workflow's smoke test runs `home.spec.js`.
+  Evidence: `grep -o "globe[^']\{0,20\}" build/assets/Home-*.css` prints `globe%20/%20globe-24`.
 
 ## Decision Log
 
@@ -112,6 +138,11 @@ with the Figma frames named in `Context and Orientation`.
   Rationale: once Home's section headings use `StripedHeader`, every `.striped` is either on a
   dashboard or on Home, and all of them have the new style. Nothing else uses `.contrasted`.
   Date/Author: 2026-12-08, Claude.
+- Decision: on a phone the cards are as tall as their content, not the phone frame's fixed 264px.
+  Rationale: 264px is a fixed size on the instances, not their padding (see Surprises), and the
+  desktop frame's cards hug their content. With a fixed height, a card with less text would have a
+  gap at the bottom that the design's padding doesn't explain.
+  Date/Author: 2026-12-08, Claude.
 - Decision: Methodology's links keep the site's link style, blue and bold.
   Rationale: the design's Methodology text has no links. The site's does, and its links look the
   same everywhere else.
@@ -119,8 +150,31 @@ with the Figma frames named in `Context and Orientation`.
 
 ## Outcomes & Retrospective
 
-Nothing yet.
+The home page now matches the Figma frames at 1440px and 393px. Purpose, Content and Methodology
+open with the dashboards' 32px heading and grey rule. Empowerment and Transparency are grey cards
+with the globe. The three dashboards are grey cards, each with a title, a sentence and an arrow,
+which open their dashboard from a click anywhere on the card and are one Tab stop each, with the
+focus ring round the card. Below 768px every card takes the column's width. The headings now form
+an outline (`h2` sections, `h3` cards), the `dt` holding a heading is gone, and `.contrasted` and
+`.highlighted` are deleted. The other pages didn't change.
 
+Apart from the decisions above (the globe kept, the Content cards following the desktop frame on
+every screen, Methodology's links, and cards as tall as their content on a phone), the differences
+from the frames are outside this plan: Figma shows a disabled "Proceed to XXXX" button on the left
+of the page buttons, which the site leaves out on the first page, and its footer differs in places.
+Both belong to the Usage Behavior plan's frame.
+
+What worked: measuring every box against `get_metadata` with the `trim()` arithmetic. That showed
+the 2.5px difference in Methodology came from placeholder text and the phone cards' extra 20px from
+a fixed size, not from the CSS. What nearly went wrong: the globe test looked for the file's name,
+which a build inlines away. It passes there only because the SVG keeps Figma's id, so it now says
+so, and it was run against `vite preview`.
+
+Follow-ups:
+
+- Contact and Not Found still need their own designs and plans, as the Usage Behavior plan says.
+- The design has no hover state for the cards. The title underlines, as links do across the site;
+  a designer may want more.
 ## Context and Orientation
 
 This plan follows two plans committed on this branch:

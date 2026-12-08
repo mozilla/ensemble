@@ -115,6 +115,8 @@ test('The cards are in rows on a wide screen and in one column on a phone', asyn
     }
 });
 
+// In a build, Vite inlines the SVG as a data: URL, and the name is still
+// there in the id Figma gave its group.
 test('Each purpose card opens with the globe', async ({ page }) => {
     await cardsShown(page);
     const icons = await page.locator('.purpose-cards li').evaluateAll(els => els.map(el => getComputedStyle(el, '::before').backgroundImage));
