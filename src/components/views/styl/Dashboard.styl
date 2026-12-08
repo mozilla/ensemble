@@ -1,6 +1,12 @@
 @import 'includes/lib';
 
 #dashboard {
+    // When no next button follows the dashboard, keep the room its margin
+    // would leave above the footer.
+    &:last-child {
+        margin-bottom: 50px;
+    }
+
     h2 {
         font-size: 1.4rem;
         font-weight: 200;
@@ -44,6 +50,12 @@
     align-items: center;
     display: flex;
     flex-direction: column;
+
+    // One column of summary metrics, until they fit on one row.
+    .customizable-date {
+        align-items: center;
+        flex-direction: column;
+    }
 }
 
 @media $base-tablet {
@@ -51,5 +63,17 @@
         flex-direction: row;
         padding-bottom: 10px;
         position: sticky;
+    }
+}
+
+@media $base-desktop {
+    #summary-metrics {
+        .customizable-date {
+            flex-direction: row;
+        }
+
+        .summary-metric {
+            width: calc(100% / 3);
+        }
     }
 }

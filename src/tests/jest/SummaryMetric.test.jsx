@@ -8,8 +8,8 @@ let fetchMock;
 const activeDate = '2026-01-04';
 
 // Renders the real summary bar for one population per [name, value] pair, all
-// on activeDate. SummaryMetric sizes itself from #application > main, which
-// jsdom reports as 0px wide, so the width is stubbed: at 490px the bar is
+// on activeDate. SummaryMetric sizes itself from its .summary-metric wrapper,
+// which jsdom reports as 0px wide, so the width is stubbed: at 490px the bar is
 // drawn at its 450px maximum, leaving 410px for the segments.
 async function renderSummaryBar(populationValues) {
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(490);
@@ -19,16 +19,13 @@ async function renderSummaryBar(populationValues) {
     }));
 
     const { container } = render(
-        <div id="application">
-            <main>
-                <SummaryMetricContainer dashboardSource="https://data.example/hardware" activeRegion="default" slug="gpu-vendor" activeDate={activeDate} />
-            </main>
-        </div>
+        <SummaryMetricContainer dashboardSource="https://data.example/hardware" activeRegion="default" slug="gpu-vendor" activeDate={activeDate} />
     );
 
     await waitFor(() => expect(container.querySelector('rect.bar')).toBeInTheDocument());
 
     return {
+        container,
         widths: [...container.querySelectorAll('rect.bar')].map(rect => Number(rect.getAttribute('width'))),
         labels: [...container.querySelectorAll('text.bar-label')].map(label => label.textContent),
         visibleLabels: [...container.querySelectorAll('text.bar-label')].filter(label => label.style.display !== 'none').map(label => label.textContent),
@@ -78,4 +75,19 @@ it('A population at 0% is left out, and no empty "Other" segment is drawn', asyn
 
     expect(bar.labels).toEqual(['Intel (70%)', 'AMD (30%)']);
     expect(bar.widths).toEqual([287, 123]);
+});
+
+it('Once the window stops resizing, the bar is redrawn to fit its new width, still showing the segment the reader chose', async () => {
+    const { container } = await renderSummaryBar([['Intel', 70], ['AMD', 30]]);
+    const svg = container.querySelector('svg');
+    expect(svg).toHaveAttribute('width', '450');
+    container.querySelectorAll('rect.bar')[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300);
+    window.dispatchEvent(new Event('resize'));
+
+    await waitFor(() => expect(svg).toHaveAttribute('width', '300'));
+    expect([...container.querySelectorAll('rect.bar')].map(rect => Number(rect.getAttribute('width')))).toEqual([182, 78]);
+    expect([...container.querySelectorAll('text.bar-label')].map(label => label.textContent)).toEqual(['Intel (70%)', 'AMD (30%)']);
+    expect([...container.querySelectorAll('text.bar-label')].filter(label => label.style.display !== 'none').map(label => label.textContent)).toEqual(['AMD (30%)']);
 });

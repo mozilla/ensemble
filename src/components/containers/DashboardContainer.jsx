@@ -53,15 +53,25 @@ class DashboardContainer extends React.Component {
                 activeRegion = dataFetch.value.categories[0];
             }
 
+            // config.json can hide a metric that the transposer still
+            // publishes. A section with nothing left in it goes too.
+            const hiddenMetrics = this.props.hiddenMetrics || [];
+            const isShown = slug => !hiddenMetrics.includes(slug);
+            const sections = dataFetch.value.sections && dataFetch.value.sections
+                .map(section => ({ ...section, metrics: section.metrics.filter(isShown) }))
+                .filter(section => section.metrics.length > 0);
+            const metrics = dataFetch.value.metrics && dataFetch.value.metrics.filter(isShown);
+            const summaryMetrics = dataFetch.value.summaryMetrics && dataFetch.value.summaryMetrics.filter(isShown);
+
             return (
                 <Dashboard
                     title={dataFetch.value.title}
                     description={dataFetch.value.description}
                     metaDescription={dataFetch.value.metaDescription}
-                    sections={dataFetch.value.sections}
+                    sections={sections}
                     dates={dataFetch.value.dates}
-                    metrics={dataFetch.value.metrics}
-                    summaryMetrics={dataFetch.value.summaryMetrics}
+                    metrics={metrics}
+                    summaryMetrics={summaryMetrics}
                     regions={dataFetch.value.categories}
                     activeRegion={activeRegion}
                     dashboardSource={this.props.source}

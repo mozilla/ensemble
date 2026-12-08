@@ -1,7 +1,7 @@
-const { test, expect, readFixture } = require('../../fixtureData');
+const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
 
 
-const dashboard = readFixture('hardware/index.json');
+const dashboard = readDashboardFixture('hardware');
 // Hardware has no regions; its only category is "default".
 const region = dashboard.defaultCategory || dashboard.categories[0];
 
