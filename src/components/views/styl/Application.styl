@@ -152,15 +152,14 @@ main:focus,
 }
 
 a {
-    color: $link-color;
-    font-weight: bold;
-    text-decoration: none;
+    color: currentColor;
+    text-decoration: underline;
+    text-decoration-thickness: $link-underline-thickness;
+    text-underline-offset: .15em;
 }
 
 a:hover, a:focus-visible {
-    color: $link-color-hover;
-    text-decoration: underline;
-    text-underline-offset: .15em;
+    text-decoration: none;
 }
 
 a:focus-visible {

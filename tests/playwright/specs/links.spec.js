@@ -5,23 +5,32 @@ test.beforeEach(async ({ page }) => {
     await page.goto('/');
 });
 
-test('Body links use the accessible link colour and change on hover', async ({ page }) => {
+test('Body links take the colour and weight of their text, and lose their underline on hover', async ({ page }) => {
     const link = page.locator('#methodology a').first();
+    const text = await link.evaluate(a => {
+        const style = getComputedStyle(a.parentElement);
+        return { color: style.color, weight: style.fontWeight };
+    });
 
-    await expect(link).toHaveCSS('color', 'rgb(0, 96, 223)');
-    await expect(link).toHaveCSS('text-decoration-line', 'none');
+    await expect(link).toHaveCSS('color', text.color);
+    await expect(link).toHaveCSS('font-weight', text.weight);
+    expect(text.weight).toBe('400');
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
 
     await link.hover();
-    await expect(link).toHaveCSS('color', 'rgb(2, 80, 187)');
-    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await expect(link).toHaveCSS('color', text.color);
+    await expect(link).toHaveCSS('text-decoration-line', 'none');
 });
 
-test('Header navigation links are underlined on hover', async ({ page }) => {
+test('Header navigation links are underlined on hover, as thickly as body links', async ({ page }) => {
     const link = page.locator('#main-navigation a').first();
+    const bodyLink = page.locator('#methodology a').first();
 
     await expect(link).toHaveCSS('text-decoration-line', 'none');
     await link.hover();
     await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await expect(link).toHaveCSS('text-decoration-thickness', '1.5px');
+    await expect(bodyLink).toHaveCSS('text-decoration-thickness', '1.5px');
 });
 
 test('The next button is a grey pill that darkens on hover', async ({ page }) => {

@@ -30,10 +30,9 @@ $menu-collapsed = unquote('all and (max-width: 879.98px) and (scripting: enabled
     // paths in the copy of the header in index.html, only in stylesheets.
     h1 a {
         align-items: center;
-        color: inherit;
         display: flex;
-        font-weight: inherit;
         gap: 12px;
+        text-decoration: none;
 
         &::before {
             background: url('../img/header/firefox-logo.svg') no-repeat center / 31.03px 32px;
@@ -44,7 +43,7 @@ $menu-collapsed = unquote('all and (max-width: 879.98px) and (scripting: enabled
         }
 
         &:hover, &:focus-visible {
-            color: inherit;
+            text-decoration: underline;
         }
     }
 }
@@ -71,6 +70,7 @@ $menu-collapsed = unquote('all and (max-width: 879.98px) and (scripting: enabled
         color: $black-4;
         display: inline-flex;
         flex-direction: column;
+        text-decoration: none;
         text-body-sm();
 
         &::after {
@@ -84,8 +84,8 @@ $menu-collapsed = unquote('all and (max-width: 879.98px) and (scripting: enabled
         }
 
         &:hover, &:focus-visible {
-            color: $black-4;
-            text-decoration-thickness: 2px;
+            text-decoration: underline;
+            text-decoration-thickness: $link-underline-thickness;
             text-underline-offset: .3em;
         }
     }

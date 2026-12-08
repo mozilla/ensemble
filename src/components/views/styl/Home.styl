@@ -92,8 +92,7 @@
     // The title's link covers the whole card, so that a click anywhere on it
     // follows the link, and the focus ring goes round the card.
     a {
-        color: inherit;
-        font-weight: inherit;
+        text-decoration: none;
 
         &::after {
             border-radius: 24px;
@@ -103,7 +102,7 @@
         }
 
         &:hover, &:focus-visible {
-            color: inherit;
+            text-decoration: underline;
         }
 
         &:focus-visible {
