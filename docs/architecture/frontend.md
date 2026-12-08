@@ -137,13 +137,16 @@ piece of security work, not something this documentation pass does on its own. I
 
 There is no `pages/`, `store/`, `hooks/`, `api/`, or `locales/` directory — this is a small enough
 application that none has been needed. `public/` holds static files served as-is (`manifest.json`,
-`contribute.json`, `img/`, and the Google Search Console verification file); `index.html` itself lives at the repository root, Vite's convention.
+`contribute.json`, `img/`, the Google Search Console verification file, and `contact.html`); `index.html` itself lives at the repository root, Vite's convention.
+The deploy puts `contact.html` at `/contact`, where there used to be a page. It sends visitors to the
+home page, and has no styles, scripts or images, because deploys never delete anything: a copy
+stays in the bucket even if the file leaves the repository, and it mustn't go out of date.
 `scripts/indexHtmlPlugin.mjs` puts a copy of the header and an empty `main` into its `#root` at
 build time and in the dev server, so the header paints as soon as the stylesheet arrives. React
 replaces it on its first render. Every path serves the same `index.html`, so the copy can't mark
 the current page's link: only React's header sets `aria-current`, and each link reserves the width
 of its current-page style so that nothing moves when it does. The header's images are CSS
-backgrounds, because Vite rewrites image paths in stylesheets but not in the copy. Below 880px the
+backgrounds, because Vite rewrites image paths in stylesheets but not in the copy. Below 790px the
 links sit behind a menu button that React controls. The copy has the same button, closed and
 doing nothing until React renders, so that the header doesn't change shape, and when scripts are
 off, `@media (scripting: enabled)` in `Header.styl` lets the links show under the title instead. `src/index.jsx` renders that first time synchronously and, if a
@@ -155,8 +158,8 @@ after it. `lazyLoad` would fetch them anyway, so this adds no bytes. The chart c
 because on a slow connection it takes bandwidth from the main script before anything needs it.
 `tests/playwright/specs/fixtures/shell.spec.js` checks that the copy
 matches `views/Header.jsx` and sits in the same place.
-`build/` is gitignored output. Routes are exactly `/`, `/contact`, `/dashboard/<key>`, and a
-catch-all not-found page.
+`build/` is gitignored output. Routes are exactly `/`, `/dashboard/<key>`, and a catch-all
+not-found page.
 
 ## The dependency ceiling on modernizing this application
 

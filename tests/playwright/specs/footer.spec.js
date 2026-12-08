@@ -12,10 +12,10 @@ const notFoundPaths = ['/this-page-does-not-exist', '/dashboard/not-a-dashboard'
 // whose sections stay expanded on a phone, making it taller than most phone
 // screens on its own.
 for (const [width, height] of [[1280, 900], [375, 1600]]) {
-    for (const path of ['/contact', ...notFoundPaths]) {
+    for (const path of notFoundPaths) {
         test(`On a page shorter than the window, the footer sits at the bottom of the window (${path} at ${width}×${height})`, async ({ page }) => {
             test.skip(
-                notFoundPaths.includes(path) && Boolean(process.env.PLAYWRIGHT_BASE_URL),
+                Boolean(process.env.PLAYWRIGHT_BASE_URL),
                 'A deployed site answers unknown paths with Cloud Storage\'s own 404, not the app'
             );
             await page.setViewportSize({ width, height });

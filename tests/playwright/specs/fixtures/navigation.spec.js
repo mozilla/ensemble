@@ -8,16 +8,11 @@ const pages = {
     'Hardware': '/dashboard/hardware',
     'User Activity': '/dashboard/user-activity',
     'Usage Behavior': '/dashboard/usage-behavior',
-    'Contact': '/contact',
     'Home': '/',
 };
 
 async function waitUntilShown(page, linkText) {
     await expect(page).toHaveURL(pages[linkText]);
-    if (linkText === 'Contact') {
-        await expect(page.locator('#contact')).toBeVisible();
-        return;
-    }
     if (linkText === 'Home') {
         await expect(page.locator('#introduction')).toBeVisible();
         return;
@@ -49,7 +44,7 @@ test('Going back to a page already visited shows it without loading anything', a
     await page.goto(pages['Hardware']);
     await waitUntilShown(page, 'Hardware');
     await navigateTo(page, 'User Activity');
-    await navigateTo(page, 'Contact');
+    await navigateTo(page, 'Home');
 
     // Record every loading state added from here on, including one inside a
     // larger piece of the page added at once.
@@ -67,7 +62,7 @@ test('Going back to a page already visited shows it without loading anything', a
     }, loadingSelector);
     datasetRequests.length = 0;
 
-    for (const linkText of ['Hardware', 'Contact', 'User Activity', 'Hardware']) {
+    for (const linkText of ['Hardware', 'Home', 'User Activity', 'Hardware']) {
         await navigateTo(page, linkText);
     }
 
@@ -115,18 +110,18 @@ test('The first page leaves focus where the browser puts it', async ({ page }) =
 });
 
 test('A header link moves focus to the new page\'s heading, and Tab continues from there', async ({ page }) => {
-    await page.goto(pages['Hardware']);
-    await waitUntilShown(page, 'Hardware');
-    await navigateTo(page, 'Contact');
+    await page.goto(pages['Home']);
+    await waitUntilShown(page, 'Home');
+    await navigateTo(page, 'Hardware');
 
-    await expect(page.getByRole('heading', { name: 'Contact' })).toBeFocused();
+    await expect(page.locator('#dashboard-title')).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.locator('#contact a[href^="mailto:"]')).toBeFocused();
+    await expect(page.locator('#date-selector')).toBeFocused();
 });
 
 test('A page with no heading of its own gives focus to main', async ({ page }) => {
-    await page.goto(pages['Contact']);
-    await waitUntilShown(page, 'Contact');
+    await page.goto(pages['Hardware']);
+    await waitUntilShown(page, 'Hardware');
     await navigateTo(page, 'Home');
 
     await expect(page.locator('main')).toBeFocused();
@@ -148,8 +143,8 @@ test('On a first visit, main holds focus until the dashboard\'s heading arrives 
 });
 
 test('A heading that arrives after the reader has moved focus leaves focus where it is', async ({ page }) => {
-    await page.goto(pages['Contact']);
-    await waitUntilShown(page, 'Contact');
+    await page.goto(pages['Home']);
+    await waitUntilShown(page, 'Home');
     const releaseDashboard = await holdRequests(page, url => decodeURIComponent(url.pathname).endsWith('/hardware/index.json'));
 
     await page.locator('#main-navigation a', { hasText: 'Hardware' }).click();

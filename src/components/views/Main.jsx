@@ -11,7 +11,6 @@ import { dashboards } from '../../config.json';
 // Created once, so that a page already visited renders straight away when it
 // is visited again.
 const Home = withPageButtons(lazyLoad(() => import('./Home')));
-const Contact = lazyLoad(() => import('./Contact'));
 const DashboardContainer = withPageButtons(lazyLoad(() => import('../containers/DashboardContainer')));
 const NotFound = withPageButtons(lazyLoad(() => import('./NotFound')));
 
@@ -81,7 +80,6 @@ export default () => {
             <LazyBoundary key={pathname} loadingLabel="Loading page" pageHeading>
                 <Routes>
                     <Route path="/" element={<Home />} />
-                    <Route path="/contact" element={<Contact />} />
                     {dashboards.map(dashboard => (
                         <Route
                             key={dashboard.key}

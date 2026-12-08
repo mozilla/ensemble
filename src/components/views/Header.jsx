@@ -6,10 +6,7 @@ import './css/Header.css';
 import { dashboards } from '../../config.json';
 
 
-const links = [
-    ...dashboards.map(dashboard => [`/dashboard/${dashboard.key}`, dashboard.menuTitle, `nav-${dashboard.key}`]),
-    ['/contact', 'Contact', 'nav-contact'],
-];
+const links = dashboards.map(dashboard => [`/dashboard/${dashboard.key}`, dashboard.menuTitle, `nav-${dashboard.key}`]);
 
 // index.html shows a copy of this until React renders: keep shellHtml in
 // scripts/indexHtmlPlugin.mjs in step. Not NavLink, whose class attribute the

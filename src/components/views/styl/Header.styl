@@ -1,11 +1,11 @@
 @import 'includes/lib';
 
-// The title and four links fit on one line from 860px wide in the Mozilla
+// The title and three links fit on one line from 770px wide in the Mozilla
 // fonts, with room to spare here for fonts that render wider. Below it they
 // sit behind the menu button, which needs scripts: without them the links
 // wrap under the title instead.
-$header-one-line = unquote('all and (min-width: 880px)');
-$menu-collapsed = unquote('all and (max-width: 879.98px) and (scripting: enabled)');
+$header-one-line = unquote('all and (min-width: 790px)');
+$menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled)');
 
 #main-header {
     align-items: center;
@@ -188,10 +188,6 @@ $menu-collapsed = unquote('all and (max-width: 879.98px) and (scripting: enabled
 
         .nav-hardware a::before {
             background-image: url('../img/icons/local-network-16.svg');
-        }
-
-        .nav-contact a::before {
-            background-image: url('../img/icons/notifications-16.svg');
         }
     }
 }

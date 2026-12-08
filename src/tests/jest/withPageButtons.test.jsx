@@ -49,7 +49,7 @@ it('The last dashboard has a back link and no forward link', () => {
 });
 
 it('Pages in neither list get no buttons', () => {
-    const { container } = renderAt('/contact');
+    const { container } = renderAt('/not-a-page');
 
     expect(screen.getByText('Page content')).toBeInTheDocument();
     expect(container.querySelector('.page-buttons')).toBeNull();

@@ -37,10 +37,7 @@ const escapeHtml = text => text.replace(/[&<>"]/g, character => `&#${character.c
 // to show before the scripts arrive. React replaces it with its own render. It has its own class rather than
 // #application, whose presence tells the tests that React has rendered.
 export function shellHtml(dashboards) {
-    const links = [
-        ...dashboards.map(({ key, menuTitle }) => [`/dashboard/${key}`, menuTitle, `nav-${key}`]),
-        ['/contact', 'Contact', 'nav-contact'],
-    ];
+    const links = dashboards.map(({ key, menuTitle }) => [`/dashboard/${key}`, menuTitle, `nav-${key}`]);
     const items = links.map(([href, text, className]) => (
         `<li class="${className}"><a data-label="${escapeHtml(text)}" href="${href}">${escapeHtml(text)}</a></li>`
     )).join('');

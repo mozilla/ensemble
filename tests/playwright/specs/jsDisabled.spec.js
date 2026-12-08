@@ -28,12 +28,11 @@ test('index.html has an og:title for crawlers that do not run JavaScript', async
 test('The header and its links show when JavaScript is disabled', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'Firefox Public Data Report' })).toHaveAttribute('href', '/');
     const links = page.locator('#main-navigation a');
-    await expect(links).toHaveText(['User Activity', 'Usage Behavior', 'Hardware', 'Contact']);
+    await expect(links).toHaveText(['User Activity', 'Usage Behavior', 'Hardware']);
     expect(await links.evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute('href')))).toEqual([
         '/dashboard/user-activity',
         '/dashboard/usage-behavior',
         '/dashboard/hardware',
-        '/contact',
     ]);
 });
 

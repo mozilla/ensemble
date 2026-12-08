@@ -30,7 +30,7 @@ how to work in the code, not what the code is.
     npm run record:fixtures              # re-record tests/playwright/fixtures/
 
 Run one Vitest file directly: `npx vitest run src/tests/jest/Dashboard.test.jsx` (confirmed
-working). Run one Playwright spec directly: `npx playwright test contact.spec.js`.
+working). Run one Playwright spec directly: `npx playwright test home.spec.js`.
 
 **Environment:** `.env` is checked into git and holds only public build-time config —
 `VITE_SITE_TITLE='Firefox Public Data Report'`, `VITE_VALUE_DECIMAL_PLACES=3`. These are consumed by
@@ -210,7 +210,7 @@ repository root. Specs are `camelCase.spec.js` or `kebab-case.spec.js` (matching
 page under test), CommonJS. Every spec except `jsDisabled.spec.js` imports `test`, `expect` and,
 where needed, `readFixture` from `tests/playwright/fixtureData.js` rather than from
 `@playwright/test` — for example `test('Page loads', async ({ page }) => { await
-expect(page.locator('#contact')).toBeVisible(); })`. Shared helpers (`formatPercent`, `linkWorks`,
+expect(page.locator('#introduction')).toBeVisible(); })`. Shared helpers (`formatPercent`, `linkWorks`,
 `linksWork`, `flagForUpdate`, `metricTitleIsCorrect`, `changeRegionAndWaitForMetrics`) live in
 `tests/playwright/utils.js`. `linkWorks` and `linksWork` check only links within the app and skip
 external URLs, which failed too often for reasons outside this repository. `flagForUpdate`
