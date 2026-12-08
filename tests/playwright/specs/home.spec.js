@@ -29,3 +29,15 @@ test('The "proceed button" works', async ({ page }) => {
     await expect(page.locator('.next-button')).toBeVisible();
     await linkWorks(page, '.next-button a');
 });
+
+test('Each section opens with the dashboards\' heading and rule', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const headings = page.locator('#introduction section > h2');
+    await expect(headings).toHaveText(['Purpose', 'Content', 'Methodology']);
+
+    for (const heading of await headings.all()) {
+        await expect(heading).toHaveCSS('font-size', '32px');
+        await expect(heading).toHaveCSS('border-bottom', '2px solid rgb(232, 232, 232)');
+        await expect(heading).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
+});

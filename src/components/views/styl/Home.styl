@@ -2,10 +2,34 @@
 
 $accent-color = #efefef;
 $border-style = 1px solid $accent-color;
-$section-spacing = 20px 0;
 
-#introduction section {
-    margin: $section-spacing;
+#introduction {
+    // main's padding runs to the intro's capitals, as in the design.
+    > p:first-child {
+        margin: figma-gap(0, 0, trim(16px, 1.4)) 0 0;
+    }
+
+    section {
+        margin: 0;
+    }
+
+    > p + section {
+        margin-top: figma-gap(64px, trim(16px, 1.4), trim(32px, 1));
+    }
+
+    // Each later section follows a row of cards.
+    section + section {
+        margin-top: figma-gap(64px, 0, trim(32px, 1));
+    }
+
+    .striped + p {
+        margin-top: figma-gap(24px, 0, trim(16px, 1.4));
+    }
+}
+
+// With the page buttons' margin, 80px from the last baseline.
+#methodology p:last-child {
+    margin-bottom: figma-gap(0, trim(16px, 1.4));
 }
 
 #content dl {
@@ -32,10 +56,6 @@ $section-spacing = 20px 0;
             background-color: $accent-color;
         }
     }
-}
-
-.highlighted {
-    margin: $section-spacing;
 }
 
 @media $base-tablet {

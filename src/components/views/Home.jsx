@@ -21,12 +21,12 @@ export default () => {
                 <meta name="description" content={description} />
             </Helmet>
             <article id="introduction">
-                <p className="highlighted">
+                <p>
                     {description}
                 </p>
                 <section id="purpose">
-                    <h2 className="contrasted">Purpose</h2>
-                    <span>The purpose of this report is twofold:</span>
+                    <StripedHeader tag="h2" label="Purpose" />
+                    <p>The purpose of this report is twofold:</p>
                     <dl className="explanations split">
                         <div>
                             <dt><StripedHeader tag="h3" label="Empowerment" /></dt>
@@ -47,8 +47,8 @@ export default () => {
                     </dl>
                 </section>
                 <section id="content">
-                    <h2 className="contrasted">Content</h2>
-                    <span>The report is split into three sections:</span>
+                    <StripedHeader tag="h2" label="Content" />
+                    <p>The report is split into three sections:</p>
                     <dl className="explanations alt">
                         <div>
                             <dt><Link to="/dashboard/user-activity">User Activity</Link></dt>
@@ -65,7 +65,7 @@ export default () => {
                     </dl>
                 </section>
                 <section id="methodology">
-                    <h2 className="contrasted">Methodology</h2>
+                    <StripedHeader tag="h2" label="Methodology" />
                     <p>
                         All data is from a representative 10% sample from our
                         Release, Beta, ESR, and Other channels for Firefox and the

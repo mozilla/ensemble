@@ -26,7 +26,16 @@ with the Figma frames named in `Context and Orientation`.
 
 - [x] (2026-12-08) Compared the home frames with the page and the code, recorded the requester's
       decisions (keep the globe, this branch) and drafted this plan.
-- [ ] Milestone 1: the section headings, the intro and Methodology, and the shared heading style.
+- [x] (2026-12-08) Milestone 1: the section headings, the intro and Methodology, and the shared
+      heading style. The new `home.spec.js` test failed without the changes (no bottom border on
+      the headings) and passes with them. Measured at 1440px and 393px: the intro's capitals 80px
+      below the top of `main`, 64px from its last baseline to Purpose's capitals, 16px from each
+      heading's baseline to the bottom of its rule, 24px from each rule to the capitals below it,
+      and 80px from Methodology's last baseline to the page buttons. Against a worktree of
+      `b18a065`, User Activity, Usage Behavior, Hardware, Contact and Not Found are pixel-identical
+      at 1440px and 393px. `npm run lint` and `npm run test:jest` pass, and `npm run
+      test:playwright:recorded` passes 158 tests, failing only `measure.spec.js` on the reused
+      server.
 - [ ] Milestone 2: the Purpose and Content cards.
 - [ ] Milestone 3: check against Figma, full validation, and `Outcomes & Retrospective`.
 

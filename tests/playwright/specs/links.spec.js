@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Body links use the accessible link colour and change on hover', async ({ page }) => {
-    const link = page.locator('main a').first();
+    const link = page.locator('#methodology a').first();
 
     await expect(link).toHaveCSS('color', 'rgb(0, 96, 223)');
     await expect(link).toHaveCSS('text-decoration-line', 'none');
