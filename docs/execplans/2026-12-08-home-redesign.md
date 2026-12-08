@@ -36,7 +36,16 @@ with the Figma frames named in `Context and Orientation`.
       at 1440px and 393px. `npm run lint` and `npm run test:jest` pass, and `npm run
       test:playwright:recorded` passes 158 tests, failing only `measure.spec.js` on the reused
       server.
-- [ ] Milestone 2: the Purpose and Content cards.
+- [x] (2026-12-08) Milestone 2: the Purpose and Content cards. The four new `home.spec.js` tests
+      fail without the changes and pass with them. Measured at 1440px: Purpose cards 459 × 222.79
+      (Figma 459 × 222), with the title's capitals 80px below the card's top and the last baseline
+      32px above its bottom; Content cards 300.66 × 184.4 (Figma 300.67 × 184), the tallest one's
+      arrow box starting 0px from its last baseline. At 393px every card is one below another, with
+      each arrow 23.99px below its sentence. At 768px the Content cards are 234.66px wide, and
+      "Hardware Across the Web" wraps onto two lines, so that card sets the row's height. Nothing
+      scrolls sideways at 393px, 550px, 768px or 1440px. `npm run lint` and `npm run test:jest` pass
+      (169 tests), and `npm run test:playwright:recorded` passes 162, failing only `measure.spec.js`
+      on the reused server.
 - [ ] Milestone 3: check against Figma, full validation, and `Outcomes & Retrospective`.
 
 ## Surprises & Discoveries

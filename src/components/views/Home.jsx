@@ -27,42 +27,42 @@ export default () => {
                 <section id="purpose">
                     <StripedHeader tag="h2" label="Purpose" />
                     <p>The purpose of this report is twofold:</p>
-                    <dl className="explanations split">
-                        <div>
-                            <dt><StripedHeader tag="h3" label="Empowerment" /></dt>
-                            <dd>
+                    <ul className="cards purpose-cards">
+                        <li>
+                            <h3>Empowerment</h3>
+                            <p>
                                 We want to empower developers, journalists, and the overall
                                 public to better understand the state of the web and the
                                 direction of trends in web browsing.
-                            </dd>
-                        </div>
-                        <div>
-                            <dt><StripedHeader tag="h3" label="Transparency" /></dt>
-                            <dd>
+                            </p>
+                        </li>
+                        <li>
+                            <h3>Transparency</h3>
+                            <p>
                                 At Mozilla, we like to say that we are "Open by Design." We
                                 believe in an open web, so data and insights from the public
                                 should be made public, so the public can benefit.
-                            </dd>
-                        </div>
-                    </dl>
+                            </p>
+                        </li>
+                    </ul>
                 </section>
                 <section id="content">
                     <StripedHeader tag="h2" label="Content" />
                     <p>The report is split into three sections:</p>
-                    <dl className="explanations alt">
-                        <div>
-                            <dt><Link to="/dashboard/user-activity">User Activity</Link></dt>
-                            <dd>Metrics for the the overall Firefox Desktop user population.</dd>
-                        </div>
-                        <div>
-                            <dt><Link to="/dashboard/usage-behavior">Usage Behavior</Link></dt>
-                            <dd>The ways in which Firefox Desktop is being used.</dd>
-                        </div>
-                        <div>
-                            <dt><Link to="/dashboard/hardware">Hardware Across the Web</Link></dt>
-                            <dd>The specs and configurations for the machines running Firefox Desktop.</dd>
-                        </div>
-                    </dl>
+                    <ul className="cards dashboard-cards">
+                        <li>
+                            <h3><Link to="/dashboard/user-activity">User Activity</Link></h3>
+                            <p>Metrics for the the overall Firefox Desktop user population.</p>
+                        </li>
+                        <li>
+                            <h3><Link to="/dashboard/usage-behavior">Usage Behavior</Link></h3>
+                            <p>The ways in which Firefox Desktop is being used.</p>
+                        </li>
+                        <li>
+                            <h3><Link to="/dashboard/hardware">Hardware Across the Web</Link></h3>
+                            <p>The specs and configurations for the machines running Firefox Desktop.</p>
+                        </li>
+                    </ul>
                 </section>
                 <section id="methodology">
                     <StripedHeader tag="h2" label="Methodology" />

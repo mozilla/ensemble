@@ -1,8 +1,5 @@
 @import 'includes/lib';
 
-$accent-color = #efefef;
-$border-style = 1px solid $accent-color;
-
 #introduction {
     // main's padding runs to the intro's capitals, as in the design.
     > p:first-child {
@@ -32,52 +29,110 @@ $border-style = 1px solid $accent-color;
     margin-bottom: figma-gap(0, trim(16px, 1.4));
 }
 
-#content dl {
-    margin: 10px 0;
+.cards {
+    display: grid;
+    gap: 16px;
+    list-style: none;
+    margin: figma-gap(24px, trim(16px, 1.4)) 0 0;
+    padding: 0;
+
+    li {
+        background-color: $grey-2;
+        border-radius: 24px;
+        display: flex;
+        flex-direction: column;
+        padding: 24px 24px 32px;
+        position: relative;
+    }
+
+    // The padding runs to the title's capitals.
+    h3 {
+        color: $black-4;
+        margin: figma-gap(0, 0, trim(24px, 1.1)) 0 0;
+        text-title-xs();
+    }
+
+    p {
+        margin: figma-gap(16px, trim(24px, 1.1), trim(16px, 1.4)) 0 figma-gap(0, trim(16px, 1.4));
+    }
 }
 
-.explanations {
-    display: flex;
-    flex-direction: column;
-    font-size: 1rem;
-    justify-content: space-between;
-    line-height: 1.5;
-    margin: 0;
+.purpose-cards {
+    li::before {
+        background: url('../img/icons/globe-24.svg') no-repeat center / 32px;
+        content: '';
+        flex-shrink: 0;
+        height: 32px;
+        width: 32px;
+    }
 
-    &.alt {
-        dt {
-            border: $border-style;
-            font-weight: 800;
+    h3 {
+        margin-top: figma-gap(24px, 0, trim(24px, 1.1));
+    }
+}
+
+.dashboard-cards {
+    // The arrow, at the bottom right however tall the card is.
+    li::after {
+        align-self: flex-end;
+        background: #fff url('../img/icons/forward-24.svg') no-repeat center / 20px;
+        border-radius: 8px;
+        content: '';
+        flex-shrink: 0;
+        height: 40px;
+        margin-top: auto;
+        width: 40px;
+    }
+
+    // One card below another, the arrow is 24px below the sentence.
+    p {
+        margin-bottom: figma-gap(24px, trim(16px, 1.4));
+    }
+
+    // The title's link covers the whole card, so that a click anywhere on it
+    // follows the link, and the focus ring goes round the card.
+    a {
+        color: inherit;
+        font-weight: inherit;
+
+        &::after {
+            border-radius: 24px;
+            content: '';
+            inset: 0;
+            position: absolute;
         }
-        dt, dd {
-            padding: 10px;
+
+        &:hover, &:focus-visible {
+            color: inherit;
         }
-        dd {
-            background-color: $accent-color;
+
+        &:focus-visible {
+            outline: 0;
+        }
+
+        &:focus-visible::after {
+            outline: 2px solid $link-color-hover;
+            outline-offset: 2px;
         }
     }
 }
 
-@media $base-tablet {
-    .explanations {
-        flex-direction: row;
+// Three cards in a row would leave too little room for their text below this,
+// so it is wider than $base-tablet.
+$cards-row = unquote('all and (min-width: 768px)');
 
-        &.alt {
-            dd {
-                border-right: $border-style;
-            }
-            dt {
-                border-left: 0;
-            }
-            div:first-child dt {
-                border-left: $border-style;
-            }
-            div:last-child dd {
-                border-right: $border-style;
-            }
-        }
-        &.split > div {
-            width: 45%;
+@media $cards-row {
+    .purpose-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        // The cards are as tall as the tallest, whose arrow starts right at
+        // its sentence's last baseline.
+        p {
+            margin-bottom: figma-gap(0, trim(16px, 1.4));
         }
     }
 }

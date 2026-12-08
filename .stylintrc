@@ -11,6 +11,7 @@
         "contain",
         "container-type",
         "gap",
+        "inset",
         "mask",
         "-webkit-mask",
         "rotate",

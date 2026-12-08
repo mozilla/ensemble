@@ -41,3 +41,84 @@ test('Each section opens with the dashboards\' heading and rule', async ({ page 
         await expect(heading).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     }
 });
+
+// Home is loaded lazily, and evaluateAll doesn't wait for it.
+async function cardsShown(page) {
+    await expect(page.locator('.purpose-cards li')).toHaveCount(2);
+    await expect(page.locator('.dashboard-cards li')).toHaveCount(3);
+}
+
+const dashboardCards = [
+    { name: 'User Activity', path: '/dashboard/user-activity' },
+    { name: 'Usage Behavior', path: '/dashboard/usage-behavior' },
+    { name: 'Hardware Across the Web', path: '/dashboard/hardware' },
+];
+
+test('Each dashboard card is a link to its dashboard, named by its title, that works from anywhere on the card', async ({ page }) => {
+    const links = page.locator('.dashboard-cards').getByRole('link');
+    await expect(links).toHaveText(dashboardCards.map(card => card.name));
+
+    for (const [index, card] of dashboardCards.entries()) {
+        await expect(links.nth(index)).toHaveAttribute('href', card.path);
+
+        // The link's ::after covers the sentence, so a click there is a click
+        // on the link.
+        const sentence = page.locator('.dashboard-cards li').nth(index).locator('p');
+        await sentence.scrollIntoViewIfNeeded();
+        const box = await sentence.boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(page).toHaveURL(card.path);
+        await page.goBack();
+    }
+});
+
+test('Tab stops once on each dashboard card, and the focus ring goes round the card', async ({ page }) => {
+    const links = page.locator('.dashboard-cards').getByRole('link');
+    // Nothing before the cards can take focus, so Tab from the heading goes
+    // to the first card.
+    await page.locator('#content .striped').click();
+
+    for (const link of await links.all()) {
+        await page.keyboard.press('Tab');
+        await expect(link).toBeFocused();
+        const ring = await link.evaluate(el => getComputedStyle(el, '::after').outlineStyle);
+        expect(ring).toBe('solid');
+    }
+
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#methodology a').first()).toBeFocused();
+});
+
+test('The cards are in rows on a wide screen and in one column on a phone', async ({ page }) => {
+    const boxes = selector => page.locator(selector).evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await cardsShown(page);
+    const purpose = await boxes('.purpose-cards li');
+    expect(purpose[1].top).toBe(purpose[0].top);
+    expect(purpose[1].left).toBeGreaterThan(purpose[0].right);
+
+    const dashboards = await boxes('.dashboard-cards li');
+    for (const card of dashboards.slice(1)) {
+        expect(card.top).toBe(dashboards[0].top);
+        expect(card.height).toBe(dashboards[0].height);
+    }
+
+    await page.setViewportSize({ width: 375, height: 800 });
+    for (const list of ['.purpose-cards', '.dashboard-cards']) {
+        const column = await page.locator(list).boundingBox();
+        const cards = await boxes(`${list} li`);
+        for (const [index, card] of cards.entries()) {
+            expect(card.width).toBeCloseTo(column.width, 1);
+            if (index > 0) expect(card.top).toBeGreaterThan(cards[index - 1].bottom);
+        }
+    }
+});
+
+test('Each purpose card opens with the globe', async ({ page }) => {
+    await cardsShown(page);
+    const icons = await page.locator('.purpose-cards li').evaluateAll(els => els.map(el => getComputedStyle(el, '::before').backgroundImage));
+    for (const icon of icons) {
+        expect(icon).toContain('globe-24');
+    }
+});
