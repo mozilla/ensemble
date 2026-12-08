@@ -68,7 +68,10 @@ test('The header in index.html is styled before the scripts run', async ({ page 
     // Module scripts run before DOMContentLoaded, so that waits for them too.
     await page.goto('/', { waitUntil: 'commit' });
     await expect(page.locator('.app-shell #main-header')).toHaveCSS('display', 'flex');
-    await page.evaluate(() => document.fonts.ready);
+    // Not `document.fonts.ready` here: Firefox resolves it only once the
+    // document has loaded, which waits for the held script. Load the fonts
+    // directly instead.
+    await page.evaluate(() => Promise.all([...document.fonts].map(font => font.load())));
     const shown = await headerBoxes(page);
 
     releaseScripts();

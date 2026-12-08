@@ -27,6 +27,8 @@ how to work in the code, not what the code is.
                                           # one isn't already running on :3000
     npm run test:playwright:recorded     # specs on the recording (CI's required check)
     npm run test:playwright:live         # the same specs on live data (CI's non-required check)
+    npm run test:playwright:firefox      # recorded specs in Firefox over WebDriver BiDi (CI's non-required
+                                          # check); needs Firefox installed, which Playwright doesn't download
     npm run record:fixtures              # re-record tests/playwright/fixtures/
 
 Run one Vitest file directly: `npx vitest run src/tests/jest/Dashboard.test.jsx` (confirmed
@@ -226,7 +228,13 @@ The same specs run in two modes, chosen by Playwright project:
   values from the recording) and `jsDisabled.spec.js`, against the real data.firefox.com with no
   interception, other than signalling Global Privacy Control so the run doesn't count as visitors in
   Plausible. `npm run test:playwright:live` runs these, and so does CI's "Live data tests"
-  check, which is **not** required. `npm run test:playwright` runs every project.
+  check, which is **not** required.
+- **Firefox**, the `firefox-bidi` project: the recorded specs, minus `jsDisabled.spec.js`, in a
+  stock Firefox driven over WebDriver BiDi (Playwright's `moz-firefox` channel, not its patched
+  `firefox` build). Playwright doesn't download that browser: it uses the Firefox installed on the
+  machine, or the one at `FIREFOX_PATH`. `npm run test:playwright:firefox` runs it, and so does CI's
+  "Firefox end-to-end tests" check with the current release, which is **not** required.
+  `npm run test:playwright` runs every project, so it needs Firefox too.
 
 Locally, Playwright reuses a dev server already running on port 3000 instead of starting its own.
 Its own server sets a fake `VITE_PLAUSIBLE_SCRIPT_URL` for `measure.spec.js`, so that spec fails

@@ -40,10 +40,9 @@ module.exports = defineConfig({
         url: 'http://localhost:3000',
         reuseExistingServer: !process.env.CI,
     },
-    // Chromium only, matching the nightwatch.conf.js we migrated from
-    // (`desiredCapabilities: { browserName: 'chrome' }` in both of its
-    // environments) - this migration ports that existing coverage, it doesn't
-    // expand it.
+    // The Chromium projects port the coverage of the nightwatch.conf.js we
+    // migrated from (`desiredCapabilities: { browserName: 'chrome' }` in both of
+    // its environments); `firefox-bidi` adds Firefox on top of that.
     projects: [
         {
             name: 'chromium',
@@ -64,6 +63,22 @@ module.exports = defineConfig({
             name: 'live-data',
             use: { ...devices['Desktop Chrome'], liveData: true },
             testIgnore: ['**/fixtures/**', '**/jsDisabled.spec.js'],
+        },
+        // Stock Firefox driven over WebDriver BiDi (not Playwright's patched
+        // Juggler build), on the recorded data. Needs a system Firefox:
+        // `playwright install` doesn't provide one for the moz-firefox channel.
+        // It is looked up in the usual place (/Applications on macOS,
+        // /snap/bin/firefox on Linux); FIREFOX_PATH overrides that, as CI does
+        // with the release it installs. CI runs it as a separate, non-required
+        // check.
+        {
+            name: 'firefox-bidi',
+            use: {
+                ...devices['Desktop Firefox'],
+                channel: 'moz-firefox',
+                launchOptions: { executablePath: process.env.FIREFOX_PATH || undefined },
+            },
+            testIgnore: '**/jsDisabled.spec.js',
         },
     ],
 });
