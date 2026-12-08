@@ -32,11 +32,12 @@ async function expectEdgeLabelsInsideChart(page) {
     const labels = metricOverview.locator('g.chart-marker-label text');
     await expect(labels).toHaveCount(2);
     const chartBox = await metricOverview.locator('svg.chart-svg').boundingBox();
+    // Firefox and Chromium round text boxes differently, by under a pixel.
     for (const label of await labels.all()) {
         const box = await label.boundingBox();
         const labelText = await label.textContent();
-        expect(box.x, `"${labelText}" starts inside the chart`).toBeGreaterThanOrEqual(chartBox.x);
-        expect(box.x + box.width, `"${labelText}" ends inside the chart`).toBeLessThanOrEqual(chartBox.x + chartBox.width);
+        expect(box.x, `"${labelText}" starts inside the chart`).toBeGreaterThanOrEqual(chartBox.x - 1);
+        expect(box.x + box.width, `"${labelText}" ends inside the chart`).toBeLessThanOrEqual(chartBox.x + chartBox.width + 1);
     }
 }
 

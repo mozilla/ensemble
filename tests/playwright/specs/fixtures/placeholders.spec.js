@@ -30,7 +30,7 @@ for (const width of [375, 1280]) {
             route => route.fulfill({ json: metric })
         );
         const releaseChartCode = await holdRequests(page, url => url.pathname.includes('ChartContainer'));
-        await page.goto('/dashboard/user-activity');
+        await page.goto('/dashboard/user-activity', { waitUntil: 'commit' });
 
         const placeholder = await box(page.locator('.metric-overview-placeholder').first());
 

@@ -224,7 +224,11 @@ test('A readout pinned by a click stays while a legend entry is hovered', async 
 test.describe('On a narrow screen', () => {
     test.use({ viewport: { width: 375, height: 800 } });
 
-    test('A long population name is cut short in the readout, but the date and value are not', async ({ page }) => {
+    test('A long population name is cut short in the readout, but the date and value are not', async ({ page, browserName }) => {
+        // Firefox can't yet override the scrollbars through emulation, so the
+        // page is 15px narrower than the viewport:
+        // https://bugzilla.mozilla.org/show_bug.cgi?id=2017866
+        test.fail(browserName === 'firefox', 'Scrollbars can\'t be overridden in Firefox (bug 2017866)');
         const longName = 'gen12-tigerlake-gt2 integrated graphics on Windows 11';
         await reloadWithFirstMetric(page, {
             [longName]: dashboard.dates.map(date => ({ x: date, y: 12.5 })),
