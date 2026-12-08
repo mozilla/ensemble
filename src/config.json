@@ -16,7 +16,8 @@
             "key": "hardware",
             "menuTitle": "Hardware",
             "source": "https://data.firefox.com/datasets/desktop/hardware",
-            "supportsRegions": false
+            "supportsRegions": false,
+            "hiddenMetrics": ["hasFlash"]
         }
     ],
     "nextButtons": [

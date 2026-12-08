@@ -1,8 +1,8 @@
-const { test, expect, readFixture } = require('../../fixtureData');
+const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
 const { formatPercent } = require('../../utils');
 
 test('Choosing another summary date redraws the summary bars with that date\'s values', async ({ page }) => {
-    const dashboard = readFixture('hardware/index.json');
+    const dashboard = readDashboardFixture('hardware');
     const slug = dashboard.summaryMetrics[0];
     const metric = readFixture(`hardware/default/${slug}/index.json`);
     const [newestDate, olderDate] = dashboard.dates;

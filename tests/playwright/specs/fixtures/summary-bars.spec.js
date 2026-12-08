@@ -1,7 +1,7 @@
-const { test, expect, readFixture } = require('../../fixtureData');
+const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
 
 
-const dashboard = readFixture('hardware/index.json');
+const dashboard = readDashboardFixture('hardware');
 const slug = dashboard.summaryMetrics[0];
 
 test.beforeEach(async ({ page }) => {

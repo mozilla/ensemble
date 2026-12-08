@@ -4,6 +4,10 @@ const { dashboards } = require('../../../src/config.json');
 
 const defaultRegion = 'Worldwide';
 
+// Reloading while the page's data requests are in flight: Firefox logs those
+// cancelled fetches as console errors, Chromium doesn't.
+test.use({ allowedErrors: /NetworkError when attempting to fetch resource|The operation was aborted/ });
+
 const regionedDashboards = dashboards.filter(d => d.supportsRegions).map(d => d.key);
 const regionlessDashboards = dashboards.filter(d => !d.supportsRegions).map(d => d.key);
 

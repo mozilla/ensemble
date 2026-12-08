@@ -1,7 +1,7 @@
-const { test, expect, readFixture } = require('../../fixtureData');
+const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
 
 
-const dashboard = readFixture('hardware/index.json');
+const dashboard = readDashboardFixture('hardware');
 
 test.beforeEach(async ({ page }) => {
     await page.goto('/dashboard/hardware');
@@ -55,4 +55,19 @@ test('The description fills the column and each group opens with a purple label'
     const labels = page.locator('.dashboard-section-title');
     await expect(labels).toHaveCount(dashboard.sections.length);
     for (const label of await labels.all()) await expect(label).toHaveCSS('background-color', 'rgb(58, 15, 110)');
+});
+
+test('From 1200px wide the summary metrics share one row, and narrower each sits below the last', async ({ page }) => {
+    const summaryMetrics = page.locator('#summary-metrics .summary-metric:not([aria-hidden]):has(.bar)');
+    const tops = () => summaryMetrics.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await expect(summaryMetrics).toHaveCount(dashboard.summaryMetrics.length);
+    expect(new Set(await tops()).size).toBe(1);
+
+    await page.setViewportSize({ width: 1199, height: 900 });
+    const stackedTops = await tops();
+    for (const [index, stackedTop] of stackedTops.slice(1).entries()) {
+        expect(stackedTop).toBeGreaterThan(stackedTops[index]);
+    }
 });

@@ -1,6 +1,6 @@
 {
     "name": "ensemble",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "private": true,
     "engines": {
         "node": "^24.15.0"
@@ -20,6 +20,7 @@
         "test:jest": "vitest run",
         "test:playwright": "playwright test",
         "test:playwright:recorded": "playwright test --project=chromium --project=chromium-no-js",
+        "test:playwright:firefox": "playwright test --project=firefox-bidi",
         "test:playwright:live": "playwright test --project=live-data",
         "posttest": "npm audit || true",
         "size": "npm run build:css && vite build --sourcemap && source-map-explorer build/assets/index-*.js --no-border-checks",

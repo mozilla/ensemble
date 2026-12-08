@@ -68,11 +68,6 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
 }
 
 @media $base-tablet {
-    #summary-metrics .customizable-date {
-        column-gap: 80px;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     #dashboard-sections {
         margin-top: figma-gap(104px, trim(16px, 1.4));
     }
@@ -102,5 +97,13 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
         grid-column: 2;
         grid-row: 1 / span 2;
         margin-top: 0;
+    }
+}
+
+// Hardware's three summary bars share a row once each has room for its labels.
+@media $base-desktop {
+    #summary-metrics .customizable-date {
+        column-gap: 80px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }

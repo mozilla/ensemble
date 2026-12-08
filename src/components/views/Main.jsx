@@ -84,7 +84,7 @@ export default () => {
                         <Route
                             key={dashboard.key}
                             path={`/dashboard/${dashboard.key}`}
-                            element={<DashboardContainer source={dashboard.source} />}
+                            element={<DashboardContainer source={dashboard.source} hiddenMetrics={dashboard.hiddenMetrics} />}
                         />
                     ))}
                     <Route path="*" element={<NotFound />} />

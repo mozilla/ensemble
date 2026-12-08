@@ -1,4 +1,4 @@
-const { test, expect, readFixture } = require('../../fixtureData');
+const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
 const { holdRequests } = require('../../utils');
 
 
@@ -30,7 +30,7 @@ for (const width of [375, 1280]) {
             route => route.fulfill({ json: metric })
         );
         const releaseChartCode = await holdRequests(page, url => url.pathname.includes('ChartContainer'));
-        await page.goto('/dashboard/user-activity');
+        await page.goto('/dashboard/user-activity', { waitUntil: 'commit' });
 
         const placeholder = await box(page.locator('.metric-overview-placeholder').first());
 
@@ -45,7 +45,7 @@ for (const width of [375, 1280]) {
     });
 
     test(`A summary metric's placeholder takes the summary metric's space at ${width}px`, async ({ page }) => {
-        const dashboard = readFixture('hardware/index.json');
+        const dashboard = readDashboardFixture('hardware');
         const slug = dashboard.summaryMetrics[0];
         await page.setViewportSize({ width, height: 900 });
 

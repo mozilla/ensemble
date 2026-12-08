@@ -11,7 +11,9 @@ Confirmed by reading the file directly: `src/config.json` has two arrays, and al
 structural change to this application starts by editing one of them.
 
 `dashboards` currently has three entries (`user-activity`, `usage-behavior`, `hardware`), each
-shaped `{ key, menuTitle, source, supportsRegions }`. `key` drives the route
+shaped `{ key, menuTitle, source, supportsRegions }`, plus an optional `hiddenMetrics` list of
+metric slugs the transposer still publishes but the dashboard leaves out (`hardware` hides
+`hasFlash`). `key` drives the route
 `/dashboard/<key>` in `src/components/views/Main.jsx` and the navigation entry in
 `src/components/views/Header.jsx`; `source` is an absolute production URL — confirmed, all three
 currently point at `https://data.firefox.com/datasets/desktop/<key>`, which is exactly the bucket
