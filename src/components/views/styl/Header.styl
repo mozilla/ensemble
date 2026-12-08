@@ -7,6 +7,7 @@
 $header-one-line = unquote('all and (min-width: 790px)');
 $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled)');
 
+// Its menu opens over the dashboard's sticky header.
 #main-header {
     align-items: center;
     background-color: #fff;
@@ -16,7 +17,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
     justify-content: space-between;
     padding: 12px $frame-padding;
     position: relative;
-    z-index: 1;
+    z-index: 2;
 
     h1 {
         color: $black-4;

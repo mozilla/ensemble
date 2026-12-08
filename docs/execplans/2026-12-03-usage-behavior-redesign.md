@@ -290,6 +290,16 @@ and the menu button's name), and its wording comes from the requester.
   would cover 100px or more of the window all the way down the page. No test or issue records why
   it was sticky; it came in with the 2018 Stylus conversion.
   Date/Author: 2026-12-04, Claude.
+- Decision: this reverses the decision above. From 720px wide, the title and the region dropdown
+  share a row, and that row sticks to the top of the window. Once it sticks, the title shrinks
+  from 48px to 24px. The description now follows the header at full width and scrolls away.
+  Below 720px the dropdown sits under the title, and nothing sticks.
+  Rationale: the requester wanted the region dropdown in reach all the way down the page, as
+  before the redesign, without the description that made the old intro too tall. Putting the
+  dropdown on the title's row also fixes the squeeze between 550px and about 950px: beside the
+  description, it left the text a 176px column at 600px. Usage Behavior's title and dropdown
+  need 680px, and the extra 40px is room for fonts that render wider.
+  Date/Author: 2026-12-08, requester.
 - Decision: the region dropdown keeps the browser's width for a `<select>`, the width of its
   longest option, rather than the design's pill that fits "Worldwide".
   Rationale: only `field-sizing: content` sizes a `<select>` to its chosen option, and it is not
@@ -926,3 +936,7 @@ requester chose margins converted from Figma's gaps instead. Milestone 1 now add
 stays closed until React renders (see Decision Log), so item 7 checks that focus on it is kept
 rather than that an open menu stays open. With JavaScript off there is no menu to open, so item
 8's icon check runs with JavaScript on. Milestone 7 added three fixes it found (see Surprises).
+
+2026-12-08: after the plan was finished, the requester asked for the region dropdown to stick to
+the top of the window again, with the title beside it and without the description (see the
+Decision Log).

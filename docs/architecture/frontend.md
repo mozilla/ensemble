@@ -77,7 +77,7 @@ Metric `description` strings are rendered as inline Markdown and inserted via
 `dangerouslySetInnerHTML` — React's own escape hatch for inserting raw HTML, named the way it is
 specifically to make a reader stop and check what's flowing into it. Confirmed by reading every call
 site (`grep -rn "dangerouslySetInnerHTML" src/components/`): there are exactly four, two in
-`views/Dashboard.jsx` (lines 57 and 65) and two in `views/MetricOverview.jsx` (lines 35 and 41).
+`views/Dashboard.jsx` (lines 76 and 84) and two in `views/MetricOverview.jsx` (lines 34 and 40).
 
 The two files configure their `markdown-it` parser independently of each other, not from one shared
 configuration — worth knowing before changing either, since a change to one does not affect the

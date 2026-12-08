@@ -10,6 +10,13 @@ import fetchCache from './lib/fetchCache';
 // eslint-disable-next-line no-console
 const originalConsoleError = console.error;
 
+// jsdom has no IntersectionObserver.
+window.IntersectionObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+};
+
 beforeEach(() => {
     // jsdom has no scrolling and reports scrollTo through console.error.
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});

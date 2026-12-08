@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import markdownIt from 'markdown-it';
 import { Helmet } from 'react-helmet-async';
 
@@ -13,6 +13,25 @@ import { bumpSort, getPageTitle } from '../../lib/utils';
 import './css/Dashboard.css';
 import './css/LabelledSelector.css';
 
+
+// Marks the header once it sticks to the top of the window. The root margin
+// moves the viewport's top edge down a pixel, so a stuck header is no longer
+// wholly inside it; one cut off at the bottom of the window isn't stuck. Its
+// own component, so that sticking doesn't render the whole dashboard again.
+function DashboardHeader({ className, children }) {
+    const header = useRef(null);
+    const [stuck, setStuck] = useState(false);
+
+    useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => {
+            setStuck(entry.intersectionRatio < 1 && entry.boundingClientRect.top < 1);
+        }, { rootMargin: '-1px 0px 0px 0px', threshold: 1 });
+        observer.observe(header.current);
+        return () => observer.disconnect();
+    }, []);
+
+    return <header ref={header} className={stuck ? `${className} stuck` : className}>{children}</header>;
+}
 
 export default props => {
     let maybeSummaryMetrics = null;
@@ -142,11 +161,11 @@ export default props => {
                 {maybeMetaDescription}
             </Helmet>
             <article id="dashboard">
-                <header className={maybeRegion ? 'dashboard-header has-region' : 'dashboard-header'}>
+                <DashboardHeader className={maybeRegion ? 'dashboard-header has-region' : 'dashboard-header'}>
                     <h2 id="dashboard-title" tabIndex={-1} data-page-heading>{props.title}</h2>
-                    {maybeDescription}
                     {maybeRegion}
-                </header>
+                </DashboardHeader>
+                {maybeDescription}
                 {maybeSummaryMetrics}
                 <h3 id="metrics-heading" className="visually-hidden">Metrics</h3>
                 {body}
