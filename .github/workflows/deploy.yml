@@ -4,9 +4,12 @@ name: Deploy
 # pre-release) deploys to production.
 #
 # A manual run deploys whatever ref it was started from to the chosen
-# environment; the prod environment only accepts tags, so a prod re-run or
-# rollback is "run from tag X". docs/architecture/deploy.md describes the
-# buckets, the CDN, and why the upload steps look the way they do.
+# environment. Stage accepts any branch, so a manual run from a branch puts it
+# on stage for a demo until the next push to main replaces it. Prod only
+# accepts tags, so a prod re-run or rollback is "run from tag X", and it only
+# deploys a commit that is on main and has passed a deploy from main to stage.
+# docs/architecture/deploy.md describes the buckets, the CDN, and why the
+# upload steps look the way they do.
 
 on:
     push:
@@ -31,8 +34,9 @@ concurrency:
     group: deploy-${{ github.event_name == 'release' && 'prod' || inputs.environment || 'stage' }}
     cancel-in-progress: false
 
-# Read-only by default; the deploy job adds the OIDC token it needs for
-# Workload Identity Federation.
+# Read-only by default. The target job adds read access to this workflow's
+# runs, and the deploy job the OIDC token it needs for Workload Identity
+# Federation.
 permissions:
     contents: read
 
@@ -43,6 +47,9 @@ jobs:
         # Pre-releases are for testing the release mechanics, not for shipping;
         # only a full release reaches prod.
         if: github.repository == 'mozilla/ensemble' && !(github.event_name == 'release' && github.event.release.prerelease)
+        permissions:
+            contents: read
+            actions: read # to find this commit's deploys to stage
         outputs:
             environment: ${{ steps.pick.outputs.environment }}
             bucket: ${{ steps.pick.outputs.bucket }}
@@ -71,6 +78,30 @@ jobs:
                           ;;
                   esac
                   echo "environment=$REQUESTED" >> "$GITHUB_OUTPUT"
+            - name: Check prod gets merged code that stage has passed
+              # Prod rebuilds from the tag and never copies stage, which may be
+              # showing a demo branch. A successful run from main is a deploy to
+              # stage that passed, smoke test included. A manual run from main
+              # to prod always fails, because prod only accepts tags.
+              if: steps.pick.outputs.environment == 'prod'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  status="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq .status)"
+                  case "$status" in
+                      identical|behind) ;;
+                      *)
+                          echo "$GITHUB_SHA is not on main (compared with main it is \"$status\"). Prod only deploys merged code." >&2
+                          exit 1
+                          ;;
+                  esac
+                  passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?head_sha=$GITHUB_SHA&branch=main&status=success" --jq .total_count)"
+                  if [ "$passed" -eq 0 ]; then
+                      echo "No deploy of $GITHUB_SHA from main to stage has passed yet. Wait for it, or re-run it if it failed, then re-run this deploy." >&2
+                      exit 1
+                  fi
+                  echo "$GITHUB_SHA is on main and has passed a deploy from main to stage"
 
     deploy:
         name: Deploy to ${{ needs.target.outputs.environment }}

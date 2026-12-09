@@ -1,8 +1,9 @@
 # Deploy
 
 This file describes where the built site is hosted, how requests reach it, who can change it, and
-how it is deployed. It records what was verified on 2026-11-06; every claim names its source so it
-can be re-checked. Deploys run from `.github/workflows/deploy.yml`; see "How deploys work" below.
+how it is deployed. It records what was verified on 2026-11-06, and the GitHub environment settings
+and rulesets as of 2026-12-09; every claim names its source so it can be re-checked. Deploys run from
+`.github/workflows/deploy.yml`; see "How deploys work" below.
 
 For the data the site renders, see `data-pipeline.md`. For the code, see `frontend.md`.
 
@@ -22,7 +23,7 @@ Workgroup = a managed group of people granted access to GCP resources.
 | Bucket | `moz-fx-data-static-websit-8565-ensemble` | `moz-fx-data-static-websit-f7e0-ensemble` |
 | Hostname | `data.firefox.com` | `dfc-stage.data-static-websites.nonprod.webservices.mozgcp.net` |
 | DNS | CNAME to `dfc-prod.data-static-websites.prod.webservices.mozgcp.net` | no vanity domain |
-| Front-end content | the latest GitHub release, from 2.0.0 on | tracks `main`; every push to `main` deploys |
+| Front-end content | the latest GitHub release, from 2.0.0 on | the latest push to `main`, or a branch deployed by hand for a demo |
 | `datasets/` content | rewritten weekly by the transposer | snapshot from 2023-06-19, never updated |
 | Deep links | work (see below) | work (see below) |
 
@@ -86,6 +87,16 @@ merged 2026-11-06). It holds `roles/storage.objectUser` on the ensemble bucket o
 `principal://iam.googleapis.com/projects/324168772199/locations/global/workloadIdentityPools/github-actions/subject/repo:mozilla/ensemble:environment:<stage|prod>`,
 so only a job admitted to the matching GitHub environment can impersonate it. No keys exist anywhere.
 
+The `stage` GitHub environment admits any branch or tag, so branches can be demoed there. The
+`prod` environment admits only tags. A job runs the workflow file from the ref it runs on. So anyone
+with write access to the repository can push a branch whose workflow uses stage's service account
+however it likes, and anyone who can push a tag can do the same with prod's.
+
+The `Tags` ruleset lets only repository admins and maintainers create, move, or delete tags. That
+includes the tag `gh release create` makes, so only they can publish a release. The prod deploy's
+check that its commit is merged (see "How deploys work") stops a mistaken release. The ruleset is
+what stops anyone else from tagging an unmerged commit whose workflow leaves the check out.
+
 ## How the data shares the bucket
 
 The weekly Airflow DAG described in `data-pipeline.md` runs `ensemble-transposer` with
@@ -103,9 +114,21 @@ only its own prefixes.
 ## How deploys work
 
 `.github/workflows/deploy.yml`. A push to `main` deploys to stage. Publishing a GitHub release (not
-a pre-release) deploys to prod. A manual run deploys the current ref to a chosen environment; the
-`prod` GitHub environment only accepts tags, so a prod re-run or rollback is "run the workflow from
-tag X". Deploys to one environment are serialised and never cancelled midway.
+a pre-release) deploys to prod. A manual run deploys the ref it runs from to a chosen environment.
+The `stage` GitHub environment accepts any branch. The `prod` environment only accepts tags, so a
+prod re-run or rollback is "run the workflow from tag X". Deploys to one environment are serialised
+and never cancelled midway. While one runs, GitHub keeps only the newest waiting deploy to the same
+environment and cancels any older one.
+
+Before a prod deploy gets credentials, the `target` job checks two things through the GitHub API:
+
+1. The commit is on `main`.
+2. A run of this workflow on `main` for that commit has succeeded, smoke test included. That run is
+   the commit's deploy to stage, usually from its push to `main`. A demo run from another branch
+   doesn't count, even at the same commit.
+
+If either check fails, nothing is built or uploaded. Every release so far, 2.0.0 to 2.3.0, passes
+both, so a rollback to any of them still works.
 
 The `deploy` job builds with `npm run build` (Stylus, then Vite, then `version.json`; no source
 maps), authenticates with Workload Identity Federation (no secrets in the repo), then uploads in this order:
@@ -127,11 +150,37 @@ the public URL to serve the new bundle at the root and every route, checks an un
 and the hardware dataset still answers. A separate `smoke-test` job then runs the live Playwright
 project against the deployed URL. A failed smoke test does not undo the deploy; it flags it.
 
+## Demoing a branch on stage
+
+Any branch pushed to `mozilla/ensemble` can be deployed to stage to show it to someone, at
+<https://dfc-stage.data-static-websites.nonprod.webservices.mozgcp.net>. `.claude/settings.json`
+denies Claude `gh workflow run`, so run these commands yourself.
+
+1. Push the branch to `mozilla`.
+2. Start the deploy, either with `gh workflow run deploy.yml --ref <branch> -f environment=stage`
+   or on GitHub under Actions → Deploy → Run workflow, picking the branch.
+3. Watch it. The run takes a few seconds to appear:
+
+   ```sh
+   gh run list --workflow=deploy.yml --branch <branch> --limit 1
+   gh run watch <id> --exit-status
+   ```
+
+4. Check that `curl -s https://dfc-stage.data-static-websites.nonprod.webservices.mozgcp.net/version.json`
+   reports the branch's commit. The version it reports is whatever the branch's `package.json` says,
+   usually the last release's.
+5. After the demo, put stage back on `main`: `gh workflow run deploy.yml --ref main -f environment=stage`.
+
+The demo lasts until the next deploy to stage. A merge to `main` replaces it, and so does anyone
+else's demo. The run uses the branch's own `deploy.yml`, so a branch that changes the workflow tries
+that change out on stage. Demo runs never count towards a release, so a release can go out while
+stage is showing a demo.
+
 ## Releasing to prod
 
 Releases are tagged with the bare version, `2.1.0`, not `v2.1.0`. Run `/release` in Claude Code to
 be walked through these steps. A human publishes every release: `/release` does the checks and the
-bump PR, then gives you the commands for steps 3 and rollback to run yourself.
+bump PR, then gives you the commands for step 3, any re-run, and rollback to run yourself.
 `.claude/settings.json` denies Claude `gh release create`, `gh release edit`, `gh workflow run`, and
 the matching `gh api` calls. That rule only binds Claude. GitHub requires no approval (see step 4).
 
@@ -140,7 +189,9 @@ the matching `gh api` calls. That rule only binds Claude. GitHub requires no app
    see "Versioning" in the README. Merge it just before releasing.
 2. **Check stage.** Every push to `main` deploys to stage. Pick the commit to release, usually the
    bump's merge commit, and wait for its stage deploy and smoke test to pass:
-   `gh run list --workflow=deploy.yml --commit <sha>`.
+   `gh run list --workflow=deploy.yml --commit <sha>`. The prod deploy refuses the commit until
+   they have. It doesn't matter if stage is showing a demo by then: the check reads the run, not
+   the site.
 3. **Publish the release** from that exact commit. This creates the tag and starts the prod deploy:
    `gh release create 2.2.0 --target <sha> --title 2.2.0 --generate-notes`. Use the SHA, not
    `main`, which may have moved on to a commit stage hasn't checked. Don't mark it as a
@@ -153,7 +204,9 @@ the matching `gh api` calls. That rule only binds Claude. GitHub requires no app
    gh run watch "$id" --exit-status
    ```
 
-   The `prod` environment needs no approval, only a tag.
+   The `prod` environment needs no approval, only a tag. If the run fails at "Choose target"
+   because the commit's stage deploy hadn't passed yet, wait for it to pass, then re-run the prod
+   deploy: `gh run rerun "$id"`.
 5. **Confirm what's live:** `curl -s https://data.firefox.com/version.json` should report the new
    version and the SHA you released.
 
@@ -173,6 +226,9 @@ To re-run a prod deploy or roll back, run the workflow from the tag:
 - 2026-11-09 the GitHub Actions workflow above replaced hand uploads, with its first automated
   deploy to stage from commit `fdeafe0` (#480, WT-1916).
 - The 2.0.0 GitHub release was the workflow's first deploy to prod, and the first Vite build there.
+- 2026-12-09 the `stage` GitHub environment, which had accepted only `main`, was opened to every
+  branch for demos. The `Tags` ruleset was added the same day, limiting tags to admins and
+  maintainers.
 
 ## Open questions
 
@@ -193,3 +249,5 @@ To re-run a prod deploy or roll back, run the workflow from the tag:
 - Live response headers from `data.firefox.com`, the stage hostname, and
   `storage.googleapis.com/<bucket>/<object>` for both buckets, 2026-11-06.
 - Jira DENG-11646, webservices-infra PR #12598 and PR #13480.
+- The `stage` and `prod` GitHub environment settings and the repository's rulesets, through the
+  GitHub API, 2026-12-09.
