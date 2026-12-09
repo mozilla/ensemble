@@ -23,9 +23,12 @@ const dates = Array.from({ length: weekCount }, (unused, index) => (
 // SVGs added catches charts redrawing on every resize event, however fast the
 // runner is.
 //
-// Tracing slows each viewport change past ChartContainer's resize debounce, so
-// on a traced retry every chart would redraw at every width.
-test.use({ trace: 'off' });
+// The page's clock is paused during the resizes and moved on by resizeStep
+// after each one, so the page sees them that far apart however long the
+// browser takes to resize. Over WebDriver BiDi on a busy runner, Firefox can
+// take longer than ChartContainer's resize debounce for a single viewport
+// change, and so can a traced retry.
+const resizeStep = 50;
 
 test.beforeEach(async ({ page }) => {
     await page.route(
@@ -42,12 +45,20 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Hardware charts redraw once after a series of resizes', async ({ page }) => {
+    await page.clock.install();
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/dashboard/hardware');
     await expect(page.locator(chartSelector)).toHaveCount(dashboard.metrics.length);
     await expect(page.locator(chartSelector).last()).toBeVisible();
+    // pauseAt can only move the clock forward.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
 
     await page.evaluate(() => {
+        // Added after ChartContainer's listeners, so once it has seen a
+        // width, so have they.
+        window.addEventListener('resize', () => {
+            window.lastResizeWidth = window.innerWidth;
+        });
         window.redraws = new Map();
         new MutationObserver(records => {
             for (const record of records) {
@@ -64,9 +75,11 @@ test('Hardware charts redraw once after a series of resizes', async ({ page }) =
 
     for (const width of [1180, 1080, 980, 880, 800, 880, 960]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.waitForTimeout(50);
+        await expect.poll(() => page.evaluate(() => window.lastResizeWidth)).toBe(width);
+        await page.clock.runFor(resizeStep);
     }
 
+    await page.clock.runFor(1000);
     await expect.poll(() => page.evaluate(selector => {
         const contentWidth = element => {
             const style = getComputedStyle(element);
@@ -77,8 +90,11 @@ test('Hardware charts redraw once after a series of resizes', async ({ page }) =
         ));
     }, chartSelector)).toBe(true);
 
-    // Long enough for any trailing debounced redraw.
-    await page.waitForTimeout(1000);
+    // Long enough for any trailing debounced redraw. React renders a state
+    // change from a timer in a later task, outside the paused clock, so that
+    // gets real time.
+    await page.clock.runFor(1000);
+    await page.waitForTimeout(500);
     const redraws = await page.evaluate(() => [...document.querySelectorAll('.observable-plot')].map(chart => (
         window.redraws.get(chart) || 0
     )));
