@@ -127,7 +127,8 @@ Shared variables and mixins live in `src/components/views/styl/includes/lib.styl
 breakpoints, the focus ring's colour, the links' underline thickness, the Firefox.com design
 system's colours (named as in its Figma file), the font stacks, `$column-padding` and
 `$frame-padding` for the centred content column and the header's and footer's content, a mixin for
-each of the design's type styles, and `trim()` and `figma-gap()`. Import it per-file with
+each of the design's type styles, `page-title()` for the dashboards' and Not Found's titles, and
+`trim()` and `figma-gap()`. Import it per-file with
 `@import 'includes/lib'` — it is not globally injected.
 Older stylesheets still hardcode hex colours inline (stylint's `colors` check is off).
 

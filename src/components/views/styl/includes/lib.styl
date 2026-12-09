@@ -130,3 +130,15 @@ trim($font-size, $line-height) {
 figma-gap($gap, $above = 0, $below = 0) {
     return round($gap - $above - $below, 2);
 }
+
+// A page's title, as on the dashboards. main's padding runs to its capitals,
+// as in the design.
+page-title() {
+    color: $black-4;
+    margin: figma-gap(0, 0, trim(32px, 1)) 0 0;
+    text-title-md();
+
+    @media $base-tablet {
+        margin-top: figma-gap(0, 0, trim(48px, .95));
+    }
+}

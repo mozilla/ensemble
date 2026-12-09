@@ -14,11 +14,8 @@ $stuck-header-height = $stuck-title-line-height + 2 * $header-padding;
 // From the title to the description, from $base-tablet.
 $description-gap = figma-gap(24px, trim(48px, .95), trim(16px, 1.4));
 
-// main's padding runs to the title's capitals, as in the design.
 #dashboard-title {
-    color: $black-4;
-    margin: figma-gap(0, 0, trim(32px, 1)) 0 0;
-    text-title-md();
+    page-title();
 }
 
 // Below the title until they fit on one row.
@@ -79,10 +76,6 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
 @media $base-tablet {
     #dashboard-sections {
         margin-top: figma-gap(104px, trim(16px, 1.4));
-    }
-
-    #dashboard-title {
-        margin-top: figma-gap(0, 0, trim(48px, .95));
     }
 
     #region {
