@@ -93,9 +93,14 @@ with write access to the repository can push a branch whose workflow uses stage'
 however it likes, and anyone who can push a tag can do the same with prod's.
 
 The `Tags` ruleset lets only repository admins and maintainers create, move, or delete tags. That
-includes the tag `gh release create` makes, so only they can publish a release. The prod deploy's
-check that its commit is merged (see "How deploys work") stops a mistaken release. The ruleset is
-what stops anyone else from tagging an unmerged commit whose workflow leaves the check out.
+includes the tag `gh release create` makes, so only they can publish a release.
+
+The prod deploy's check that its commit is merged (see "How deploys work") runs from the tag's own
+workflow. So it only stops a release of the wrong commit if that commit's workflow includes the
+check. A tag on an unmerged branch that hasn't merged `main` since the check was added runs the
+older workflow, which deploys to prod with no check at all. The ruleset limits who can make that
+mistake to admins and maintainers, but nothing stops them making it. Release only with `--target`
+set to a SHA on `main`, as "Releasing to prod" says.
 
 ## How the data shares the bucket
 
@@ -123,9 +128,9 @@ environment and cancels any older one.
 Before a prod deploy gets credentials, the `target` job checks two things through the GitHub API:
 
 1. The commit is on `main`.
-2. A run of this workflow on `main` for that commit has succeeded, smoke test included. That run is
-   the commit's deploy to stage, usually from its push to `main`. A demo run from another branch
-   doesn't count, even at the same commit.
+2. The stage deploy that ran when the commit was pushed to this repository's `main` succeeded,
+   smoke test included. Only that push run counts. A manual run doesn't, even from `main`, and
+   neither does a pull-request run whose branch happens to be called `main`.
 
 If either check fails, nothing is built or uploaded. Every release so far, 2.0.0 to 2.3.0, passes
 both, so a rollback to any of them still works.
@@ -147,8 +152,14 @@ stay in the bucket because the CDN can serve a stale `index.html` for a while af
 
 The workflow then checks `version.json` straight from the bucket, waits (bounded at five minutes) for
 the public URL to serve the new bundle at the root and every route, checks an unknown path still 404s
-and the hardware dataset still answers. A separate `smoke-test` job then runs the live Playwright
-project against the deployed URL. A failed smoke test does not undo the deploy; it flags it.
+and the hardware dataset still answers.
+
+A separate `smoke-test` job then checks the public URL serves this run's commit, waiting up to two
+minutes for a stale CDN copy of `version.json`. It runs the live Playwright project against the
+site, then checks the commit again. Re-running only a failed smoke test keeps the run's earlier
+deploy, so if another deploy has replaced the site since, the smoke test fails instead of testing
+that other build. Re-run the whole run instead. A failed smoke test does not undo the deploy; it
+flags it.
 
 ## Demoing a branch on stage
 
@@ -176,6 +187,12 @@ else's demo. The run uses the branch's own `deploy.yml`, so a branch that change
 that change out on stage. Demo runs never count towards a release, so a release can go out while
 stage is showing a demo.
 
+A demo's workflow runs with stage's service account, which can write or delete anything in the
+stage bucket. Putting stage back on `main` overwrites `main`'s own files and nothing else. Anything
+else a demo uploaded stays, such as a route `main` doesn't have, and no deploy restores stage's
+`datasets/` snapshot. If a demo changes or removes that snapshot, later stage deploys fail their
+dataset check until someone restores it by hand.
+
 ## Releasing to prod
 
 Releases are tagged with the bare version, `2.1.0`, not `v2.1.0`. Run `/release` in Claude Code to
@@ -191,7 +208,8 @@ the matching `gh api` calls. That rule only binds Claude. GitHub requires no app
    bump's merge commit, and wait for its stage deploy and smoke test to pass:
    `gh run list --workflow=deploy.yml --commit <sha>`. The prod deploy refuses the commit until
    they have. It doesn't matter if stage is showing a demo by then: the check reads the run, not
-   the site.
+   the site. If that run failed or was cancelled, re-run the whole run (`gh run rerun <id>`), not
+   only the failed job.
 3. **Publish the release** from that exact commit. This creates the tag and starts the prod deploy:
    `gh release create 2.2.0 --target <sha> --title 2.2.0 --generate-notes`. Use the SHA, not
    `main`, which may have moved on to a commit stage hasn't checked. Don't mark it as a

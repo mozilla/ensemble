@@ -38,7 +38,8 @@ two disagree, the doc and `.github/workflows/deploy.yml` win; say so and suggest
    - open PRs the user may want in first (`gh pr list`).
 2. Check the stage deploy of `<remote>/main`'s tip. If it or its smoke test failed, find out why from
    `gh run view <id> --log-failed` before going on. A failed smoke test doesn't undo a deploy, so
-   stage may be serving the code even though the run is red. Stage may instead be showing a branch
+   stage may be serving the code even though the run is red. To retry, re-run the whole run, not
+   only the failed job: the smoke test fails if another deploy has replaced the site since. Stage may instead be showing a branch
    someone deployed for a demo. That doesn't affect the release, which checks runs, not the site.
 
 ## Choosing the version
