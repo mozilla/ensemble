@@ -114,6 +114,11 @@
             outline-offset: 2px;
         }
     }
+
+    // Two selectors: Stylus splits a list inside :has() as if it were two.
+    li:has(a:hover), li:has(a:focus-visible) {
+        background-color: $soft-purple-1;
+    }
 }
 
 // Three cards in a row would leave too little room for their text below this,

@@ -33,11 +33,13 @@ test('Header navigation links are underlined on hover, as thickly as body links'
     await expect(bodyLink).toHaveCSS('text-decoration-thickness', '1.5px');
 });
 
-test('The next button is a grey pill that darkens on hover', async ({ page }) => {
+test('The next button is a grey pill that turns dark, with white text and arrow, on hover', async ({ page }) => {
     const link = page.locator('.next-button a');
 
     await expect(link).toHaveCSS('background-color', 'rgb(249, 249, 251)');
     await expect(link).toHaveCSS('color', 'rgb(66, 65, 77)');
     await link.hover();
-    await expect(link).toHaveCSS('background-color', 'rgb(239, 239, 241)');
+    await expect(link).toHaveCSS('background-color', 'rgb(66, 65, 77)');
+    await expect(link).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(link.locator('.page-button-icon')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });

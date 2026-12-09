@@ -12,32 +12,37 @@ async function scrollPage(page, offset) {
     await page.evaluate(y => window.scrollTo(0, y), offset);
 }
 
+// A window wide enough for one row, and an upright phone, tall enough for
+// the stacked header.
 for (const { key, menuTitle } of dashboards) {
-    test(`From 720px wide ${menuTitle}'s title sticks to the top of the window and shrinks, and what follows stays put`, async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height: 800 });
-        await page.goto(`/dashboard/${key}`);
-        const header = page.locator('.dashboard-header');
-        const title = page.locator('#dashboard-title');
-        const description = page.locator('#dashboard-description');
-        await expect(page.locator('#dashboard-sections, .metric-overview-collection').first()).toBeVisible();
-        await expect(title).toHaveCSS('font-size', '48px');
-        const before = await box(description);
+    for (const [width, height] of [[1280, 800], [393, 852]]) {
+        test(`In a ${width}×${height} window ${menuTitle}'s title sticks to the top and shrinks, and what follows stays put`, async ({ page }) => {
+            await page.setViewportSize({ width, height });
+            await page.goto(`/dashboard/${key}`);
+            const header = page.locator('.dashboard-header');
+            const title = page.locator('#dashboard-title');
+            const description = page.locator('#dashboard-description');
+            await expect(page.locator('#dashboard-sections, .metric-overview-collection').first()).toBeVisible();
+            const restingSize = width < 550 ? '32px' : '48px';
+            await expect(title).toHaveCSS('font-size', restingSize);
+            const before = await box(description);
 
-        await scrollPage(page, 1500);
-        await expect(header).toHaveClass(/\bstuck\b/);
-        await expect(title).toHaveCSS('font-size', '24px');
-        expect((await box(header)).top).toBe(0);
-        expect((await box(description)).pageTop).toBeCloseTo(before.pageTop, 0);
-        expect((await box(description)).bottom, 'The description scrolls away').toBeLessThan(0);
+            await scrollPage(page, 1500);
+            await expect(header).toHaveClass(/\bstuck\b/);
+            await expect(title).toHaveCSS('font-size', '24px');
+            expect((await box(header)).top).toBe(0);
+            expect((await box(description)).pageTop).toBeCloseTo(before.pageTop, 0);
+            expect((await box(description)).bottom, 'The description scrolls away').toBeLessThan(0);
 
-        await scrollPage(page, 0);
-        await expect(title).toHaveCSS('font-size', '48px');
-        await expect(header).not.toHaveClass(/\bstuck\b/);
-        expect((await box(description)).pageTop).toBeCloseTo(before.pageTop, 0);
-    });
+            await scrollPage(page, 0);
+            await expect(title).toHaveCSS('font-size', restingSize);
+            await expect(header).not.toHaveClass(/\bstuck\b/);
+            expect((await box(description)).pageTop).toBeCloseTo(before.pageTop, 0);
+        });
+    }
 }
 
-test('The sticky header holds just the title and the region dropdown, on one row', async ({ page }) => {
+test('From 720px wide the sticky header holds just the title and the region dropdown, on one row', async ({ page }) => {
     await page.setViewportSize({ width: 720, height: 800 });
     await page.goto('/dashboard/usage-behavior');
     const header = page.locator('.dashboard-header');
@@ -54,12 +59,10 @@ test('The sticky header holds just the title and the region dropdown, on one row
 });
 
 for (const width of [375, 600]) {
-    test(`At ${width}px the header scrolls away, with the region dropdown below the title and the description below that`, async ({ page }) => {
+    test(`At ${width}px wide the region dropdown is below the title, with the description below that, and stays below the title once stuck`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto('/dashboard/usage-behavior');
-        const header = page.locator('.dashboard-header');
         await expect(page.locator('#region-selector')).toBeVisible();
-        await expect(header).toHaveCSS('position', 'static');
 
         const title = await box(page.locator('#dashboard-title'));
         const region = await box(page.locator('#region'));
@@ -68,7 +71,27 @@ for (const width of [375, 600]) {
         expect(description.top).toBeGreaterThan(region.bottom);
 
         await scrollPage(page, 1500);
+        await expect(page.locator('#dashboard-title')).toHaveCSS('font-size', '24px');
+        expect((await box(page.locator('.dashboard-header'))).top).toBe(0);
+        expect((await box(page.locator('#region'))).top).toBeGreaterThan((await box(page.locator('#dashboard-title'))).bottom);
+    });
+}
+
+// A short phone, and a phone on its side.
+for (const [width, height] of [[393, 600], [852, 393]]) {
+    test(`In a ${width}×${height} window the header scrolls away with the page`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/dashboard/usage-behavior');
+        const header = page.locator('.dashboard-header');
+        const title = page.locator('#dashboard-title');
+        await expect(page.locator('#region-selector')).toBeVisible();
+        await expect(header).toHaveCSS('position', 'static');
+        const restingSize = await title.evaluate(element => getComputedStyle(element).fontSize);
+
+        await scrollPage(page, 1500);
+        await expect(header).toHaveClass(/\bstuck\b/);
         expect((await box(header)).bottom).toBeLessThan(0);
+        await expect(title).toHaveCSS('font-size', restingSize);
     });
 }
 
@@ -88,17 +111,19 @@ test('The open menu covers the sticky header', async ({ page }) => {
 
 // Browsers leave a focused control where it is if it's in the window, even
 // under the header, unless the page's scroll padding says otherwise.
-test('Focus that moves to a control under the sticky header brings it out', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 600 });
-    await page.goto('/dashboard/usage-behavior');
-    const lastLegendEntry = page.locator('.legend-entry').last();
-    await expect(lastLegendEntry).toBeVisible();
+for (const [width, height] of [[1280, 600], [393, 852]]) {
+    test(`In a ${width}×${height} window, focus that moves to a control under the sticky header brings it out`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/dashboard/usage-behavior');
+        const lastLegendEntry = page.locator('.legend-entry').last();
+        await expect(lastLegendEntry).toBeVisible();
 
-    await scrollPage(page, (await box(lastLegendEntry)).pageTop - 20);
-    await expect(page.locator('#dashboard-title')).toHaveCSS('font-size', '24px');
-    await page.locator('#date-selector').evaluate(select => select.focus({ preventScroll: true }));
-    await page.keyboard.press('Shift+Tab');
-    await expect(lastLegendEntry).toBeFocused();
-    await expect.poll(async () => (await box(lastLegendEntry)).top)
-        .toBeGreaterThanOrEqual((await box(page.locator('.dashboard-header'))).bottom);
-});
+        await scrollPage(page, (await box(lastLegendEntry)).pageTop - 20);
+        await expect(page.locator('#dashboard-title')).toHaveCSS('font-size', '24px');
+        await page.locator('#date-selector').evaluate(select => select.focus({ preventScroll: true }));
+        await page.keyboard.press('Shift+Tab');
+        await expect(lastLegendEntry).toBeFocused();
+        await expect.poll(async () => (await box(lastLegendEntry)).top)
+            .toBeGreaterThanOrEqual((await box(page.locator('.dashboard-header'))).bottom);
+    });
+}

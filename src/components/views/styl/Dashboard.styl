@@ -1,31 +1,47 @@
 @import 'includes/lib';
 
-// From this width the title and the region dropdown share a row, which sticks
-// to the top of the window. Usage Behavior's needs 680px; the rest is room for
-// fonts that render wider.
+// From this width the title and the region dropdown share a row. Usage
+// Behavior's title and dropdown need 680px; the rest is room for fonts that
+// render wider.
 $header-one-row = unquote('all and (min-width: 720px)');
 
-// Above and below the sticky row's contents.
+// Where the header sticks to the top of the window and still leaves room for
+// the page: as a row in a window at least 500px tall, which a phone on its
+// side isn't, or stacked in one at least 700px tall.
+$header-row-sticks = unquote('all and (min-width: 720px) and (min-height: 500px)');
+$header-sticks = unquote('all and (min-width: 720px) and (min-height: 500px), all and (min-height: 700px)');
+
+// Above and below the sticky header's contents, and once stuck, between the
+// title and the dropdown below it.
 $header-padding = 12px;
+$stuck-region-gap = 12px;
+// text-title-md()'s line heights, as lengths so that they animate. Once
+// stuck, the title is as tall as the small dropdown.
+$phone-title-line-height = 32px;
 $title-line-height = round(48px * .95, 2);
-// Once stuck, the title is as tall as the region dropdown.
-$stuck-title-line-height = 28px;
-$stuck-header-height = $stuck-title-line-height + 2 * $header-padding;
-// From the title to the description, from $base-tablet.
+$stuck-title-line-height = $small-pill-height;
+$stuck-row-height = $stuck-title-line-height + 2 * $header-padding;
+
+$phone-title-trim = figma-gap(0, 0, trim(32px, 1));
+$title-trim = figma-gap(0, 0, trim(48px, .95));
+$phone-region-gap = figma-gap(24px, trim(32px, 1));
+$region-gap = figma-gap(24px, trim(48px, .95));
+$phone-description-gap = figma-gap(24px, trim(32px, 1), trim(16px, 1.4));
 $description-gap = figma-gap(24px, trim(48px, .95), trim(16px, 1.4));
+$region-description-gap = figma-gap(24px, 0, trim(16px, 1.4));
 
 #dashboard-title {
     page-title();
 }
 
-// Below the title until they fit on one row.
+// Below the title until they share a row.
 #region {
-    margin-top: figma-gap(24px, trim(32px, 1));
+    margin-top: $phone-region-gap;
 }
 
 #dashboard-description {
     color: $black-4;
-    margin: figma-gap(24px, trim(32px, 1), trim(16px, 1.4)) 0 figma-gap(80px, trim(16px, 1.4), trim(32px, 1));
+    margin: $phone-description-gap 0 figma-gap(80px, trim(16px, 1.4), trim(32px, 1));
 
     &:empty {
         margin-top: 0;
@@ -41,7 +57,7 @@ $description-gap = figma-gap(24px, trim(48px, .95), trim(16px, 1.4));
 }
 
 .has-region + #dashboard-description {
-    margin-top: figma-gap(24px, 0, trim(16px, 1.4));
+    margin-top: $region-description-gap;
 }
 
 .metric-overview-collection {
@@ -79,7 +95,7 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
     }
 
     #region {
-        margin-top: figma-gap(24px, trim(48px, .95));
+        margin-top: $region-gap;
     }
 
     #dashboard-description {
@@ -87,19 +103,36 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
     }
 }
 
-// The row's white background runs the width of the window, as an image
-// outside its box, which doesn't widen the page. Its padding makes room above
-// and below once it's stuck, and its margins take that back where it sits in
-// the page. Above the dashboard's summary bars, and below the header's menu.
+// The header holds the title's top margin, so that the title is centred on
+// the dropdown.
 @media $header-one-row {
     .dashboard-header {
         align-items: center;
-        border-image: linear-gradient(#fff, #fff) 0 fill / 0 / 0 100vmax;
         column-gap: 24px;
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
-        margin: round(figma-gap(0, 0, trim(48px, .95)) - $header-padding, 2) 0 (- $header-padding);
+        margin-top: $title-trim;
+    }
+
+    #dashboard-title, #region {
+        margin-top: 0;
+    }
+
+    .has-region + #dashboard-description {
+        margin-top: $description-gap;
+    }
+}
+
+// The header's white background runs the width of the window, as an image
+// outside its box, which doesn't widen the page. Its padding makes room above
+// and below once it's stuck, and its margins take that back where it sits in
+// the page. Above the dashboard's summary bars, and below the header's menu.
+@media $header-sticks {
+    .dashboard-header {
+        border-image: linear-gradient(#fff, #fff) 0 fill / 0 / 0 100vmax;
+        margin-bottom: (- $header-padding);
+        margin-top: round($phone-title-trim - $header-padding, 2);
         padding: $header-padding 0;
         position: sticky;
         top: 0;
@@ -107,16 +140,8 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
     }
 
     #dashboard-title {
-        line-height: $title-line-height;
-        margin: 0;
-    }
-
-    #region {
-        margin: 0;
-    }
-
-    .has-region + #dashboard-description {
-        margin-top: $description-gap;
+        line-height: $phone-title-line-height;
+        margin-top: 0;
     }
 
     // A grey rule along its bottom once stuck.
@@ -127,26 +152,76 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
             font-size: 24px;
             line-height: $stuck-title-line-height;
         }
+
+        #region {
+            margin-top: $stuck-region-gap;
+        }
     }
 
-    // The description moves down as far as the stuck row shrinks, so that it
-    // and everything after it stay put. Not the row's own bottom margin, which
-    // would collapse with this one.
+    // The description moves down as far as the stuck header shrinks, so that
+    // it and everything after it stay put. Not the header's own bottom margin,
+    // which would collapse with this one.
     .dashboard-header.stuck + #dashboard-description {
-        margin-top: round($description-gap + $title-line-height - $stuck-title-line-height, 2);
+        margin-top: round($phone-description-gap + $phone-title-line-height - $stuck-title-line-height, 2);
+    }
+
+    .dashboard-header.has-region.stuck + #dashboard-description {
+        margin-top: round($region-description-gap + $phone-title-line-height - $stuck-title-line-height + $phone-region-gap - $stuck-region-gap, 2);
+    }
+
+    // Otherwise browsers leave a control that gets focus under the stuck
+    // header, since it's in the window.
+    html:has(.dashboard-header) {
+        scroll-padding-top: $stuck-row-height + 16px;
+    }
+
+    html:has(.has-region) {
+        scroll-padding-top: $stuck-row-height + $stuck-region-gap + $pill-height + 16px;
+    }
+
+    @media $base-tablet {
+        .dashboard-header {
+            margin-top: round($title-trim - $header-padding, 2);
+        }
+
+        #dashboard-title {
+            line-height: $title-line-height;
+        }
+
+        .dashboard-header.stuck + #dashboard-description {
+            margin-top: round($description-gap + $title-line-height - $stuck-title-line-height, 2);
+        }
+
+        .dashboard-header.has-region.stuck + #dashboard-description {
+            margin-top: round($region-description-gap + $title-line-height - $stuck-title-line-height + $region-gap - $stuck-region-gap, 2);
+        }
+
+        html:has(.has-region) {
+            scroll-padding-top: $stuck-row-height + $stuck-region-gap + $small-pill-height + 16px;
+        }
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        #dashboard-title, #dashboard-description {
+        #dashboard-title, #region, #dashboard-description {
             transition-duration: .2s;
             transition-property: font-size, line-height, margin-top;
         }
     }
+}
 
-    // Otherwise browsers leave a control that gets focus under the stuck row,
-    // since it's in the window.
-    html:has(.dashboard-header) {
-        scroll-padding-top: $stuck-header-height + 16px;
+// On one row, the dropdown stays beside the title once stuck.
+@media $header-row-sticks {
+    .dashboard-header.stuck #region {
+        margin-top: 0;
+    }
+
+    .dashboard-header.stuck + #dashboard-description,
+    .dashboard-header.has-region.stuck + #dashboard-description {
+        margin-top: round($description-gap + $title-line-height - $stuck-title-line-height, 2);
+    }
+
+    html:has(.has-region) {
+        scroll-padding-top: $stuck-row-height + 16px;
     }
 }
 

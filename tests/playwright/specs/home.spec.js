@@ -89,6 +89,26 @@ test('Tab stops once on each dashboard card, and the focus ring goes round the c
     await expect(page.locator('#methodology a').first()).toBeFocused();
 });
 
+test('A dashboard card turns light purple while it is hovered or has focus', async ({ page }) => {
+    const grey = 'rgb(239, 239, 241)';
+    const purple = 'rgb(241, 231, 248)';
+    const card = page.locator('.dashboard-cards li').first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveCSS('background-color', grey);
+
+    // Over the sentence, which the link's ::after covers, not the title.
+    const sentence = await card.locator('p').boundingBox();
+    await page.mouse.move(sentence.x + sentence.width / 2, sentence.y + sentence.height / 2);
+    await expect(card).toHaveCSS('background-color', purple);
+    await page.mouse.move(0, 0);
+    await expect(card).toHaveCSS('background-color', grey);
+
+    await page.locator('#content .striped').click();
+    await page.keyboard.press('Tab');
+    await expect(card).toHaveCSS('background-color', purple);
+    await expect(page.locator('.purpose-cards li').first()).toHaveCSS('background-color', grey);
+});
+
 test('The cards are in rows on a wide screen and in one column on a phone', async ({ page }) => {
     const boxes = selector => page.locator(selector).evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
 

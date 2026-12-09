@@ -147,6 +147,10 @@ with the Figma frames named in `Context and Orientation`.
   Rationale: the design's Methodology text has no links. The site's does, and its links look the
   same everywhere else.
   Date/Author: 2026-12-08, Claude.
+- Decision: a dashboard card turns `$soft-purple-1` (#f1e7f8) while it is hovered or has keyboard
+  focus. Its title still underlines, so the change doesn't rely on colour alone.
+  Rationale: the designer's feedback, which answers the follow-up below about a hover state.
+  Date/Author: 2026-12-09, designer.
 
 ## Outcomes & Retrospective
 
@@ -174,7 +178,7 @@ Follow-ups:
 
 - Contact and Not Found still need their own designs and plans, as the Usage Behavior plan says.
 - The design has no hover state for the cards. The title underlines, as links do across the site;
-  a designer may want more.
+  a designer may want more. (Done 2026-12-09: see the Decision Log.)
 ## Context and Orientation
 
 This plan follows two plans committed on this branch:

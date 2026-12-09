@@ -300,6 +300,18 @@ and the menu button's name), and its wording comes from the requester.
   description, it left the text a 176px column at 600px. Usage Behavior's title and dropdown
   need 680px, and the extra 40px is room for fonts that render wider.
   Date/Author: 2026-12-08, requester.
+- Decision: this changes the decision above. Below 720px wide, the header sticks too if the
+  window is at least 700px tall, with the 24px title above the dropdown, 103px tall on a phone.
+  The one-row header sticks only if the window is at least 500px tall. In shorter windows, such as
+  a phone on its side, the header scrolls away.
+  Rationale: the designer asked for the sticky header on phones when there is enough space. The
+  requester chose window height as the measure, since on a phone the title and dropdown can't
+  share a row: the dropdown alone is up to 294px wide.
+  Date/Author: 2026-12-09, requester and designer.
+- Decision: the page buttons turn `$black-1` (#42414d) with white text and arrows on hover, not
+  `$grey-2`.
+  Rationale: the designer's feedback.
+  Date/Author: 2026-12-09, designer.
 - Decision: the region dropdown keeps the browser's width for a `<select>`, the width of its
   longest option, rather than the design's pill that fits "Worldwide".
   Rationale: only `field-sizing: content` sizes a `<select>` to its chosen option, and it is not
@@ -940,3 +952,6 @@ rather than that an open menu stays open. With JavaScript off there is no menu t
 2026-12-08: after the plan was finished, the requester asked for the region dropdown to stick to
 the top of the window again, with the title beside it and without the description (see the
 Decision Log).
+
+2026-12-09: the designer's feedback extended the sticky header to phones in tall enough windows,
+and darkened the page buttons on hover (see the Decision Log).
