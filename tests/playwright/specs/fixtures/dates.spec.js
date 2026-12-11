@@ -1,8 +1,8 @@
-const { test, expect, readFixture } = require('../../fixtureData');
+const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
 const { formatPercent } = require('../../utils');
 
 test('Choosing another summary date redraws the summary bars with that date\'s values', async ({ page }) => {
-    const dashboard = readFixture('hardware/index.json');
+    const dashboard = readDashboardFixture('hardware');
     const slug = dashboard.summaryMetrics[0];
     const metric = readFixture(`hardware/default/${slug}/index.json`);
     const [newestDate, olderDate] = dashboard.dates;
@@ -24,12 +24,12 @@ test('Choosing another summary date redraws the summary bars with that date\'s v
     );
     await page.goto('/dashboard/hardware');
     const bar = page.locator('#summary-metrics .summary-metric').filter({ hasText: 'Controlled Vendors' });
-    await expect(bar.locator('text.bar-label:visible')).toHaveText(['Intel (60%)']);
+    await expect(bar.locator('.bar-label:visible')).toHaveText(['Intel (60%)']);
 
     await page.locator('#summary-metrics #date-selector').selectOption(olderDate);
 
-    await expect(bar.locator('text.bar-label:visible')).toHaveText(['AMD (70%)']);
-    await expect(bar.locator('text.bar-label')).toHaveText(['AMD (70%)', 'Intel (30%)']);
+    await expect(bar.locator('.bar-label:visible')).toHaveText(['AMD (70%)']);
+    await expect(bar.locator('.bar-label')).toHaveText(['AMD (70%)', 'Intel (30%)']);
 });
 
 test('Choosing another table date shows that date\'s complete ranking', async ({ page }) => {

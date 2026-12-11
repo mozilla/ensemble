@@ -1,12 +1,11 @@
-.striped {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 40px;
-    padding: 0 2px;
-    text-align: left;
-    border-bottom: 2px solid currentColor;
+@import 'includes/lib';
 
-    span {
-        font-size: 18px;
-    }
+// Figma puts 16px between the heading's baseline and the bottom of its rule,
+// which it draws 2px tall.
+.striped {
+    border-bottom: 2px solid $grey-3;
+    color: $black-4;
+    margin: 0;
+    padding: 0 0 figma-gap(14px, trim(32px, 1));
+    text-title-sm();
 }

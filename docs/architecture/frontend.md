@@ -19,17 +19,20 @@ metric slugs the transposer still publishes but the dashboard leaves out (`hardw
 currently point at `https://data.firefox.com/datasets/desktop/<key>`, which is exactly the bucket
 path `data-pipeline.md` describes the transposer writing to. There is no environment variable for
 the data source: you cannot point this application at a local transposer instance without editing
-this file directly. **Adding a dashboard is adding one entry to this array.**
+this file directly. **Adding a dashboard is adding one entry to this array**, plus an icon for its
+link in the phone menu, a `.nav-<key> a::before` rule in `Header.styl`.
 
 `nextButtons` has three entries shaped `{ from, to, text }`, each driving one "Proceed to …"
-call-to-action via `src/components/decorators/withNextButton.jsx`.
+link via `src/components/decorators/withPageButtons.jsx`. `previousButtons` has the same shape and
+drives the "Return to …" link that the same decorator puts beside it.
 
 ## Data flow
 
-This application has no state library, no hooks-based state, and no Redux — state lives in
+This application has no state library and no Redux — state lives in
 `this.state` on class components (the containers, the class `withFetch` wraps them in, `Spinner`,
 and `LazyBoundary`), plus one `sessionStorage` key,
-`preferredRegion`, set in `DashboardContainer.jsx`. Three containers do all of the data fetching:
+`preferredRegion`, set in `DashboardContainer.jsx`. Two views keep their own UI state with
+`useState`: `Header`'s open menu and `SummaryMetric`'s selected segment. Three containers do all of the data fetching:
 
 | Container | Fetches | Notes |
 |---|---|---|
@@ -60,9 +63,9 @@ descending.
 
 `views/Main.jsx` does on each client-side navigation what a full page load would. A link
 navigation scrolls to the top; Back and Forward keep the position the browser restores. After
-every navigation but the first page load, focus moves to the new page's heading, the element
-marked `data-page-heading` with `tabIndex={-1}`, so a screen reader reads it and Tab continues
-from there. Until the heading renders, `main` holds focus, and the heading takes it on arrival
+every navigation but the first page load, even a link to the page already open, focus moves to
+the new page's heading, the element marked `data-page-heading` with `tabIndex={-1}`, so a screen
+reader reads it and Tab continues from there. Until the heading renders, `main` holds focus, and the heading takes it on arrival
 unless the reader has moved focus by then. Pages with no heading of their own, such as Home,
 leave focus on `main`. Only the page-level spinners (route loading and `DashboardContainer`)
 announce "Loading" to screen readers, through a `role="status"` region filled when the dots
@@ -74,7 +77,7 @@ Metric `description` strings are rendered as inline Markdown and inserted via
 `dangerouslySetInnerHTML` — React's own escape hatch for inserting raw HTML, named the way it is
 specifically to make a reader stop and check what's flowing into it. Confirmed by reading every call
 site (`grep -rn "dangerouslySetInnerHTML" src/components/`): there are exactly four, two in
-`views/Dashboard.jsx` (lines 57 and 65) and two in `views/MetricOverview.jsx` (lines 35 and 41).
+`views/Dashboard.jsx` (lines 76 and 84) and two in `views/MetricOverview.jsx` (lines 34 and 40).
 
 The two files configure their `markdown-it` parser independently of each other, not from one shared
 configuration — worth knowing before changing either, since a change to one does not affect the
@@ -109,17 +112,17 @@ piece of security work, not something this documentation pass does on its own. I
 
     src/
     ├── index.jsx                    entry: createRoot + HelmetProvider + BrowserRouter
-    ├── config.json                  the route/dashboard table + next-button flow (above)
+    ├── config.json                  the route/dashboard table + page-button flow (above)
     ├── registerServiceWorker.js     only unregister() is called
     ├── setupTests.js                jest-dom matchers; fails on console.error
     ├── components/
     │   ├── containers/              6 class components; 3 fetch via withFetch (above)
-    │   ├── decorators/              withNextButton.jsx
+    │   ├── decorators/              withPageButtons.jsx
     │   └── views/                   22 presentational .jsx files
     │       ├── styl/                Stylus source, hand-edited; includes/lib.styl holds shared variables
     │       ├── css/                 generated from styl/, gitignored — see CONTRIBUTING.md
     │       ├── fonts/                Mozilla Headline and Mozilla Text webfonts (woff2)
-    │       └── img/                 footer/ (Firefox logo, Protocol social icons)
+    │       └── img/                 header/ and footer/ (Firefox logos, Protocol social icons), icons/
     ├── lib/
     │   ├── fetchCache.js            withFetch's responses by URL, kept until the page reloads
     │   ├── lazyLoad.jsx             starts a dynamic import() now; renders the loaded code without suspending
@@ -136,11 +139,20 @@ piece of security work, not something this documentation pass does on its own. I
 
 There is no `pages/`, `store/`, `hooks/`, `api/`, or `locales/` directory — this is a small enough
 application that none has been needed. `public/` holds static files served as-is (`manifest.json`,
-`contribute.json`, `img/`, and the Google Search Console verification file); `index.html` itself lives at the repository root, Vite's convention.
+`contribute.json`, `img/`, the Google Search Console verification file, and `contact.html`); `index.html` itself lives at the repository root, Vite's convention.
+The deploy puts `contact.html` at `/contact`, where there used to be a page. It sends visitors to the
+home page, and has no styles, scripts or images, because deploys never delete anything: a copy
+stays in the bucket even if the file leaves the repository, and it mustn't go out of date.
 `scripts/indexHtmlPlugin.mjs` puts a copy of the header and an empty `main` into its `#root` at
 build time and in the dev server, so the header paints as soon as the stylesheet arrives. React
-replaces it on its first render. `src/index.jsx` renders that first time synchronously and, if a
-visitor had already tabbed to a shell link, moves focus to the same link in React's header. The dev server only adds styles once the scripts run, so there the
+replaces it on its first render. Every path serves the same `index.html`, so the copy can't mark
+the current page's link: only React's header sets `aria-current`, and each link reserves the width
+of its current-page style so that nothing moves when it does. The header's images are CSS
+backgrounds, because Vite rewrites image paths in stylesheets but not in the copy. Below 790px the
+links sit behind a menu button that React controls. The copy has the same button, closed and
+doing nothing until React renders, so that the header doesn't change shape, and when scripts are
+off, `@media (scripting: enabled)` in `Header.styl` lets the links show under the title instead. `src/index.jsx` renders that first time synchronously and, if a
+visitor had already tabbed to a shell link or the menu button, moves focus to the same one in React's header. The dev server only adds styles once the scripts run, so there the
 plugin also links the compiled `Application.css` and `Header.css` from the head, and the shell
 doesn't paint unstyled. In a build, the same plugin lists the route chunks, what they
 import, and their stylesheets as preloads, so they download alongside the main script rather than
@@ -148,8 +160,8 @@ after it. `lazyLoad` would fetch them anyway, so this adds no bytes. The chart c
 because on a slow connection it takes bandwidth from the main script before anything needs it.
 `tests/playwright/specs/fixtures/shell.spec.js` checks that the copy
 matches `views/Header.jsx` and sits in the same place.
-`build/` is gitignored output. Routes are exactly `/`, `/contact`, `/dashboard/<key>`, and a
-catch-all not-found page.
+`build/` is gitignored output. Routes are exactly `/`, `/dashboard/<key>`, and a catch-all
+not-found page.
 
 ## The dependency ceiling on modernizing this application
 

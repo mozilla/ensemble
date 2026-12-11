@@ -1,15 +1,15 @@
 import indexHtmlPlugin, { preloadTags, shellHtml } from '../../../scripts/indexHtmlPlugin.mjs';
 
 
-it('The page shell links to each dashboard, in order, then Contact', () => {
+it('The page shell links to each dashboard, in order', () => {
     const shell = shellHtml([
         { key: 'one', menuTitle: 'One' },
         { key: 'two', menuTitle: 'Two & Three' },
     ]);
 
     expect(shell).toContain(
-        '<ul><li><a href="/dashboard/one">One</a></li><li><a href="/dashboard/two">Two &#38; Three</a></li>' +
-        '<li><a href="/contact">Contact</a></li></ul>'
+        '<ul><li class="nav-one"><a data-label="One" href="/dashboard/one">One</a></li>' +
+        '<li class="nav-two"><a data-label="Two &#38; Three" href="/dashboard/two">Two &#38; Three</a></li></ul>'
     );
     expect(shell).not.toContain('id="application"');
 });

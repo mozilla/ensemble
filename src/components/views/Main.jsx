@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Routes, Route, matchPath, useLocation, useNavigationType } from 'react-router';
 
-import withNextButton from '../decorators/withNextButton';
+import withPageButtons from '../decorators/withPageButtons';
 import lazyLoad from '../../lib/lazyLoad';
 import LazyBoundary from '../../lib/LazyBoundary';
 
@@ -10,10 +10,9 @@ import { dashboards } from '../../config.json';
 
 // Created once, so that a page already visited renders straight away when it
 // is visited again.
-const Home = withNextButton(lazyLoad(() => import('./Home')));
-const Contact = lazyLoad(() => import('./Contact'));
-const DashboardContainer = withNextButton(lazyLoad(() => import('../containers/DashboardContainer')));
-const NotFound = withNextButton(lazyLoad(() => import('./NotFound')));
+const Home = withPageButtons(lazyLoad(() => import('./Home')));
+const DashboardContainer = withPageButtons(lazyLoad(() => import('../containers/DashboardContainer')));
+const NotFound = withPageButtons(lazyLoad(() => import('./NotFound')));
 
 // Matched as Routes matches them, so that a Not Found page under /dashboard/
 // keeps the short-page layout.
@@ -48,7 +47,7 @@ function focusPageHeading(main) {
 }
 
 export default () => {
-    const { pathname } = useLocation();
+    const { key, pathname } = useLocation();
     const navigationType = useNavigationType();
     const mainElement = useRef(null);
     const isFirstPage = useRef(true);
@@ -56,7 +55,9 @@ export default () => {
     // BrowserRouter leaves scrolling and focus where they were, and a page
     // visited before renders at full height at once, so without this a new
     // page would open part way down with focus lost. The first page is left
-    // to the browser, as on any page load.
+    // to the browser, as on any page load. A link to the page already open
+    // counts too: it would reload the page, and the phone menu that held the
+    // link closes.
     useLayoutEffect(() => {
         if (isFirstPage.current) {
             isFirstPage.current = false;
@@ -67,7 +68,7 @@ export default () => {
         }
         const observer = focusPageHeading(mainElement.current);
         return () => observer?.disconnect();
-    }, [pathname, navigationType]);
+    }, [key, navigationType]);
 
     return (
         <main
@@ -81,7 +82,6 @@ export default () => {
             <LazyBoundary key={pathname} loadingLabel="Loading page" pageHeading>
                 <Routes>
                     <Route path="/" element={<Home />} />
-                    <Route path="/contact" element={<Contact />} />
                     {dashboards.map(dashboard => (
                         <Route
                             key={dashboard.key}

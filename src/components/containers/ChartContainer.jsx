@@ -2,6 +2,7 @@ import React from 'react';
 import memoizeOne from 'memoize-one';
 
 import Chart from '../views/Chart';
+import { mainContentWidth } from '../../lib/utils';
 
 
 class ChartContainer extends React.Component {
@@ -12,7 +13,7 @@ class ChartContainer extends React.Component {
         this.maxChartHeight = 400;
 
         // Initial state, including the initial chart size. It will later be set
-        // based on the width of a rendered layout wrapper DOM node.
+        // based on the width of the chart's panel in the page's content column.
         this.state = {
             chartWidth: 0,
             chartHeight: this.maxChartHeight,
@@ -20,7 +21,6 @@ class ChartContainer extends React.Component {
             focusedPopulation: null,
             hiddenPopulations: [],
         };
-        this.parentNode = null;
     }
 
     formatData(populations) {
@@ -60,14 +60,19 @@ class ChartContainer extends React.Component {
     getChartSize() {
         const size = {width: this.minChartWidth, height: this.maxChartHeight};
 
-        if (!this.parentNode) {
+        const columnWidth = mainContentWidth();
+        if (columnWidth === null) {
             return size;
         }
+        // Every chart sits in a panel with the same padding.
+        const panel = document.querySelector('#application > main .chart-panel');
+        const panelStyle = panel && window.getComputedStyle(panel);
+        const panelPadding = panelStyle ? (parseFloat(panelStyle.paddingLeft) || 0) + (parseFloat(panelStyle.paddingRight) || 0) : 0;
+        const parentWidth = columnWidth - panelPadding;
 
-        const parentWidth = this.parentNode.offsetWidth;
-
-
-        if (parentWidth > this.minChartWidth) {
+        // Never wider than its panel, which in a 320px window leaves less
+        // than minChartWidth.
+        if (parentWidth > 0) {
             size.width = parentWidth;
 
             // Square ratio charts for small screens.
@@ -80,7 +85,6 @@ class ChartContainer extends React.Component {
     }
 
     componentDidMount() {
-        this.parentNode = document.querySelector('#application > main');
         this._setChartSize();
         window.addEventListener('resize', this._onResize);
     }

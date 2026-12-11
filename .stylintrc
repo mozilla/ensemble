@@ -9,9 +9,15 @@
     "customProperties": [
         "aspect-ratio",
         "contain",
+        "container-type",
+        "forced-color-adjust",
         "gap",
+        "inset",
         "mask",
         "-webkit-mask",
+        "rotate",
+        "row-gap",
+        "scroll-padding-top",
         "text-decoration-thickness",
         "text-underline-offset"
     ],

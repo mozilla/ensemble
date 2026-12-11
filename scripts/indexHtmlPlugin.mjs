@@ -37,13 +37,17 @@ const escapeHtml = text => text.replace(/[&<>"]/g, character => `&#${character.c
 // to show before the scripts arrive. React replaces it with its own render. It has its own class rather than
 // #application, whose presence tells the tests that React has rendered.
 export function shellHtml(dashboards) {
-    const links = [
-        ...dashboards.map(({ key, menuTitle }) => [`/dashboard/${key}`, menuTitle]),
-        ['/contact', 'Contact'],
-    ];
-    const items = links.map(([href, text]) => `<li><a href="${href}">${escapeHtml(text)}</a></li>`).join('');
+    const links = dashboards.map(({ key, menuTitle }) => [`/dashboard/${key}`, menuTitle, `nav-${key}`]);
+    const items = links.map(([href, text, className]) => (
+        `<li class="${className}"><a data-label="${escapeHtml(text)}" href="${href}">${escapeHtml(text)}</a></li>`
+    )).join('');
+    // The menu button does nothing until React renders, which is soon: it is
+    // here so that the header doesn't change shape when it does. Header.styl
+    // hides it when scripts are off, and shows the links instead.
     return '<div class="app-shell">' +
         '<header id="main-header"><h1><a href="/">Firefox Public Data Report</a></h1>' +
+        '<button type="button" class="menu-button" aria-expanded="false" aria-controls="main-navigation">' +
+        '<span class="visually-hidden">Menu</span></button>' +
         `<nav id="main-navigation"><ul>${items}</ul></nav></header>` +
         '<main></main>' +
         '</div>';

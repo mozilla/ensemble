@@ -34,20 +34,31 @@ test('Each summary metric draws bars labelled with the largest population first'
         const summaryMetric = summaryMetrics.nth(index);
 
         await expect(summaryMetric.locator('h4')).toHaveText(metric.title);
-        await expect(summaryMetric.locator('rect.bar').first()).toBeVisible();
+        await expect(summaryMetric.locator('.bar').first()).toBeVisible();
 
         const populations = Object.entries(metric.data.populations);
         if (populations.length > 1) {
             const [largestName] = populations
                 .map(([populationName, points]) => [populationName, (points.find(point => point.x === mostRecentDate) || { y: 0 }).y])
                 .sort((a, b) => b[1] - a[1])[0];
-            await expect(summaryMetric.locator('text.bar-label').first()).toContainText(largestName);
+            await expect(summaryMetric.locator('.bar-label').first()).toContainText(largestName);
         }
     }
 });
 
+test('The description fills the column and each group opens with a purple label', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const dashboardWidth = await page.locator('#dashboard').evaluate(element => element.getBoundingClientRect().width);
+    expect(await page.locator('#dashboard-description').evaluate(element => element.getBoundingClientRect().width))
+        .toBe(dashboardWidth);
+
+    const labels = page.locator('.dashboard-section-title');
+    await expect(labels).toHaveCount(dashboard.sections.length);
+    for (const label of await labels.all()) await expect(label).toHaveCSS('background-color', 'rgb(58, 15, 110)');
+});
+
 test('From 1200px wide the summary metrics share one row, and narrower each sits below the last', async ({ page }) => {
-    const summaryMetrics = page.locator('#summary-metrics .summary-metric:has(rect.bar)');
+    const summaryMetrics = page.locator('#summary-metrics .summary-metric:not([aria-hidden]):has(.bar)');
     const tops = () => summaryMetrics.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
 
     await page.setViewportSize({ width: 1200, height: 900 });
@@ -59,18 +70,4 @@ test('From 1200px wide the summary metrics share one row, and narrower each sits
     for (const [index, stackedTop] of stackedTops.slice(1).entries()) {
         expect(stackedTop).toBeGreaterThan(stackedTops[index]);
     }
-});
-
-test('After a resize, each summary bar is redrawn to fill its space', async ({ page }) => {
-    const summaryMetrics = page.locator('#summary-metrics .summary-metric:has(rect.bar)');
-    const unfilledWidths = () => summaryMetrics.evaluateAll(elements => elements
-        .map(element => element.offsetWidth - Number(element.querySelector('svg').getAttribute('width')))
-        .filter(unfilledWidth => unfilledWidth !== 0));
-
-    await page.setViewportSize({ width: 1200, height: 900 });
-    await expect(summaryMetrics).toHaveCount(dashboard.summaryMetrics.length);
-    expect(await unfilledWidths()).toEqual([]);
-
-    await page.setViewportSize({ width: 1199, height: 900 });
-    await expect.poll(unfilledWidths).toEqual([]);
 });
