@@ -1,8 +1,18 @@
-const { test, expect } = require('../../fixtureData');
+const { test, expect, readFixture } = require('../../fixtureData');
 const { holdRequests } = require('../../utils');
 
 
-for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity', '#dashboard-title'], ['/dashboard/hardware', '#summary-metrics']]) {
+// Hardware is here for its summary's titles and labels, so it gets a one-line
+// description. How a long paragraph wraps in the fallback font differs from
+// one platform to another: on Linux, Hardware's own description takes a line
+// more at 375px. User Activity's description is the check on paragraphs.
+const pages = [
+    { path: '/', ready: '#introduction' },
+    { path: '/dashboard/user-activity', ready: '#dashboard-title' },
+    { path: '/dashboard/hardware', ready: '#summary-metrics', description: 'A weekly report on hardware.' },
+];
+
+for (const { path, ready, description } of pages) {
     // At 412px the navigation wraps differently in other fonts, so a fallback
     // the wrong width moves most of the page.
     for (const width of [375, 412, 1280]) {
@@ -39,10 +49,16 @@ for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity'
                     }
                 }).observe({ type: 'layout-shift', buffered: true });
             });
+            if (description) {
+                const indexPath = `${path.replace('/dashboard', '')}/index.json`;
+                const index = readFixture(indexPath.slice(1));
+                await page.route(url => url.pathname.endsWith(indexPath), route => route.fulfill({ json: { ...index, description } }));
+            }
             const releaseFonts = await holdRequests(page, url => url.pathname.endsWith('.woff2'));
             // Fonts in use hold up the load event.
             await page.goto(path, { waitUntil: 'domcontentloaded' });
             await expect(page.locator(ready)).toBeVisible();
+            if (description) await expect(page.locator('#dashboard-description')).toHaveText(description);
             await expect(page.locator('.spinner, .metric-overview-placeholder, .summary-metric[aria-hidden]')).toHaveCount(0);
             const before = await page.evaluate(() => window.layoutShifts.length);
             await page.evaluate(() => window.recordSizes());

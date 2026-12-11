@@ -231,6 +231,15 @@ sidebar of section links is not part of this plan (see Decision Log).
   Rationale: the bars arrive after `#dashboard-title`, and their titles and labels are what might
   move when the fonts load.
   Date/Author: 2026-12-07, Claude.
+- Decision: in `font-fallback.spec.js`, Hardware gets a one-line description.
+  Rationale: CI's Linux Chromium failed the 375px case. There, the description takes seven lines in
+  the fallback font and six in Mozilla Text, which moves the summary 23px. The fallback is scaled to
+  match the Mozilla font within a few percent, so a long paragraph can still wrap differently at
+  some widths. User Activity's description is the check on paragraphs, and Hardware is there for
+  its summary. Linux Chromium also reports the summary's pointers as moving from the window's
+  corner, which raised the score from about 0.014 to 0.077. On macOS they move with the summary.
+  The user chose this fix.
+  Date/Author: 2026-12-11, requester and Claude.
 - Decision: a summary bar's placeholder is the same size as the bar, with nothing drawn in it.
   Rationale: Figma has no loading state, and today's placeholder is empty too.
   Date/Author: 2026-12-07, Claude.
