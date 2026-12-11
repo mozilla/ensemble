@@ -21,7 +21,7 @@
 | `containers/MetricOverviewContainer.jsx` | `${dashboardSource}/${activeRegion}/${slug}/index.json` | title, description, `type: 'line'｜'table'`, axes, columns, data, annotations |
 | `containers/SummaryMetricContainer.jsx` | same per-metric endpoint | buckets populations under 5% into "Other" |
 
-`src/lib/withFetch.jsx` **is the entire data layer** and its `withFetch` wrapper is used in exactly those three files: `withFetch(props => url)(Container)` passes a `dataFetch` prop (`pending`, `rejected`, `fulfilled`, `value`, `reason`), refetches when the URL changes (back to pending first), rejects on non-2xx, and drops a response that arrives after a newer request started. Responses are kept in `lib/fetchCache.js` until the page reloads: a URL fetched before is fulfilled from the first render, components asking for one URL at once share a request, and a failed request is forgotten so the next one tries again. On a dashboard URL, `src/index.jsx` calls `withFetch`'s `prefetchJSON` for that dashboard's `index.json` before rendering, so the request doesn't wait for the dashboard's code; `lib/utils.js`'s `dashboardIndexUrl` builds that URL for both. Each one handles `dataFetch.pending` / `.rejected` / `.fulfilled` itself: `DashboardContainer` renders `views/Spinner.jsx` while pending, the two metric containers render a same-sized placeholder (`views/MetricOverviewPlaceholder.jsx`, `views/SummaryMetricPlaceholder.jsx`) so nothing moves when the data arrives, and all three render `views/Error.jsx` on rejection. All reshaping is client-side, in the `formatData` of `ChartContainer`, `DataTableContainer`, and `SummaryMetricContainer` (`ChartContainer` sorts populations by max y and drops nulls; `DataTableContainer` sorts rows by value descending).
+`src/lib/withFetch.jsx` **is the entire data layer** and its `withFetch` wrapper is used in exactly those three files: `withFetch(props => url)(Container)` passes a `dataFetch` prop (`pending`, `rejected`, `fulfilled`, `value`, `reason`), refetches when the URL changes (back to pending first), rejects on non-2xx, and drops a response that arrives after a newer request started. Responses are kept in `lib/fetchCache.js` until the page reloads: a URL fetched before is fulfilled from the first render, components asking for one URL at once share a request, and a failed request is forgotten so the next one tries again. On a dashboard URL, `src/index.jsx` calls `prefetchJSON` from `lib/withFetch.jsx` before rendering. It fetches the dashboard's `index.json` without waiting for the dashboard code to load. `dashboardIndexUrl` in `lib/utils.js` builds that URL for both `index.jsx` and `DashboardContainer`. Each one handles `dataFetch.pending` / `.rejected` / `.fulfilled` itself: `DashboardContainer` renders `views/Spinner.jsx` while pending, the two metric containers render a same-sized placeholder (`views/MetricOverviewPlaceholder.jsx`, `views/SummaryMetricPlaceholder.jsx`) so nothing moves when the data arrives, and all three render `views/Error.jsx` on rejection. All reshaping is client-side, in the `formatData` of `ChartContainer`, `DataTableContainer`, and `SummaryMetricContainer` (`ChartContainer` sorts populations by max y and drops nulls; `DataTableContainer` sorts rows by value descending).
 
 Metric `description` strings are rendered as inline Markdown through `markdown-it('zero')` with only `link` and `entity` enabled plus the `markdown-it-sup` plugin, via `dangerouslySetInnerHTML`. The dashboard description in `views/Dashboard.jsx` enables only `emphasis`. `src/tests/jest/MetricOverview.test.jsx` exists **specifically to guard that sanitization** — never widen the enabled-rules list without extending that test.
 
@@ -133,6 +133,7 @@ Code is read far more often than it is written, and in this repo the next reader
 - Use full, descriptive names. No single letters, no invented abbreviations. `activeRegion`, not `r`.
 - Comments explain **what and why**, briefly, and only where the logic is non-obvious. Well-named code needs none. Delete comments that restate the code.
 - **Comments must stand on their own.** Never reference a spec, a plan document, a requirement label, or a ticket ID *as* the explanation — the comment must make sense to someone who has only the file in front of them. A cross-reference alongside a self-contained explanation is fine.
+- **Comments state facts about this code.** A comment that reads like a design goal ("Nothing should move when the data arrives") gives the reader nothing to check against the code. Say what the code does, or what breaks without it: "Matches the loaded metric's height, so the page doesn't jump when the data arrives."
 - Never describe code that no longer exists. After a refactor, delete the comments it falsified — this repo already has several. Prefer deleting an obsolete comment, branch, or test over leaving it beside its replacement.
 
 ## Writing for people
@@ -141,6 +142,9 @@ This applies to everything written for a person to read: ExecPlans, PR descripti
 
 - Put the point first. Lead with the conclusion or the action, then give the reason.
 - Keep sentences short, one idea each. If a sentence needs a semicolon or a second "which", split it.
+- Name the thing, then say what it does. Don't stack possessives or relative clauses on one subject: "`withFetch`'s `prefetchJSON` fetches that dashboard's `index.json` before the dashboard's code loads; `lib/utils.js`'s `dashboardIndexUrl` builds that URL" makes the reader unwind each possessive before reaching the verb. Write "`prefetchJSON` in `lib/withFetch.jsx` fetches the dashboard's `index.json` before the dashboard code loads. `dashboardIndexUrl` in `lib/utils.js` builds that URL."
+- Don't use "own" to tell two things apart. Name the specific thing: "the markup `Header.jsx` renders", not "the header's own markup", when the shell's copy is the other one.
+- Say what the code now does differently, not what the change is like: "the hardware dashboard no longer hangs while the window is resized", not "more robust resize handling".
 - Use active voice and say who does what: "Vitest fails without the compiled CSS", not "a failure was observed".
 - Use the plain word: "use", "start", "before", "if", "about" — not "utilise", "commence", "prior to", "in the event that", "approximately".
 - Cut hedges and filler: "it should be noted that", "in order to", "verified directly, not assumed".
@@ -252,34 +256,36 @@ Replacement, as it should read:
 - Include setup commands a reviewer must run to see the change at all. Leave out test and lint commands — `npm test`, `npm run lint`, `npx playwright test` — those only re-check what CI already checks.
 - Give the URL to load — `http://localhost:3000/dashboard/hardware`, not just "the hardware dashboard" — and the expected result once there.
 - One step per thing to verify, phrased as a check — "Check the dashboard doesn't hang on resize", not "resize the window → dashboard redraws instantly". `- [ ]` checkboxes where the reviewer is working through a list.
+- Run every command and load every URL you put under Testing before listing it, and say where its result shows up. An unchecked step costs the reviewer more than a missing one.
 - Ask plainly for a close look when you want one: "Look closely at the region-selector change, please — it touches sessionStorage across every dashboard."
 
-Here's the shape to aim for — a description for the real ESLint-unification work:
+A complete example: #501 as merged, less its opening note about the PR it replaced.
 
 > ## One-line summary
 >
-> Replace the two disjoint ESLint configs with one flat config that actually covers `.jsx`.
+> Fix the heading levels that skip on `/contact` and on dashboards that have no Summary section.
 >
 > ## Significant changes and points to review
 >
-> - Add `eslint.config.js`: one flat config, `.js` and `.jsx`, structured like bedrock/springfield's rule-bundle pattern.
-> - Every deliberate rule choice from `.eslintrc.extra.js` carries forward — `eqeqeq`, `no-var`, `no-shadow`/`no-redeclare` with `builtinGlobals`, the narrowed `react/no-unescaped-entities`.
-> - `settings.react.version` is now `'detect'`, not hardcoded — the old config pinned `"16.4.2"` against an actually-installed `16.13.1`.
-> - Fixes a real bug along the way: the old config's test-globals override targeted `src/tests/jest/*.js`, but the actual files are `.jsx` — it never matched.
-> - Not adopting Prettier, even though bedrock/springfield's config ends with `eslint-config-prettier` — that would mean reformatting the whole `src/` tree as a side effect of this change.
-> - Drops `eslint-plugin-jest` and `eslint-plugin-json` (unused now — the project is on Vitest, and JSON linting wasn't in scope here).
-> - `npx eslint .` surfaced 9 previously-invisible findings on `.jsx` files that had never been linted by anything in this repo — all trivial `semi`/`comma-dangle` warnings, fixed via `--fix`.
+> - `Contact.jsx`: add a visible "Contact" `h2`. Before this, the page went from the site `h1` straight to the footer's `h3`s.
+> - `Dashboard.styl`: hide the "Metrics" `h3` visually instead of with `display: none`. Screen readers skipped it, so on User Activity and Usage Behavior the metric `h4`s followed the `h2` directly.
+>   - Hardware wasn't affected, because its visible "Summary" `h3` comes first.
+> - `contact.spec.js`: check the new heading.
+> - axe's `heading-order` check now passes on `/`, `/contact`, all three dashboards, and the 404 page.
 >
 > ## Issue / Bugzilla link
 >
-> n/a
+> https://github.com/mozilla/ensemble/issues/181
 >
 > ## Testing
 >
-> - `npm install`
-> - `npm run lint` — should exit clean
-> - Introduce a stray `var` in any `.jsx` file and confirm `npm run lint` now catches it (it wouldn't have before this change)
-> - `npm run build:app && npm run test:jest` — confirm neither regressed
+> Run `npm start` first.
+>
+> - [ ] Open `http://localhost:3000/contact` and check a "Contact" heading appears above the email paragraph.
+> - [ ] Open `http://localhost:3000/dashboard/user-activity` and check the layout hasn't changed. "Metrics" should not be visible.
+> - [ ] With a screen reader or the browser's accessibility tree, check "Metrics" appears as a level-3 heading on that dashboard.
+
+About 160 words. Four bullets of one or two sentences, three of them led by the file that changed, and one sub-bullet for a consequence. No bold, no em-dashes, no risk rating, no test commands. Testing opens with its one prerequisite, then has one check per step, each naming the page it is on.
 
 ## Security & Configuration Tips
 
@@ -291,3 +297,4 @@ Here's the shape to aim for — a description for the real ESLint-unification wo
 ## LLM assistance
 
 * When committing code, do not list the LLM as a co-author - it is a tool, not a developer. All code committed is the responsibility of the human developer using the LLM. This is in line with <https://firefox-source-docs.mozilla.org/contributing/ai-coding.html>
+* When an agent posts replies to PR review comments on GitHub, prefix each reply with its name, such as `Claude: ` or `Copilot: `.
