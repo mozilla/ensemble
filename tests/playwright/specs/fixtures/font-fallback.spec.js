@@ -8,7 +8,8 @@ for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity'
     for (const width of [375, 412, 1280]) {
         test(`${path} barely moves when the webfonts arrive, at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
-            // Each shift's sources, so that a failure says what moved.
+            // Each shift's sources, and the innermost elements whose size the
+            // fonts changed, so that a failure says what moved and why.
             await page.addInitScript(() => {
                 window.layoutShifts = [];
                 const describeNode = node => {
@@ -16,7 +17,19 @@ for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity'
                     const classes = element.classList.length ? `.${[...element.classList].join('.')}` : '';
                     return `${element.localName}${element.id ? `#${element.id}` : ''}${classes} "${node.textContent.trim().slice(0, 30)}"`;
                 };
-                const describeRect = box => `y ${Math.round(box.y)}, ${Math.round(box.width)}×${Math.round(box.height)}`;
+                const describeRect = box => `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}×${Math.round(box.height)}`;
+                window.recordSizes = () => {
+                    window.sizesBefore = new Map([...document.body.querySelectorAll('*')].map(element => [element, element.getBoundingClientRect()]));
+                };
+                window.resizedElements = () => {
+                    const resized = [...window.sizesBefore].filter(([element, box]) => {
+                        const now = element.getBoundingClientRect();
+                        return Math.abs(now.width - box.width) >= 1 || Math.abs(now.height - box.height) >= 1;
+                    });
+                    return resized
+                        .filter(([element]) => !resized.some(([other]) => other !== element && element.contains(other)))
+                        .map(([element, box]) => `${describeNode(element)}: ${describeRect(box)} → ${describeRect(element.getBoundingClientRect())}`);
+                };
                 new PerformanceObserver(list => {
                     for (const entry of list.getEntries()) {
                         window.layoutShifts.push({
@@ -32,6 +45,7 @@ for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity'
             await expect(page.locator(ready)).toBeVisible();
             await expect(page.locator('.spinner, .metric-overview-placeholder, .summary-metric[aria-hidden]')).toHaveCount(0);
             const before = await page.evaluate(() => window.layoutShifts.length);
+            await page.evaluate(() => window.recordSizes());
 
             releaseFonts();
             await page.waitForLoadState('load');
@@ -41,7 +55,8 @@ for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity'
             const shifts = (await page.evaluate(() => window.layoutShifts)).slice(before);
             const shift = shifts.reduce((total, entry) => total + entry.value, 0);
             const moved = shifts.flatMap(entry => [`${entry.value.toFixed(4)}:`, ...entry.sources.map(source => `  ${source}`)]);
-            expect(shift, ['What moved:', ...moved].join('\n')).toBeLessThan(0.01);
+            const resized = shift < 0.01 ? [] : await page.evaluate(() => window.resizedElements());
+            expect(shift, ['What moved:', ...moved, 'What changed size:', ...resized.map(element => `  ${element}`)].join('\n')).toBeLessThan(0.01);
         });
     }
 }
