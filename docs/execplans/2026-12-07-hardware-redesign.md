@@ -196,6 +196,12 @@ sidebar of section links is not part of this plan (see Decision Log).
   bar then loses its rounded end when its last segment is thinner than its 4px corner, as Has
   Flash's 0.18% "True" is. With two colours, one of them stands out against any segment.
   Date/Author: 2026-12-07, Claude.
+- Decision: in forced colours, the focused segment has a 2px `Highlight` outline along its inside
+  edge instead.
+  Rationale: forced colours remove box shadows, which left the segment with no focus ring. A Codex
+  review found it. Playwright can't emulate forced colours in Firefox, so its test runs only in
+  Chromium.
+  Date/Author: 2026-12-11, Claude.
 - Decision: each segment's width is its value as `flex-grow`, on a `flex-basis` of 0, not its
   value as a percentage `flex-basis`.
   Rationale: the values don't always add up to exactly 100. Growing in proportion always fills
@@ -649,3 +655,6 @@ when the values change. The keyboard handler is on each tab rather than on the t
 `jsx-a11y` requires an element with a key handler and the `tablist` role to be focusable, and the
 APG's tab list isn't. There is one pointer rather than one per segment, since only one shows.
 Validation item 5 now allows for Observable Plot's own copy of the two D3 packages.
+
+2026-12-11: a Codex review found that the summary bars' focus ring disappeared in forced colours.
+They now have an outline there (see Decision Log).

@@ -161,6 +161,11 @@ and the menu button's name), and its wording comes from the requester.
   server serves. Against `vite preview` nothing is held, so React renders first and they fail.
   A temporary copy that held `/assets/index-*.js` passed against the build, so the handover works
   there too.
+- Observation: once the header stuck on phones, `region-data.spec.js`'s 375px chart test failed
+  about one run in ten. It measured the chart while the header was still catching up with the
+  scroll or shrinking, when what follows the header can be 1/64px out.
+  Evidence: it failed 4 of 40 runs, each time by 0.015625px. Waiting for the header's class to
+  match its position and for its transitions to end, it passed 120 of 120 in Chromium and Firefox.
 
 ## Decision Log
 
@@ -312,6 +317,15 @@ and the menu button's name), and its wording comes from the requester.
   `$grey-2`.
   Rationale: the designer's feedback.
   Date/Author: 2026-12-09, designer.
+- Decision: this extends the decision that the menu closes when the location changes. The menu
+  forgets the location `key` it was opened at once the location moves on, and it closes when
+  focus leaves the header for an element outside it, but not when focus goes nowhere.
+  Rationale: a Codex review found two faults. React Router gives an entry its old `key` back on
+  Back, so going Back to the page the menu was opened on opened it again. And Tab from the menu's
+  last link moved focus to the region dropdown under it. Closing the menu shows the control that
+  has focus. Focus goes nowhere when a tap on the menu's blank space takes it from a link, or when
+  the window loses focus, and neither should close the menu.
+  Date/Author: 2026-12-11, Claude.
 - Decision: the region dropdown keeps the browser's width for a `<select>`, the width of its
   longest option, rather than the design's pill that fits "Worldwide".
   Rationale: only `field-sizing: content` sizes a `<select>` to its chosen option, and it is not
@@ -955,3 +969,8 @@ Decision Log).
 
 2026-12-09: the designer's feedback extended the sticky header to phones in tall enough windows,
 and darkened the page buttons on hover (see the Decision Log).
+
+2026-12-11: a Codex review of the branch found that the phone menu opened again on Back and let
+focus move under it, and that Hardware's summary bars lost their focus ring in forced colours.
+All three are fixed (see the Decision Log here and in the Hardware plan). A test made flaky by the
+phone sticky header is fixed too (see Surprises).

@@ -70,6 +70,46 @@ test.describe('On a phone', () => {
         await expect(button).toBeFocused();
     });
 
+    test('Going Back to the page the menu was opened on leaves it closed', async ({ page }) => {
+        const button = page.getByRole('button', { name: 'Menu' });
+        await page.goto('/dashboard/usage-behavior');
+        await button.click();
+        await page.locator('#main-navigation a', { hasText: 'Hardware' }).click();
+        await expect(page).toHaveURL('/dashboard/hardware');
+        await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+        await page.goBack();
+        await expect(page).toHaveURL('/dashboard/usage-behavior');
+        await expect(page.locator('#dashboard-title')).toHaveText('Usage Behavior');
+        await expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    // The open menu covers the page, so focus mustn't go there behind it.
+    test('Tab past the last link closes the menu, and focus within it or a tap on its blank space doesn\'t', async ({ page }) => {
+        const button = page.getByRole('button', { name: 'Menu' });
+        const links = page.locator('#main-navigation a');
+        await page.goto('/dashboard/usage-behavior');
+        await expect(page.locator('#region-selector')).toBeVisible();
+        await button.focus();
+        await page.keyboard.press('Enter');
+
+        for (const link of await links.all()) {
+            await page.keyboard.press('Tab');
+            await expect(link).toBeFocused();
+            await expect(button).toHaveAttribute('aria-expanded', 'true');
+        }
+
+        const panel = await page.locator('#main-navigation').boundingBox();
+        await page.mouse.click(panel.x + panel.width / 2, panel.y + panel.height - 50);
+        await expect(button).toHaveAttribute('aria-expanded', 'true');
+
+        await links.last().focus();
+        await page.keyboard.press('Tab');
+        await expect(button).toHaveAttribute('aria-expanded', 'false');
+        await expect(links.first()).toBeHidden();
+        expect(await page.evaluate(() => document.activeElement.closest('#main-header') === null)).toBe(true);
+    });
+
     // Vite rewrites image paths in the stylesheets, which is where the menu's
     // icons are, so run this against a production build too.
     test('The open menu\'s icons all load', async ({ page }) => {

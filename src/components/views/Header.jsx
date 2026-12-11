@@ -15,8 +15,10 @@ export default () => {
     const { key, pathname } = useLocation();
     const menuButton = useRef(null);
     // The menu stays open only on the page it was opened on, so following any
-    // of its links closes it, even the current page's.
+    // of its links closes it, even the current page's. It's forgotten after
+    // that, or going Back to the page would open it again.
     const [menuOpenAt, setMenuOpenAt] = useState(null);
+    if (menuOpenAt !== null && menuOpenAt !== key) setMenuOpenAt(null);
     const menuOpen = menuOpenAt === key;
 
     useEffect(() => {
@@ -31,8 +33,16 @@ export default () => {
         return () => document.removeEventListener('keydown', closeOnEscape);
     }, [menuOpen]);
 
+    // The open menu covers the page, so focus that leaves the header for it
+    // closes the menu. Not when focus goes nowhere, as when a tap on the
+    // menu's blank space takes it from a link, or the window loses focus.
+    const closeOnFocusOut = focusEvent => {
+        const to = focusEvent.relatedTarget;
+        if (menuOpen && to && !focusEvent.currentTarget.contains(to)) setMenuOpenAt(null);
+    };
+
     return (
-        <header id="main-header">
+        <header id="main-header" onBlur={closeOnFocusOut}>
             <h1><Link to="/">Firefox Public Data Report</Link></h1>
             <button
                 type="button"

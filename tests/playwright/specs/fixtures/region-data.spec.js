@@ -115,6 +115,14 @@ for (const width of [1280, 375]) {
             const chart = page.locator('#metric-overview-1 svg.chart-svg');
             const nextMetric = page.locator('#metric-overview-2');
             await chart.scrollIntoViewIfNeeded();
+            // Until the dashboard's header has caught up with the scroll and
+            // finished shrinking, what follows it can be a fraction of a
+            // pixel out.
+            await page.waitForFunction(() => {
+                const header = document.querySelector('.dashboard-header');
+                const atTop = header.getBoundingClientRect().top < 1;
+                return header.classList.contains('stuck') === atTop && document.getAnimations().length === 0;
+            });
             const chartTop = (await chart.boundingBox()).y;
             const nextMetricTop = (await nextMetric.boundingBox()).y;
 
