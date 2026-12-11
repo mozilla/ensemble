@@ -62,3 +62,60 @@ test('On a phone, the page buttons\' arrows are the colour of their text, not th
         expect(colors.arrow).not.toBe(colors.background);
     }
 });
+
+// The button shows only its icon.
+test('On a phone, the menu button\'s icon is the colour of its text, open or closed', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    const button = page.getByRole('button', { name: 'Menu' });
+    const icon = () => button.evaluate(element => ({
+        background: getComputedStyle(element).backgroundImage,
+        text: getComputedStyle(element).color,
+        color: getComputedStyle(element, '::before').backgroundColor,
+        mask: getComputedStyle(element, '::before').maskImage,
+    }));
+
+    const whenClosed = await icon();
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    const whenOpen = await icon();
+
+    for (const state of [whenClosed, whenOpen]) {
+        expect(state.background).toBe('none');
+        expect(state.color).toBe(state.text);
+    }
+    expect(whenClosed.mask).toContain('url(');
+    expect(whenOpen.mask).toContain('url(');
+    expect(whenOpen.mask).not.toBe(whenClosed.mask);
+});
+
+test('The dropdowns show the browser\'s own arrow', async ({ page }) => {
+    for (const [path, select] of [['/dashboard/hardware', '#date-selector'], ['/dashboard/usage-behavior', '#region-selector']]) {
+        await page.goto(path);
+        await expect(page.locator(select)).toBeVisible();
+        await expect(page.locator(select)).toHaveCSS('appearance', 'auto');
+        await expect(page.locator(select)).toHaveCSS('background-image', 'none');
+    }
+});
+
+// A dark theme, so that Chromium's Canvas isn't the header's own white.
+test('The stuck header hides what scrolls under it, in the theme\'s background colour', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/dashboard/usage-behavior');
+    await expect(page.locator('.metric-overview').first()).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    const header = page.locator('.dashboard-header');
+    await expect(header).toHaveClass(/\bstuck\b/);
+
+    const { canvas, background, image } = await header.evaluate(element => {
+        const probe = document.body.appendChild(document.createElement('div'));
+        probe.style.backgroundColor = 'Canvas';
+        const style = getComputedStyle(element);
+        return { canvas: getComputedStyle(probe).backgroundColor, background: style.backgroundColor, image: style.borderImageSource };
+    });
+    expect(background).toBe(canvas);
+    // Firefox drops the image in forced colours.
+    if (image !== 'none') {
+        expect(image).toMatch(new RegExp(`^linear-gradient\\(${canvas.replace(/[()]/g, '\\$&')} `));
+    }
+});

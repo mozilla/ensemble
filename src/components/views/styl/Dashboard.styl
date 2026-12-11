@@ -43,10 +43,6 @@ $region-description-gap = figma-gap(24px, 0, trim(16px, 1.4));
     color: $black-4;
     margin: $phone-description-gap 0 figma-gap(80px, trim(16px, 1.4), trim(32px, 1));
 
-    &:empty {
-        margin-top: 0;
-    }
-
     p:first-child {
         margin-top: 0;
     }
@@ -58,6 +54,13 @@ $region-description-gap = figma-gap(24px, 0, trim(16px, 1.4));
 
 .has-region + #dashboard-description {
     margin-top: $region-description-gap;
+}
+
+// Ahead of the gaps above, at every width. Otherwise an empty description's
+// top margin counts only once the header sticks, when the description's
+// padding stops its margins collapsing through it.
+.dashboard-header + #dashboard-description:empty {
+    margin-top: 0;
 }
 
 .metric-overview-collection {
@@ -158,15 +161,32 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
         }
     }
 
-    // The description moves down as far as the stuck header shrinks, so that
-    // it and everything after it stay put. Not the header's own bottom margin,
-    // which would collapse with this one.
+    // Forced colours leave the image's colours in Chromium, and Firefox drops
+    // the image, so that what scrolls under the header would show through.
+    // Firefox draws the rule as a border instead, in what was padding.
+    @media (forced-colors: active) {
+        .dashboard-header {
+            background-color: Canvas;
+            border-image-source: linear-gradient(Canvas, Canvas);
+        }
+
+        .dashboard-header.stuck {
+            border-bottom: 1px solid CanvasText;
+            border-image-source: linear-gradient(Canvas calc(100% - 1px), CanvasText 0);
+            padding-bottom: $header-padding - 1px;
+        }
+    }
+
+    // The description's padding takes up as much as the stuck header gives
+    // up, so that the description and everything after it stay put. Padding,
+    // because margins would collapse: the header's with the description's, and
+    // an empty description's top with its bottom.
     .dashboard-header.stuck + #dashboard-description {
-        margin-top: round($phone-description-gap + $phone-title-line-height - $stuck-title-line-height, 2);
+        padding-top: $phone-title-line-height - $stuck-title-line-height;
     }
 
     .dashboard-header.has-region.stuck + #dashboard-description {
-        margin-top: round($region-description-gap + $phone-title-line-height - $stuck-title-line-height + $phone-region-gap - $stuck-region-gap, 2);
+        padding-top: round($phone-title-line-height - $stuck-title-line-height + $phone-region-gap - $stuck-region-gap, 2);
     }
 
     // Otherwise browsers leave a control that gets focus under the stuck
@@ -189,11 +209,11 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
         }
 
         .dashboard-header.stuck + #dashboard-description {
-            margin-top: round($description-gap + $title-line-height - $stuck-title-line-height, 2);
+            padding-top: round($title-line-height - $stuck-title-line-height, 2);
         }
 
         .dashboard-header.has-region.stuck + #dashboard-description {
-            margin-top: round($region-description-gap + $title-line-height - $stuck-title-line-height + $region-gap - $stuck-region-gap, 2);
+            padding-top: round($title-line-height - $stuck-title-line-height + $region-gap - $stuck-region-gap, 2);
         }
 
         html:has(.has-region) {
@@ -204,7 +224,7 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
     @media (prefers-reduced-motion: no-preference) {
         #dashboard-title, #region, #dashboard-description {
             transition-duration: .2s;
-            transition-property: font-size, line-height, margin-top;
+            transition-property: font-size, line-height, margin-top, padding-top;
         }
     }
 }
@@ -217,7 +237,7 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
 
     .dashboard-header.stuck + #dashboard-description,
     .dashboard-header.has-region.stuck + #dashboard-description {
-        margin-top: round($description-gap + $title-line-height - $stuck-title-line-height, 2);
+        padding-top: round($title-line-height - $stuck-title-line-height, 2);
     }
 
     html:has(.has-region) {

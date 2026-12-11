@@ -25,7 +25,8 @@ it('When a description prop is present, p#dashboard-description is rendered', ()
     expect(container.querySelector('#dashboard-description')).toHaveTextContent('Example description');
 });
 
-it('When a description prop is not present, an empty string, undefined, or null, p#dashboard-description is not rendered', () => {
+// It holds the space the sticky header gives up as it shrinks.
+it('When a description prop is not present, an empty string, undefined, or null, #dashboard-description is empty', () => {
     [{}, { description: '' }, { description: undefined }, { description: null }].forEach(descriptionProps => {
         const { container, unmount } = render(
             <Dashboard
@@ -35,7 +36,7 @@ it('When a description prop is not present, an empty string, undefined, or null,
             { wrapper: HelmetProvider }
         );
 
-        expect(container.querySelector('#dashboard-description')).toBeNull();
+        expect(container.querySelector('#dashboard-description')).toBeEmptyDOMElement();
         unmount();
     });
 });

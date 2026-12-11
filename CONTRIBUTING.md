@@ -148,6 +148,11 @@ This styling is not BEM. ID selectors carry the page landmarks — `#application
 `@media $base-tablet` / `@media $base-desktop` blocks at the bottom of each file. **Those element
 IDs are also the end-to-end test selectors — renaming one breaks those tests silently.**
 
+Inside a `@media` block, write a nested media query's selectors out in full. Stylus drops `&`
+there: `.menu-button { @media (forced-colors: active) { &::before { … } } }` inside
+`@media $menu-collapsed` compiles to a bare `::before`, which matches every element. Check the
+compiled CSS after nesting one.
+
 stylint (`.stylintrc`) runs with `maxErrors: 0` and `maxWarnings: 0`, so any finding fails the lint.
 It enforces the CSS-like Stylus dialect, not the terse indented syntax: 4-space indent, single
 quotes, `brackets: always`, `colons: always`, `semicolons: always`. Also `noImportant: true`,

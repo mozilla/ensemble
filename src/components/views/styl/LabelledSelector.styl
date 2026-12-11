@@ -64,3 +64,12 @@
         }
     }
 }
+
+// Forced colours leave the chevrons' dark fill, which a dark theme hides, so
+// there the browser draws its own arrow.
+@media (forced-colors: active) {
+    .labelled-selector select, #region .labelled-selector select {
+        appearance: auto;
+        background-image: none;
+    }
+}

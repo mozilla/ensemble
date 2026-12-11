@@ -166,6 +166,14 @@ and the menu button's name), and its wording comes from the requester.
   scroll or shrinking, when what follows the header can be 1/64px out.
   Evidence: it failed 4 of 40 runs, each time by 0.015625px. Waiting for the header's class to
   match its position and for its transitions to end, it passed 120 of 120 in Chromium and Firefox.
+- Observation: Stylus drops `&` in a media query nested inside a selector that is itself inside a
+  `@media` block. The menu button's forced-colours rules first compiled to bare
+  `[aria-expanded='true']` and `::before` rules, which matched every element. It is in `AGENTS.md`
+  and `CONTRIBUTING.md` now.
+- Observation: Firefox ignores `border-image` in forced colours, as well as gradient backgrounds,
+  but keeps `background-color` (as `Canvas`) and `url()` background images.
+  Evidence: in forced colours, the stuck header's computed `border-image-source` is `none` in
+  Firefox, and its text overlapped the description scrolling under it.
 
 ## Decision Log
 
@@ -343,6 +351,30 @@ and the menu button's name), and its wording comes from the requester.
   Rationale: a Copilot review found that forced colours painted the masked arrows in the buttons'
   background colour, so on a phone the buttons showed nothing. Opting the arrows out of forced
   colours isn't enough on its own: Chromium then paints them in the link's unforced `$black-1`.
+  Date/Author: 2026-12-11, Claude.
+- Decision: `Dashboard` always renders `#dashboard-description`, empty when a dashboard has no
+  description, and the stuck header's lost height goes into the description's top padding rather
+  than its top margin. An empty description has no top margin.
+  Rationale: a second Copilot review found that without a description nothing took up that
+  height, so everything below moved up 17.6px when the header stuck (11.03px on a phone). A
+  margin would collapse with the header's, and an empty description's top margin with its bottom
+  one; padding stops both. But that padding also stops the empty description's margins collapsing
+  through it, so its top margin would count only once the header stuck.
+  Date/Author: 2026-12-11, Claude.
+- Decision: in forced colours the phone menu button's icon is a mask on its `::before`, in
+  `ButtonText`, and the dropdowns, the region and date `<select>`s, go back to `appearance: auto`
+  for the browser's own arrow.
+  Rationale: the same review found that forced colours keep the icons' and chevrons' dark fills,
+  which a dark theme hides. A mask on the button itself would hide its focus ring too. The
+  browser's arrow follows the forced colours.
+  Date/Author: 2026-12-11, Claude.
+- Decision: in forced colours the sticky header has a `Canvas` background colour and its image's
+  colours are `Canvas` and `CanvasText`. Once stuck, its rule is a `CanvasText` bottom border too,
+  taking 1px from its bottom padding.
+  Rationale: checking the review's fixes found that Chromium kept the header's white image in a
+  dark theme, and that Firefox drops the image, so what scrolled under the stuck header showed
+  through it. Firefox keeps a background colour, and draws the border, which in Chromium the
+  image covers. In Firefox the background stops at the column's edges, where nothing scrolls.
   Date/Author: 2026-12-11, Claude.
 - Decision: the region dropdown keeps the browser's width for a `<select>`, the width of its
   longest option, rather than the design's pill that fits "Worldwide".
@@ -998,3 +1030,8 @@ in the Hardware plan). Focus was lost after following the current page's link tw
 overflowed in a 320px window. The page buttons' arrows, and the summary bars' segments and pointer,
 disappeared in forced colours. And the summary bars kept a stale selection and moved their Tab
 stop on hover.
+
+2026-12-11: a second Copilot review found three more faults, all fixed (see the Decision Log). A
+dashboard without a description moved when its header stuck. And in forced colours the phone menu
+button's icons and the dropdowns' chevrons disappeared in a dark theme. Checking those fixes found
+the sticky header was white in Chromium and see-through in Firefox in forced colours, fixed too.

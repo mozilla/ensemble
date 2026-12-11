@@ -1,11 +1,11 @@
-const { test, expect } = require('../../fixtureData');
+const { test, expect, readFixture } = require('../../fixtureData');
 
 const { dashboards } = require('../../../../src/config.json');
 
 
 const box = locator => locator.evaluate(element => {
     const rect = element.getBoundingClientRect();
-    return { top: rect.top, bottom: rect.bottom, pageTop: rect.top + window.scrollY };
+    return { top: rect.top, bottom: rect.bottom, pageTop: rect.top + window.scrollY, pageBottom: rect.bottom + window.scrollY };
 });
 
 async function scrollPage(page, offset) {
@@ -27,19 +27,39 @@ for (const { key, menuTitle } of dashboards) {
             await expect(title).toHaveCSS('font-size', restingSize);
             const before = await box(description);
 
+            // The description's padding grows as the header shrinks, so its
+            // text, which ends at its bottom, stays put.
             await scrollPage(page, 1500);
             await expect(header).toHaveClass(/\bstuck\b/);
             await expect(title).toHaveCSS('font-size', '24px');
             expect((await box(header)).top).toBe(0);
-            expect((await box(description)).pageTop).toBeCloseTo(before.pageTop, 0);
+            expect((await box(description)).pageBottom).toBeCloseTo(before.pageBottom, 0);
             expect((await box(description)).bottom, 'The description scrolls away').toBeLessThan(0);
 
             await scrollPage(page, 0);
             await expect(title).toHaveCSS('font-size', restingSize);
             await expect(header).not.toHaveClass(/\bstuck\b/);
-            expect((await box(description)).pageTop).toBeCloseTo(before.pageTop, 0);
+            expect((await box(description)).pageBottom).toBeCloseTo(before.pageBottom, 0);
         });
     }
+}
+
+for (const [width, height] of [[1280, 800], [393, 852]]) {
+    test(`In a ${width}×${height} window, a dashboard without a description still stays put when its header sticks`, async ({ page }) => {
+        const index = readFixture('usage-behavior/index.json');
+        delete index.description;
+        await page.route(url => url.pathname.endsWith('/usage-behavior/index.json'), route => route.fulfill({ json: index }));
+        await page.setViewportSize({ width, height });
+        await page.goto('/dashboard/usage-behavior');
+        const metrics = page.locator('#metrics-heading + *');
+        await expect(metrics.locator('.metric-overview').first()).toBeVisible();
+        await expect(page.locator('#dashboard-description')).toBeEmpty();
+        const before = await box(metrics);
+
+        await scrollPage(page, 1500);
+        await expect(page.locator('#dashboard-title')).toHaveCSS('font-size', '24px');
+        expect((await box(metrics)).pageTop).toBeCloseTo(before.pageTop, 0);
+    });
 }
 
 test('From 720px wide the sticky header holds just the title and the region dropdown, on one row', async ({ page }) => {

@@ -122,6 +122,31 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
         }
     }
 
+    // Forced colours leave the icons' dark fill, which a dark theme hides, so
+    // there each icon is a mask in the button's text colour. Not a mask on the
+    // button, which would hide its focus ring too. Whole selectors, because
+    // Stylus drops & in a media query nested inside this one.
+    @media (forced-colors: active) {
+        .menu-button, .menu-button[aria-expanded='true'] {
+            background-image: none;
+        }
+
+        .menu-button::before {
+            background-color: ButtonText;
+            content: '';
+            display: block;
+            forced-color-adjust: none;
+            height: 24px;
+            margin: 4px;
+            mask: url('../img/icons/app-menu-24.svg') no-repeat center / 24px;
+            width: 24px;
+        }
+
+        .menu-button[aria-expanded='true']::before {
+            mask-image: url('../img/icons/cross-24.svg');
+        }
+    }
+
     .menu-button[aria-expanded='false'] + #main-navigation {
         display: none;
     }

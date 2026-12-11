@@ -61,7 +61,9 @@ export default props => {
         );
     }
 
-    let maybeDescription = null;
+    // Empty without a description, since it holds the space the sticky header
+    // gives up as it shrinks.
+    let description = <div id="dashboard-description" />;
     let maybeMetaDescription = null;
     let maybeGraphDescription = null;
 
@@ -70,7 +72,7 @@ export default props => {
         const markdownParser = markdownIt('zero').enable(['emphasis']);
 
         if (multipleParagraphs) {
-            maybeDescription = (
+            description = (
                 <div id="dashboard-description">
                     {props.description.map((paragraph, index) => (
                         <p key={index} dangerouslySetInnerHTML={
@@ -80,7 +82,7 @@ export default props => {
                 </div>
             );
         } else {
-            maybeDescription = (
+            description = (
                 <p id="dashboard-description" dangerouslySetInnerHTML={
                     {__html: markdownParser.renderInline(props.description)}
                 } />
@@ -165,7 +167,7 @@ export default props => {
                     <h2 id="dashboard-title" tabIndex={-1} data-page-heading>{props.title}</h2>
                     {maybeRegion}
                 </DashboardHeader>
-                {maybeDescription}
+                {description}
                 {maybeSummaryMetrics}
                 <h3 id="metrics-heading" className="visually-hidden">Metrics</h3>
                 {body}
