@@ -24,7 +24,8 @@
         "test:playwright:live": "playwright test --project=live-data",
         "posttest": "npm audit || true",
         "size": "npm run build:css && vite build --sourcemap && source-map-explorer build/assets/index-*.js --no-border-checks",
-        "record:fixtures": "node scripts/recordPlaywrightFixtures.js"
+        "record:fixtures": "node scripts/recordPlaywrightFixtures.js",
+        "generate:og-image": "node scripts/generateOgImage.js"
     },
     "dependencies": {
         "@observablehq/plot": "0.6.19",

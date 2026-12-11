@@ -30,6 +30,7 @@ how to work in the code, not what the code is.
     npm run test:playwright:firefox      # recorded specs in Firefox over WebDriver BiDi (CI's non-required
                                           # check); needs Firefox installed, which Playwright doesn't download
     npm run record:fixtures              # re-record tests/playwright/fixtures/
+    npm run generate:og-image            # redraw public/img/ogimage-v2.png, the sharing image
 
 Run one Vitest file directly: `npx vitest run src/tests/jest/Dashboard.test.jsx` (confirmed
 working). Run one Playwright spec directly: `npx playwright test home.spec.js`.
