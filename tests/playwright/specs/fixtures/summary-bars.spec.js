@@ -117,20 +117,3 @@ test('Each bar is one Tab stop, and the arrow keys move along its segments', asy
     await expect(summaryBar(page).getByRole('tabpanel', { name: 'AMD (30%)' })).toBeVisible();
     await expect(summaryBar(page).locator('.bar-label:visible')).toHaveCount(1);
 });
-
-test('In forced colours, which remove the focus ring\'s box shadow, a focused segment is outlined instead', async ({ page, browserName }) => {
-    test.skip(browserName === 'firefox', 'Playwright can\'t emulate forced colours in Firefox');
-    await page.emulateMedia({ forcedColors: 'active' });
-    const tablist = page.getByRole('tablist', { name: 'Controlled Vendors' });
-    await page.locator('#summary-metrics #date-selector').focus();
-
-    await page.keyboard.press('Tab');
-    const largest = tablist.getByRole('tab', { name: 'Intel (50%)' });
-    await expect(largest).toBeFocused();
-    await expect(largest).toHaveCSS('outline-style', 'solid');
-    await expect(largest).toHaveCSS('outline-width', '2px');
-
-    await page.keyboard.press('ArrowRight');
-    await expect(tablist.getByRole('tab', { name: 'AMD (30%)' })).toHaveCSS('outline-style', 'solid');
-    await expect(largest).toHaveCSS('outline-style', 'none');
-});

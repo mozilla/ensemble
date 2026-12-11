@@ -30,6 +30,8 @@
 .bar {
     border: 0;
     flex-basis: 0;
+    // Forced colours would paint every segment in the page's background colour.
+    forced-color-adjust: none;
     min-width: 0;
     padding: 0;
 
@@ -38,7 +40,7 @@
         outline: 0;
     }
 
-    // Forced colours remove box shadows.
+    // Over the ring's blue, in the focus colour the reader chose.
     @media (forced-colors: active) {
         &:focus-visible {
             outline: 2px solid Highlight;
@@ -49,6 +51,8 @@
 
 // The design's pointer points up, and turns it.
 .bar-arrow {
+    // In its segment's colour, as above.
+    forced-color-adjust: none;
     height: 13.3333px;
     left: 0;
     mask: url('../img/summary/pointer.svg') no-repeat center / 100% 100%;

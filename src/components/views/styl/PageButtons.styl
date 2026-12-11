@@ -44,6 +44,13 @@
     .previous-button & {
         mask-image: url(../img/icons/back-24.svg);
     }
+
+    // Forced colours would paint the arrow in the button's background colour.
+    // LinkText is the colour they give the text.
+    @media (forced-colors: active) {
+        background-color: LinkText;
+        forced-color-adjust: none;
+    }
 }
 
 // On a phone only the arrows show, and the text stays the links' names.

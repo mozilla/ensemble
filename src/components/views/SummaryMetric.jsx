@@ -34,11 +34,17 @@ export default function SummaryMetric({ title, data }) {
 
     // The container builds a new array on every render, so compare the values:
     // when they change, as when another date is chosen, the largest segment is
-    // selected again.
+    // selected again, and stays selected if the earlier values come back.
     const dataKey = data.map(item => `${item.name} ${item.value}`).join('\n');
     const [selection, setSelection] = useState({ dataKey, index: 0 });
+    if (selection.dataKey !== dataKey) setSelection({ dataKey, index: 0 });
     const selectedIndex = selection.dataKey === dataKey ? selection.index : 0;
     const select = index => setSelection({ dataKey, index });
+
+    // Hovering selects a segment, but the focused one stays the bar's Tab
+    // stop, so that Tab still leaves the bar.
+    const [focusedIndex, setFocusedIndex] = useState(null);
+    const tabStop = focusedIndex ?? selectedIndex;
 
     const total = data.reduce((sum, item) => sum + item.value, 0);
     let start = 0;
@@ -74,10 +80,12 @@ export default function SummaryMetric({ title, data }) {
                             aria-selected={index === selectedIndex}
                             aria-controls={`${id}panel-${index}`}
                             aria-label={segment.label}
-                            tabIndex={index === selectedIndex ? 0 : -1}
+                            tabIndex={index === tabStop ? 0 : -1}
                             style={{ flexGrow: segment.value, backgroundColor: segment.color }}
                             onMouseEnter={() => select(index)}
                             onClick={() => select(index)}
+                            onFocus={() => setFocusedIndex(index)}
+                            onBlur={() => setFocusedIndex(null)}
                             onKeyDown={keyEvent => handleKeyDown(keyEvent, index)}
                         />
                     ))}

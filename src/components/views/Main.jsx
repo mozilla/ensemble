@@ -47,7 +47,7 @@ function focusPageHeading(main) {
 }
 
 export default () => {
-    const { pathname } = useLocation();
+    const { key, pathname } = useLocation();
     const navigationType = useNavigationType();
     const mainElement = useRef(null);
     const isFirstPage = useRef(true);
@@ -55,7 +55,9 @@ export default () => {
     // BrowserRouter leaves scrolling and focus where they were, and a page
     // visited before renders at full height at once, so without this a new
     // page would open part way down with focus lost. The first page is left
-    // to the browser, as on any page load.
+    // to the browser, as on any page load. A link to the page already open
+    // counts too: it would reload the page, and the phone menu that held the
+    // link closes.
     useLayoutEffect(() => {
         if (isFirstPage.current) {
             isFirstPage.current = false;
@@ -66,7 +68,7 @@ export default () => {
         }
         const observer = focusPageHeading(mainElement.current);
         return () => observer?.disconnect();
-    }, [pathname, navigationType]);
+    }, [key, navigationType]);
 
     return (
         <main

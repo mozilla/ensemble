@@ -151,7 +151,7 @@ it('Home and End go to the first and last segments, and Up and Down are left alo
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
 });
 
-it('Hovering a segment selects it without moving focus', async () => {
+it('Hovering a segment selects it without moving focus, and Tab still leaves the bar', async () => {
     const user = userEvent.setup();
     const tabs = renderBar();
     await user.tab();
@@ -161,6 +161,10 @@ it('Hovering a segment selects it without moving focus', async () => {
     expect(tabs[0]).toHaveFocus();
     expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: 'NVIDIA (15%)' })).toBeVisible();
+
+    await user.tab();
+    expect(document.body).toHaveFocus();
+    expect(tabs.map(tab => tab.tabIndex)).toEqual([-1, -1, 0, -1]);
 });
 
 it('The largest segment is selected again when the values change', async () => {
@@ -174,4 +178,7 @@ it('The largest segment is selected again when the values change', async () => {
     rerender(<SummaryMetric title="Has Flash" data={[{ id: 1, name: 'False', value: 70 }, { id: 0, name: 'True', value: 30 }]} />);
     expect(screen.getByRole('tab', { name: 'False (70%)' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: 'False (70%)' })).toBeVisible();
+
+    rerender(<SummaryMetric title="Has Flash" data={[{ id: 0, name: 'True', value: 60 }, { id: 1, name: 'False', value: 40 }]} />);
+    expect(screen.getByRole('tab', { name: 'True (60%)' })).toHaveAttribute('aria-selected', 'true');
 });

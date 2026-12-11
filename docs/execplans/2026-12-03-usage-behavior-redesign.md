@@ -326,6 +326,24 @@ and the menu button's name), and its wording comes from the requester.
   has focus. Focus goes nowhere when a tap on the menu's blank space takes it from a link, or when
   the window loses focus, and neither should close the menu.
   Date/Author: 2026-12-11, Claude.
+- Decision: `Main` moves focus to the page's heading after every navigation, by the location `key`,
+  not only when the path or the kind of navigation changes.
+  Rationale: a Copilot review found that following the menu's link to the page already open a
+  second time left focus on the link, which the closing menu hides. React Router makes such a link
+  a replace, so the second time neither the path nor the kind of navigation changes.
+  Date/Author: 2026-12-11, Claude.
+- Decision: a chart is never wider than its panel. Narrower than `minChartWidth` (264px), it takes
+  the panel's width, and is square.
+  Rationale: a Copilot review found that in a 320px window the panel leaves 256px. The chart stayed
+  264px wide and 400px tall, so it overflowed the panel, and the page below moved down 144px when
+  it loaded. 320px is the width WCAG's reflow criterion uses.
+  Date/Author: 2026-12-11, Claude.
+- Decision: in forced colours the page buttons' arrows are `LinkText`, the colour forced colours
+  give the links' text.
+  Rationale: a Copilot review found that forced colours painted the masked arrows in the buttons'
+  background colour, so on a phone the buttons showed nothing. Opting the arrows out of forced
+  colours isn't enough on its own: Chromium then paints them in the link's unforced `$black-1`.
+  Date/Author: 2026-12-11, Claude.
 - Decision: the region dropdown keeps the browser's width for a `<select>`, the width of its
   longest option, rather than the design's pill that fits "Worldwide".
   Rationale: only `field-sizing: content` sizes a `<select>` to its chosen option, and it is not
@@ -974,3 +992,9 @@ and darkened the page buttons on hover (see the Decision Log).
 focus move under it, and that Hardware's summary bars lost their focus ring in forced colours.
 All three are fixed (see the Decision Log here and in the Hardware plan). A test made flaky by the
 phone sticky header is fixed too (see Surprises).
+
+2026-12-11: a Copilot review then found six more faults, all fixed (see the Decision Log here and
+in the Hardware plan). Focus was lost after following the current page's link twice. Charts
+overflowed in a 320px window. The page buttons' arrows, and the summary bars' segments and pointer,
+disappeared in forced colours. And the summary bars kept a stale selection and moved their Tab
+stop on hover.

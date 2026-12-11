@@ -70,7 +70,9 @@ class ChartContainer extends React.Component {
         const panelPadding = panelStyle ? (parseFloat(panelStyle.paddingLeft) || 0) + (parseFloat(panelStyle.paddingRight) || 0) : 0;
         const parentWidth = columnWidth - panelPadding;
 
-        if (parentWidth > this.minChartWidth) {
+        // Never wider than its panel, which in a 320px window leaves less
+        // than minChartWidth.
+        if (parentWidth > 0) {
             size.width = parentWidth;
 
             // Square ratio charts for small screens.

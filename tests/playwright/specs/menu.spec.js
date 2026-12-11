@@ -53,12 +53,22 @@ test.describe('On a phone', () => {
         await expect(links.first()).toBeHidden();
     });
 
-    test('Following the current page\'s link closes the menu too', async ({ page }) => {
+    // A link to the page already open replaces its history entry, so the
+    // second time neither the path nor the kind of navigation changes.
+    test('Following the current page\'s link closes the menu too, and focus goes to the page\'s heading each time', async ({ page }) => {
         const button = page.getByRole('button', { name: 'Menu' });
+        const link = page.locator('#main-navigation a', { hasText: 'Usage Behavior' });
         await page.goto('/dashboard/usage-behavior');
-        await button.click();
-        await page.locator('#main-navigation a', { hasText: 'Usage Behavior' }).click();
-        await expect(button).toHaveAttribute('aria-expanded', 'false');
+        await expect(page.locator('#dashboard-title')).toBeVisible();
+
+        for (let time = 0; time < 2; time++) {
+            await button.focus();
+            await page.keyboard.press('Enter');
+            await link.focus();
+            await page.keyboard.press('Enter');
+            await expect(button).toHaveAttribute('aria-expanded', 'false');
+            await expect(page.locator('#dashboard-title')).toBeFocused();
+        }
     });
 
     test('Escape closes the menu and returns focus to its button', async ({ page }) => {

@@ -196,11 +196,19 @@ sidebar of section links is not part of this plan (see Decision Log).
   bar then loses its rounded end when its last segment is thinner than its 4px corner, as Has
   Flash's 0.18% "True" is. With two colours, one of them stands out against any segment.
   Date/Author: 2026-12-07, Claude.
-- Decision: in forced colours, the focused segment has a 2px `Highlight` outline along its inside
-  edge instead.
-  Rationale: forced colours remove box shadows, which left the segment with no focus ring. A Codex
-  review found it. Playwright can't emulate forced colours in Firefox, so its test runs only in
-  Chromium.
+- Decision: in forced colours, the segments and the pointer keep their colours, and the focused
+  segment's ring has a 2px `Highlight` outline over its blue.
+  Rationale: forced colours painted every segment and the pointer in the page's background
+  colour, so the bar disappeared, and they removed the ring's box shadow. A Codex review found the
+  ring, and a Copilot review the colours. The colours are the data, as in a chart, so the bar opts
+  out with `forced-color-adjust: none`, which brings the ring back too. Chromium takes forced
+  colours from `emulateMedia` and Firefox from a setting, so `forced-colors.spec.js` runs in both.
+  Date/Author: 2026-12-11, Claude.
+- Decision: hovering a segment still selects it, but the focused segment stays the bar's Tab stop
+  until focus leaves the bar. A change of values resets the selection itself, not only what shows.
+  Rationale: a Copilot review found two faults. With focus in a bar, hovering another segment made
+  that segment the Tab stop, so Tab moved to it instead of leaving the bar. And choosing another
+  date, then the first one again, brought back the segment selected before.
   Date/Author: 2026-12-11, Claude.
 - Decision: each segment's width is its value as `flex-grow`, on a `flex-basis` of 0, not its
   value as a percentage `flex-basis`.
@@ -657,4 +665,6 @@ APG's tab list isn't. There is one pointer rather than one per segment, since on
 Validation item 5 now allows for Observable Plot's own copy of the two D3 packages.
 
 2026-12-11: a Codex review found that the summary bars' focus ring disappeared in forced colours.
-They now have an outline there (see Decision Log).
+They now have an outline there. A Copilot review then found that the segments and pointer
+disappeared in forced colours too, that hovering moved the bar's Tab stop, and that a stale
+selection came back with earlier values. All are fixed (see Decision Log).

@@ -13,7 +13,7 @@ function expectSameBox(actual, expected) {
     }
 }
 
-for (const width of [375, 1280]) {
+for (const width of [320, 375, 1280]) {
     test(`A chart's placeholder and spinner take the chart's space at ${width}px`, async ({ page }) => {
         const dashboard = readFixture('user-activity/index.json');
         const slug = dashboard.metrics[0];
