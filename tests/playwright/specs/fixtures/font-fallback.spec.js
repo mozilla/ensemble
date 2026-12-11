@@ -8,10 +8,22 @@ for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity'
     for (const width of [375, 412, 1280]) {
         test(`${path} barely moves when the webfonts arrive, at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
+            // Each shift's sources, so that a failure says what moved.
             await page.addInitScript(() => {
-                window.layoutShift = 0;
+                window.layoutShifts = [];
+                const describeNode = node => {
+                    const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+                    const classes = element.classList.length ? `.${[...element.classList].join('.')}` : '';
+                    return `${element.localName}${element.id ? `#${element.id}` : ''}${classes} "${node.textContent.trim().slice(0, 30)}"`;
+                };
+                const describeRect = box => `y ${Math.round(box.y)}, ${Math.round(box.width)}×${Math.round(box.height)}`;
                 new PerformanceObserver(list => {
-                    for (const entry of list.getEntries()) window.layoutShift += entry.value;
+                    for (const entry of list.getEntries()) {
+                        window.layoutShifts.push({
+                            value: entry.value,
+                            sources: entry.sources.filter(source => source.node).map(source => `${describeNode(source.node)}: ${describeRect(source.previousRect)} → ${describeRect(source.currentRect)}`),
+                        });
+                    }
                 }).observe({ type: 'layout-shift', buffered: true });
             });
             const releaseFonts = await holdRequests(page, url => url.pathname.endsWith('.woff2'));
@@ -19,15 +31,17 @@ for (const [path, ready] of [['/', '#introduction'], ['/dashboard/user-activity'
             await page.goto(path, { waitUntil: 'domcontentloaded' });
             await expect(page.locator(ready)).toBeVisible();
             await expect(page.locator('.spinner, .metric-overview-placeholder, .summary-metric[aria-hidden]')).toHaveCount(0);
-            const before = await page.evaluate(() => window.layoutShift);
+            const before = await page.evaluate(() => window.layoutShifts.length);
 
             releaseFonts();
             await page.waitForLoadState('load');
             await page.evaluate(() => document.fonts.ready);
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
-            const shift = await page.evaluate(() => window.layoutShift) - before;
-            expect(shift).toBeLessThan(0.01);
+            const shifts = (await page.evaluate(() => window.layoutShifts)).slice(before);
+            const shift = shifts.reduce((total, entry) => total + entry.value, 0);
+            const moved = shifts.flatMap(entry => [`${entry.value.toFixed(4)}:`, ...entry.sources.map(source => `  ${source}`)]);
+            expect(shift, ['What moved:', ...moved].join('\n')).toBeLessThan(0.01);
         });
     }
 }
