@@ -50,13 +50,16 @@ html {
 // Arial, or Liberation Sans or Arimo, which share its metrics on Linux and
 // ChromeOS, scaled so that a line of the site's text is as wide in it as in the
 // Mozilla fonts, so that text doesn't reflow when they arrive. Arial Bold is
-// wider than Arial, so it has its own scale. ascent-override and friends would
+// wider than Arial, so it has its own scale, and condensed headings, about a
+// quarter narrower, have a smaller one. ascent-override and friends would
 // match the line heights too, but Safari doesn't support them.
+// Body text averages 109.4% but ranges from 107% to 111% a paragraph, and
+// 110.2% wraps User Activity's description at 412px as Mozilla Text does.
 @font-face {
     src: local('Arial'), local('Liberation Sans'), local('Arimo');
     font-family: 'Mozilla Text Fallback';
     font-weight: 200 500;
-    size-adjust: 109.43%;
+    size-adjust: 110.2%;
 }
 
 @font-face {
@@ -80,6 +83,13 @@ html {
     size-adjust: 98.55%;
 }
 
+@font-face {
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold');
+    font-family: 'Mozilla Headline Condensed Fallback';
+    font-weight: 600 700;
+    size-adjust: 70.55%;
+}
+
 // @stylint on
 
 /* Jon Neal approach to a box-sizing reset. */
@@ -88,36 +98,32 @@ html {
 }
 
 body {
-    color: #000;
-    font-family: $font-family-text;
-    font-size: 16px;
-    font-weight: 200;
+    color: $black-2;
+    text-body-sm();
     margin: 0;
     padding: 0;
     background-size: 1920px auto;
 }
 
 // A column at least as tall as the window, with main taking the spare height,
-// so that on a short page the footer sits at the bottom of the window. The gap
-// above the header is padding, not an offset, so it counts toward that height.
+// so that on a short page the footer sits at the bottom of the window. The
+// background shows below main's rounded corners, and matches the footer's.
 // .app-shell is the copy of the header in index.html, shown until React
 // renders, and must sit exactly where #application will.
 #application, .app-shell {
+    background-color: $dark-purple;
     display: flex;
     flex-direction: column;
     min-height: 100svh;
-    padding-top: 10px;
     position: relative;
 }
 
-#main-header, main, footer > div {
-    margin: 0 auto;
-    width: 95vw;
-}
-
+// The page itself: a white card, with the content in a centred column.
 main {
+    background-color: #fff;
+    border-radius: 0 0 48px 48px;
     flex-grow: 1;
-    padding: 12px 0;
+    padding: 80px $column-padding;
 }
 
 // Until a dashboard loads, keep the footer below the fold, so that it doesn't
@@ -141,28 +147,19 @@ main:focus,
     outline: none;
 }
 
-// Hidden from view but still read by screen readers.
 .visually-hidden {
-    clip-path: inset(50%);
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    padding: 0;
-    position: absolute;
-    white-space: nowrap;
-    width: 1px;
+    visually-hidden();
 }
 
 a {
-    color: $link-color;
-    font-weight: bold;
-    text-decoration: none;
+    color: currentColor;
+    text-decoration: underline;
+    text-decoration-thickness: $link-underline-thickness;
+    text-underline-offset: .15em;
 }
 
 a:hover, a:focus-visible {
-    color: $link-color-hover;
-    text-decoration: underline;
-    text-underline-offset: .15em;
+    text-decoration: none;
 }
 
 a:focus-visible {
@@ -170,10 +167,15 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
-p, span {
-    font-size: 1rem;
-    line-height: 28px;
-    margin: 10px 0;
+// Figma puts 16px between the boxes of paragraphs in the same block of text,
+// not between their text, so this is not a figma-gap().
+p {
+    margin: 16px 0;
+}
+
+// Otherwise a superscript makes its line taller than the others.
+sup {
+    line-height: 0;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -185,46 +187,12 @@ h2, h3 {
     font-size: 17px;
 }
 
-.contrasted {
-    align-items: center;
-    background-color: $dark-purple;
-    color: #fff;
-    display: flex;
-    font-size: 32px;
-    font-weight: normal;
-    line-height: 1.2;
-    padding: 10px;
-    margin-top: 40px;
-}
-
 dd {
     margin: 0;
 }
 
-@media $base-tablet {
-    body {
-        font-size: 16px;
-    }
-
-    #application, .app-shell {
-        padding-top: 40px;
-    }
-
-    #main-header, main, footer > div {
-        width: 85vw;
-    }
-
-    p, span {
-        font-size: 1.1rem;
-    }
-
-    main {
-        padding: 20px 0;
-    }
-}
-
 @media $base-desktop {
-    #main-header, main, footer > div {
-        width: 1170px;
+    main {
+        border-radius: 0 0 148px 148px;
     }
 }

@@ -4,17 +4,17 @@ main > .spinner {
     justify-content: center;
     margin: 20px 0;
 
-    /* Give this element a static height so that the next button doesn't get
+    /* Give this element a static height so that the page buttons don't get
      * pushed down when the spinner appears. */
     height: 200px;
 
-    + .next-button {
+    + .page-buttons {
         margin-top: 0;
     }
 }
 
-// While a dashboard loads, its proceed button would sit just below the
-// spinner, then jump down the page when the dashboard arrives.
-main.dashboard-route > .spinner + .next-button {
+// While a dashboard loads, its page buttons would sit just below the spinner,
+// then jump down the page when the dashboard arrives.
+main.dashboard-route > .spinner + .page-buttons {
     display: none;
 }

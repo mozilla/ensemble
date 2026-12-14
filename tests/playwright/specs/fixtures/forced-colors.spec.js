@@ -1,0 +1,121 @@
+const { test, expect } = require('../../fixtureData');
+
+
+// Chromium takes forced colours from emulateMedia, which Firefox ignores, and
+// Firefox from this setting. These options replace the project's, so its
+// executablePath is repeated.
+test.use({
+    launchOptions: {
+        executablePath: process.env.FIREFOX_PATH || undefined,
+        firefoxUserPrefs: { 'browser.display.document_color_use': 2 },
+    },
+});
+
+test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/');
+    expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+});
+
+test('Hardware\'s summary segments and their pointer keep their colours', async ({ page }) => {
+    await page.goto('/dashboard/hardware');
+    const bar = page.locator('#summary-metrics .summary-bar').first();
+    await expect(bar.getByRole('tab').first()).toBeVisible();
+
+    const segmentColors = await bar.getByRole('tab').evaluateAll(tabs => tabs.map(tab => getComputedStyle(tab).backgroundColor));
+    expect(segmentColors[0]).toBe('rgb(117, 67, 227)');
+    expect(new Set(segmentColors).size).toBe(segmentColors.length);
+    await expect(bar.locator('.bar-arrow')).toHaveCSS('background-color', segmentColors[0]);
+});
+
+test('A focused summary segment is outlined in the focus colour', async ({ page }) => {
+    await page.goto('/dashboard/hardware');
+    const tabs = page.locator('#summary-metrics .summary-metric').first().getByRole('tab');
+    await expect(tabs.first()).toBeVisible();
+    await page.locator('#summary-metrics #date-selector').focus();
+
+    await page.keyboard.press('Tab');
+    await expect(tabs.first()).toBeFocused();
+    await expect(tabs.first()).toHaveCSS('outline-style', 'solid');
+    await expect(tabs.first()).toHaveCSS('outline-width', '2px');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveCSS('outline-style', 'solid');
+    await expect(tabs.first()).toHaveCSS('outline-style', 'none');
+});
+
+// Below 550px wide the arrows are all the page buttons show.
+test('On a phone, the page buttons\' arrows are the colour of their text, not their background', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/dashboard/usage-behavior');
+    const links = page.locator('.previous-button a, .next-button a');
+    await expect(links).toHaveCount(2);
+
+    for (const link of await links.all()) {
+        const colors = await link.evaluate(element => ({
+            arrow: getComputedStyle(element.querySelector('.page-button-icon')).backgroundColor,
+            text: getComputedStyle(element).color,
+            background: getComputedStyle(element).backgroundColor,
+        }));
+        expect(colors.arrow).toBe(colors.text);
+        expect(colors.arrow).not.toBe(colors.background);
+    }
+});
+
+// The button shows only its icon.
+test('On a phone, the menu button\'s icon is the colour of its text, open or closed', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    const button = page.getByRole('button', { name: 'Menu' });
+    const icon = () => button.evaluate(element => ({
+        background: getComputedStyle(element).backgroundImage,
+        text: getComputedStyle(element).color,
+        color: getComputedStyle(element, '::before').backgroundColor,
+        mask: getComputedStyle(element, '::before').maskImage,
+    }));
+
+    const whenClosed = await icon();
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    const whenOpen = await icon();
+
+    for (const state of [whenClosed, whenOpen]) {
+        expect(state.background).toBe('none');
+        expect(state.color).toBe(state.text);
+    }
+    expect(whenClosed.mask).toContain('url(');
+    expect(whenOpen.mask).toContain('url(');
+    expect(whenOpen.mask).not.toBe(whenClosed.mask);
+});
+
+test('The dropdowns show the browser\'s own arrow', async ({ page }) => {
+    for (const [path, select] of [['/dashboard/hardware', '#date-selector'], ['/dashboard/usage-behavior', '#region-selector']]) {
+        await page.goto(path);
+        await expect(page.locator(select)).toBeVisible();
+        await expect(page.locator(select)).toHaveCSS('appearance', 'auto');
+        await expect(page.locator(select)).toHaveCSS('background-image', 'none');
+    }
+});
+
+// A dark theme, so that Chromium's Canvas isn't the header's own white.
+test('The stuck header hides what scrolls under it, in the theme\'s background colour', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/dashboard/usage-behavior');
+    await expect(page.locator('.metric-overview').first()).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    const header = page.locator('.dashboard-header');
+    await expect(header).toHaveClass(/\bstuck\b/);
+
+    const { canvas, background, image } = await header.evaluate(element => {
+        const probe = document.body.appendChild(document.createElement('div'));
+        probe.style.backgroundColor = 'Canvas';
+        const style = getComputedStyle(element);
+        return { canvas: getComputedStyle(probe).backgroundColor, background: style.backgroundColor, image: style.borderImageSource };
+    });
+    expect(background).toBe(canvas);
+    // Firefox drops the image in forced colours.
+    if (image !== 'none') {
+        expect(image).toMatch(new RegExp(`^linear-gradient\\(${canvas.replace(/[()]/g, '\\$&')} `));
+    }
+});

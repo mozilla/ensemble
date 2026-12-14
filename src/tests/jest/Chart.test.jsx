@@ -63,6 +63,15 @@ it('A suggested maximum above the data is used, and one that would crop data is 
     expect(yDomain({ data: twoPopulations, suggestedYMax: 9.5 })[1]).toBeCloseTo(9.9);
 });
 
+it('A narrow chart labels every other year, so that the labels stay apart', () => {
+    const years = ['2021-02-07', '2022-06-05', '2024-01-07', '2026-11-29'].map(date => new Date(date));
+    const sixYears = [years.map((x, index) => ({ x, y: index + 1 }))];
+    const xTicks = svg => [...svg.querySelectorAll('g[aria-label="x-axis tick label"] text')].map(tick => tick.textContent);
+
+    expect(xTicks(renderChart({ data: sixYears, legend: ['Only'], width: 900 }).svg)).toEqual(['2022', '2023', '2024', '2025', '2026']);
+    expect(xTicks(renderChart({ data: sixYears, legend: ['Only'], width: 329, yUnit: 'clients' }).svg)).toEqual(['2022', '2024', '2026']);
+});
+
 it('A % unit is appended to the y-axis ticks; other units become a y-axis label', () => {
     const percent = renderChart({ data: twoPopulations, yUnit: '%' }).svg;
     const percentTicks = [...percent.querySelectorAll('g[aria-label="y-axis tick label"] text')].map(tick => tick.textContent);

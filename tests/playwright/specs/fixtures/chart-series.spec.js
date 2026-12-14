@@ -232,7 +232,9 @@ test.describe('On a narrow screen', () => {
         });
 
         const metricOverview = page.locator('#metric-overview-1');
-        const box = await metricOverview.locator('svg.chart-svg').boundingBox();
+        const chart = metricOverview.locator('svg.chart-svg');
+        await chart.scrollIntoViewIfNeeded();
+        const box = await chart.boundingBox();
         // The top of the chart is nearest the long-named population's line.
         await page.mouse.move(box.x + box.width / 2, box.y + 30);
 

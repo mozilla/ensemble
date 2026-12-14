@@ -1,37 +1,34 @@
-$table-vertical-padding = 15px;
+@import 'includes/lib';
 
+// Cells are 16px from the row's edges and from each other, and rows are 16px
+// taller than their text, as Figma measures it.
 .data-table-wrapper {
     width: 100%;
 }
 
 .data-table {
     border-collapse: collapse;
+    color: $black-4;
     width: 100%;
 
-    thead {
-        tr th {
-            border-bottom: 1px solid #cfcfcf;
-        }
-        th {
-            padding-bottom: $table-vertical-padding;
-        }
+    th {
+        border-bottom: 1px solid #000;
+        padding: figma-gap(16px, trim(16px, 1.1)) 16px;
+        text-title-xxxs();
     }
     td {
-        padding: 8px 0;
-
-        &:first-child {
-            padding-left: 10px;
-        }
+        padding: figma-gap(16px, trim(16px, 1.4)) 16px;
+        text-body-sm();
     }
-    tr:first-child td {
-        padding-top: $table-vertical-padding;
+    th:first-child, td:first-child {
+        padding-right: 0;
     }
     th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) {
         text-align: left;
     }
     th:last-child, td:last-child {
+        padding-left: 0;
         text-align: right;
-        padding-right: 10px;
     }
     /* Give the columns fixed widths, otherwise their widths might change when
        values change.
@@ -39,10 +36,10 @@ $table-vertical-padding = 15px;
        These should all add up to the total width of the table. They need to be
        fixed widhts because otherwise truncation (see below) wouldn't work. */
     .rank {
-        width: 50px;
+        width: 16px + 38px;
     }
     .value {
-        width: 220px;
+        width: 91px + 16px;
     }
 
     /* Truncate long add-on names. These properties can't be set on a selector that
@@ -57,7 +54,13 @@ $table-vertical-padding = 15px;
         // Needs to be max-width or else truncation won't work
         max-width: 145px;
     }
-    tr:nth-child(even) td {
-        background-color: #efefef;
+    tbody tr:nth-child(even) td {
+        background-color: $grey-2;
+    }
+}
+
+@media $base-tablet {
+    .data-table .rank {
+        width: 16px + 91px;
     }
 }

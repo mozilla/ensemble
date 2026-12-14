@@ -96,7 +96,7 @@ it('Axis units and suggested bounds are passed to the chart', () => {
     expect(chartProps).toMatchObject({ xUnit: 'Date', yUnit: '%', suggestedYMin: 0, suggestedYMax: 100 });
 });
 
-it('The chart fills a wide parent, and is square when the parent is 400px or narrower', () => {
+it('The chart fills its parent, and is square when the parent is 400px or narrower', () => {
     const offsetWidth = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get');
     const data = { populations: { Only: [{ x: '2026-01-01', y: 1 }] } };
 
@@ -106,8 +106,10 @@ it('The chart fills a wide parent, and is square when the parent is 400px or nar
     offsetWidth.mockReturnValue(320);
     expect(renderChart({ data })).toMatchObject({ width: 320, height: 320 });
 
-    offsetWidth.mockReturnValue(100);
-    expect(renderChart({ data })).toMatchObject({ width: 264, height: 400 });
+    // Under minChartWidth, as in a 320px window once the panel's padding is
+    // taken off.
+    offsetWidth.mockReturnValue(256);
+    expect(renderChart({ data })).toMatchObject({ width: 256, height: 256 });
 });
 
 it('Points with a y value of 0 are kept', () => {

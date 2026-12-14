@@ -66,6 +66,10 @@ const defaultMarginLeft = 50;
 const compactNumber = new Intl.NumberFormat('en-US', { notation: 'compact' });
 const marginRight = 20;
 
+// A year label is about 37px wide, so a narrow chart gets fewer ticks than a
+// wide one to keep its labels apart.
+const minXTickSpacing = 50;
+
 // Give each marker a row so that no two labels in the same row overlap. Row 0
 // sits just above the chart, and each later row sits above the one before it.
 // A label near either end is moved inward, as labelX, so that it stays inside
@@ -287,7 +291,7 @@ export default props => {
         marginRight,
         className: 'chart-svg',
         style: { fontFamily: 'inherit', fontSize: '11px' },
-        x: { type: 'utc', domain: xDomain, label: null, ticks: 6 },
+        x: { type: 'utc', domain: xDomain, label: null, ticks: Math.min(6, Math.floor(frameWidth / minXTickSpacing)) },
         y: yOptions,
         color: { domain: legend, range: colors },
         marks: [

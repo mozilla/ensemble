@@ -27,6 +27,23 @@ export default class extends React.Component {
                         </div>
                         <div className="c-footer-sections">
                             <section className="c-footer-section">
+                                <h3 className="c-footer-heading">Firefox</h3>
+                                <ul className="c-footer-list">
+                                    <li><a href="https://www.firefox.com/">Download Firefox</a></li>
+                                    <li><a href="https://www.firefox.com/firefox/notes/">Release Notes</a></li>
+                                    <li><a href="https://support.mozilla.org/">Support</a></li>
+                                    <li><a href="https://www.mozilla.org/privacy/firefox/">Firefox Privacy Notice</a></li>
+                                    <li>
+                                        <ul className="c-footer-links-social">
+                                            <li><a className="bluesky" href="https://bsky.app/profile/firefox.com" translate="no">Bluesky<span> (@firefox.com)</span></a></li>
+                                            <li><a className="instagram" href="https://www.instagram.com/firefox/">Instagram<span> (@firefox)</span></a></li>
+                                            <li><a className="youtube" href="https://www.youtube.com/user/firefoxchannel">YouTube<span> (@firefoxchannel)</span></a></li>
+                                            <li><a className="tiktok" href="https://www.tiktok.com/@firefox">TikTok<span> (@firefox)</span></a></li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </section>
+                            <section className="c-footer-section">
                                 <h3 className="c-footer-heading">Mozilla</h3>
                                 <ul className="c-footer-list">
                                     <li><a href="https://www.mozilla.org/">Mozilla.org</a></li>
@@ -40,23 +57,6 @@ export default class extends React.Component {
                                             <li><a className="linkedin" href="https://www.linkedin.com/company/mozilla-corporation/">LinkedIn<span> (@mozilla)</span></a></li>
                                             <li><a className="tiktok" href="https://www.tiktok.com/@mozilla">TikTok<span> (@mozilla)</span></a></li>
                                             <li><a className="spotify" href="https://open.spotify.com/show/0vT7LJMeVDxyQ2ZamHKu08?si=_uDRD6bRR_6M5YZyISGXgA">Spotify<span> (@mozilla)</span></a></li>
-                                        </ul>
-                                    </li>
-                                </ul>
-                            </section>
-                            <section className="c-footer-section">
-                                <h3 className="c-footer-heading">Firefox</h3>
-                                <ul className="c-footer-list">
-                                    <li><a href="https://www.firefox.com/">Download Firefox</a></li>
-                                    <li><a href="https://www.firefox.com/firefox/notes/">Release Notes</a></li>
-                                    <li><a href="https://support.mozilla.org/">Support</a></li>
-                                    <li><a href="https://www.mozilla.org/privacy/firefox/">Firefox Privacy Notice</a></li>
-                                    <li>
-                                        <ul className="c-footer-links-social">
-                                            <li><a className="bluesky" href="https://bsky.app/profile/firefox.com" translate="no">Bluesky<span> (@firefox.com)</span></a></li>
-                                            <li><a className="instagram" href="https://www.instagram.com/firefox/">Instagram<span> (@firefox)</span></a></li>
-                                            <li><a className="youtube" href="https://www.youtube.com/user/firefoxchannel">YouTube<span> (@firefoxchannel)</span></a></li>
-                                            <li><a className="tiktok" href="https://www.tiktok.com/@firefox">TikTok<span> (@firefox)</span></a></li>
                                         </ul>
                                     </li>
                                 </ul>

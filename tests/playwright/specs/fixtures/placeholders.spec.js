@@ -1,4 +1,4 @@
-const { test, expect, readFixture } = require('../../fixtureData');
+const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
 const { holdRequests } = require('../../utils');
 
 
@@ -13,7 +13,7 @@ function expectSameBox(actual, expected) {
     }
 }
 
-for (const width of [375, 1280]) {
+for (const width of [320, 375, 1280]) {
     test(`A chart's placeholder and spinner take the chart's space at ${width}px`, async ({ page }) => {
         const dashboard = readFixture('user-activity/index.json');
         const slug = dashboard.metrics[0];
@@ -45,7 +45,7 @@ for (const width of [375, 1280]) {
     });
 
     test(`A summary metric's placeholder takes the summary metric's space at ${width}px`, async ({ page }) => {
-        const dashboard = readFixture('hardware/index.json');
+        const dashboard = readDashboardFixture('hardware');
         const slug = dashboard.summaryMetrics[0];
         await page.setViewportSize({ width, height: 900 });
 
@@ -60,7 +60,7 @@ for (const width of [375, 1280]) {
         const placeholder = await box(firstSummaryMetric);
 
         releaseSummaryMetric();
-        await expect(firstSummaryMetric.locator('rect.bar').first()).toBeAttached();
+        await expect(firstSummaryMetric.locator('.bar').first()).toBeAttached();
         expectSameBox(await box(firstSummaryMetric), placeholder);
     });
 }

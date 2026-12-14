@@ -1,34 +1,46 @@
+@import 'includes/lib';
+
 .metric-overview {
     align-items: center;
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
     justify-content: space-between;
-    margin: 50px 0;
 
-    &:first-child {
-        margin-top: 0;
+    & + & {
+        margin-top: figma-gap(64px, 0, trim(32px, 1));
     }
-    &:last-child {
-        margin-bottom: 0;
-    }
-    // As wide as main, like the chart, so that the spinner holding the
+    // As wide as the content column, like the chart, so that the spinner holding the
     // chart's place can be as big as the chart. Stretching it instead would
     // come too late: its height is settled first, while it is still 0px wide.
     .metric-and-legend {
+        margin-top: 24px;
         width: 100%;
+    }
+    .metric-description + .metric-and-legend {
+        margin-top: figma-gap(24px, trim(16px, 1.4));
+    }
+    // ChartContainer reads this padding to fit the chart inside it.
+    .chart-panel {
+        background-color: $grey-1;
+        border-radius: 24px;
+        padding: 16px;
+
+        @media $base-tablet {
+            padding: 24px;
+        }
     }
     .metric-and-legend > div {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
     }
-    // The chart's size, from ChartContainer: as wide as main, and square up
-    // to 400px tall, below the 20px margin and 28px readout line above it.
+    // The chart's size, from ChartContainer: as wide as the panel's content,
+    // and square up to 400px tall, below the 28px readout line above it.
     .metric-and-legend > .spinner {
         align-items: center;
         aspect-ratio: 1;
-        margin-top: 48px;
+        margin-top: 28px;
         max-height: 400px;
         width: 100%;
     }
@@ -60,21 +72,15 @@
     }
 }
 
-.metric-description p {
-    font-size: 1.1rem;
+.metric-description {
+    color: $black-2;
+    margin-top: figma-gap(24px, 0, trim(16px, 1.4));
+    width: 100%;
 
-    &:only-child {
-        margin-top: 0;
-        margin-bottom: 0;
-    }
-    /* Exclude the top margin of the first paragraph of a multi-paragraph
-       description */
-    &:first-child {
+    p:first-child {
         margin-top: 0;
     }
-    /* Exclude the bottom margin of the last paragraph of a multi-paragraph
-       description */
-    &:last-child {
+    p:last-child {
         margin-bottom: 0;
     }
 }

@@ -6,7 +6,7 @@ import SummaryMetricContainer from '../../components/containers/SummaryMetricCon
 
 let fetchMock;
 
-// The real view draws with d3 into a measured parent node.
+// These tests check the data the container passes to the view.
 vi.mock('../../components/views/SummaryMetric', () => ({ default: vi.fn(() => null) }));
 
 function respondWith(body, httpStatus = 200) {
@@ -53,7 +53,8 @@ it('While the request is in flight, a placeholder hidden from screen readers hol
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 
     expect(container.querySelector('.summary-metric')).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('.summary-metric svg.summary-metric-placeholder-bar')).toBeInTheDocument();
+    expect(container.querySelector('.summary-metric .summary-bar')).toBeInTheDocument();
+    expect(container.querySelector('[role]')).not.toBeInTheDocument();
     expect(SummaryMetric).not.toHaveBeenCalled();
 });
 

@@ -1,4 +1,39 @@
+@import 'includes/lib';
+
+// The design has no type style for the label's 40px title.
 .dashboard-section-title {
-    font-size: 1.5rem;
-    font-weight: normal;
+    background-color: $purple;
+    border-radius: 24px;
+    color: #fff;
+    font-family: $font-family-headline-condensed;
+    font-size: 32px;
+    font-stretch: 75%;
+    font-weight: 600;
+    line-height: 1;
+    margin: 0;
+    padding: figma-gap(40px, 0, trim(32px, 1)) 40px;
+}
+
+.dashboard-section {
+    & + & {
+        margin-top: 80px;
+    }
+
+    .metric-overview-collection {
+        margin-top: figma-gap(64px, 0, trim(32px, 1));
+    }
+}
+
+@media $base-tablet {
+    .dashboard-section-title {
+        font-size: 40px;
+        letter-spacing: -.005em;
+        line-height: .95;
+        padding-bottom: figma-gap(40px, 0, trim(40px, .95));
+        padding-top: figma-gap(40px, 0, trim(40px, .95));
+    }
+
+    .dashboard-section + .dashboard-section {
+        margin-top: 104px;
+    }
 }

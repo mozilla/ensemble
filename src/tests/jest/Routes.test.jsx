@@ -29,13 +29,6 @@ it('/ shows the introduction and a button to the first dashboard', async () => {
     expect(container.querySelector('#introduction')).toBeInTheDocument();
 });
 
-it('/contact shows the contact page', async () => {
-    const { container } = renderAt('/contact');
-
-    await screen.findByText(/questions/i, { selector: '#contact' });
-    expect(container.querySelector('#not-found')).toBeNull();
-});
-
 it.each(dashboards)('/dashboard/$key requests its index from $source', async ({ key, source }) => {
     const { container } = renderAt(`/dashboard/${key}`);
 
@@ -48,7 +41,7 @@ it.each([
     '/not-a-page',
     '/dashboard/not-a-dashboard',
     '/dashboard/hardware/extra',
-    '/contact/extra',
+    '/contact',
 ])('%s shows Not Found', async path => {
     const { container } = renderAt(path);
 
@@ -61,13 +54,10 @@ it('A page that doesn\'t exist has its own title', async () => {
     await waitFor(() => expect(document.title).toMatch(/^Not Found/));
 });
 
-it('The header links to every dashboard in config.json and the contact page', async () => {
+it('The header links to every dashboard in config.json', async () => {
     const { container } = renderAt('/');
     await screen.findByRole('link', { name: 'Proceed to User Activity' });
 
     const links = [...container.querySelectorAll('#main-navigation a')].map(link => [link.textContent, link.getAttribute('href')]);
-    expect(links).toEqual([
-        ...dashboards.map(dashboard => [dashboard.menuTitle, `/dashboard/${dashboard.key}`]),
-        ['Contact', '/contact'],
-    ]);
+    expect(links).toEqual(dashboards.map(dashboard => [dashboard.menuTitle, `/dashboard/${dashboard.key}`]));
 });

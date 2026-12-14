@@ -177,18 +177,23 @@ jobs:
               # it references exist. The bucket is served straight from object
               # names with no rewrite rule, so deep links only work because each
               # route path holds a copy of index.html. The routes come from
-              # src/config.json plus /contact; keep this in step with Main.jsx.
+              # src/config.json; keep this in step with Main.jsx. /contact,
+              # which was a page, gets a page that sends visitors home.
               run: |
                   gcloud storage cp \
                       --cache-control='no-cache, max-age=0, must-revalidate' \
                       build/index.html build/version.json "gs://$BUCKET/"
-                  routes="$(node -p "require('./src/config.json').dashboards.map(d => 'dashboard/' + d.key).join(' ')") contact"
+                  routes="$(node -p "require('./src/config.json').dashboards.map(d => 'dashboard/' + d.key).join(' ')")"
                   for route in $routes; do
                       gcloud storage cp \
                           --content-type='text/html' \
                           --cache-control='no-cache, max-age=0, must-revalidate' \
                           build/index.html "gs://$BUCKET/$route"
                   done
+                  gcloud storage cp \
+                      --content-type='text/html' \
+                      --cache-control='no-cache, max-age=0, must-revalidate' \
+                      build/contact.html "gs://$BUCKET/contact"
 
             - name: Check the deployed site
               env:
@@ -204,16 +209,18 @@ jobs:
                   # Then through the public URL. The CDN can keep serving the
                   # previous index.html for a while after an upload, so wait,
                   # within a bound, until the root page and every route copy
-                  # reference this build's bundle. The smoke test that follows
-                  # must run against the new build, not the old one.
+                  # reference this build's bundle, and /contact sends visitors
+                  # home. The smoke test that follows must run against the new
+                  # build, not the old one.
                   bundle="$(grep -o 'assets/index-[^"]*\.js' build/index.html)"
-                  routes="/ $(node -p "require('./src/config.json').dashboards.map(d => '/dashboard/' + d.key).join(' ')") /contact"
+                  routes="/ $(node -p "require('./src/config.json').dashboards.map(d => '/dashboard/' + d.key).join(' ')")"
                   deadline=$((SECONDS + 300))
                   while :; do
                       stale=""
                       for path in $routes; do
                           curl -fsS --max-time 20 "$URL$path" | grep -q "$bundle" || stale="$stale $path"
                       done
+                      curl -fsS --max-time 20 "$URL/contact" | grep -q 'http-equiv="refresh" content="0; url=/"' || stale="$stale /contact"
                       if [ -z "$stale" ]; then
                           echo "all routes serve $bundle"
                           break

@@ -4,6 +4,8 @@ import { Helmet } from 'react-helmet-async';
 import ErrorComponent from './Error';
 import { getPageTitle } from '../../lib/utils';
 
+import './css/NotFound.css';
+
 
 export default () => (
     <React.Fragment>

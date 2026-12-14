@@ -20,10 +20,14 @@ if (dashboard) {
 }
 
 
-// React's first render replaces the header copy in index.html, whose links a
-// visitor may already have tabbed to. Render synchronously so that nothing
-// can move focus in between, then give it to the same link in React's header.
-const focusedHref = document.activeElement?.closest('.app-shell a')?.getAttribute('href');
+// React's first render replaces the header copy in index.html, whose links or
+// menu button a visitor may already have tabbed to. Render synchronously so
+// that nothing can move focus in between, then give it to the same link or the
+// menu button in React's header. The copy's menu can't have been opened: its
+// button does nothing without React.
+const shellFocus = document.activeElement?.closest('.app-shell a, .app-shell .menu-button');
+const focusedHref = shellFocus?.getAttribute('href');
+const menuButtonFocused = Boolean(shellFocus?.matches('.menu-button'));
 const root = createRoot(document.getElementById('root'));
 flushSync(() => root.render(
     <HelmetProvider>
@@ -32,7 +36,9 @@ flushSync(() => root.render(
         </BrowserRouter>
     </HelmetProvider>
 ));
-if (focusedHref) {
+if (menuButtonFocused) {
+    document.querySelector('#main-header .menu-button').focus();
+} else if (focusedHref) {
     [...document.querySelectorAll('#main-header a')]
         .find(link => link.getAttribute('href') === focusedHref)
         ?.focus();

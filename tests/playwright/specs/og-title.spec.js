@@ -3,7 +3,6 @@ const { test, expect } = require('../fixtureData');
 
 const pages = [
     ['/', 'Firefox Public Data Report'],
-    ['/contact', 'Contact | Firefox Public Data Report'],
     ['/dashboard/hardware', 'Hardware Across the Web | Firefox Public Data Report'],
 ];
 
@@ -19,7 +18,7 @@ for (const [path, title] of pages) {
 }
 
 test('Navigating between pages keeps a single og:title', async ({ page }) => {
-    await page.goto('/contact');
+    await page.goto('/');
     await page.locator('#main-navigation a', { hasText: 'Hardware' }).click();
     await expect(page).toHaveTitle('Hardware Across the Web | Firefox Public Data Report');
 

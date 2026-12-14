@@ -94,3 +94,21 @@ test('A header link focused before the scripts run keeps focus when React takes 
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/dashboard/usage-behavior');
 });
+
+test('On a phone, a menu button focused before the scripts run keeps focus when React takes over', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    const releaseScripts = await holdRequests(page, url => url.pathname === '/src/index.jsx');
+    await page.goto('/', { waitUntil: 'commit' });
+    const shellButton = page.locator('.app-shell .menu-button');
+    await shellButton.focus();
+    await expect(shellButton).toBeFocused();
+
+    releaseScripts();
+    await expect(page.locator('#application')).toBeAttached();
+
+    const button = page.locator('#application .menu-button');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+});

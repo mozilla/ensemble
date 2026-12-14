@@ -30,9 +30,10 @@ how to work in the code, not what the code is.
     npm run test:playwright:firefox      # recorded specs in Firefox over WebDriver BiDi (CI's non-required
                                           # check); needs Firefox installed, which Playwright doesn't download
     npm run record:fixtures              # re-record tests/playwright/fixtures/
+    npm run generate:og-image            # redraw public/img/ogimage-v2.png, the sharing image
 
 Run one Vitest file directly: `npx vitest run src/tests/jest/Dashboard.test.jsx` (confirmed
-working). Run one Playwright spec directly: `npx playwright test contact.spec.js`.
+working). Run one Playwright spec directly: `npx playwright test home.spec.js`.
 
 **Environment:** `.env` is checked into git and holds only public build-time config —
 `VITE_SITE_TITLE='Firefox Public Data Report'`, `VITE_VALUE_DECIMAL_PLACES=3`. These are consumed by
@@ -55,17 +56,17 @@ plain text, so a real credential never belongs in one, and this `.env` file deli
   `with` prefix; `lib/lazyLoad.jsx` and `lib/LazyBoundary.jsx` are the exceptions (a small loader
   helper and an error-boundary component, not components themselves in the first case).
 - One component per file, always `export default`. There are no named component exports anywhere in
-  this repository; the only named exports at all are the four helpers in `lib/utils.js`,
+  this repository; the only named exports at all are the helpers in `lib/utils.js`,
   `initPlausible` in `lib/measure.js`, and `unregister` in `registerServiceWorker.js`.
 - The container/view split is the organizing principle — see `docs/architecture/frontend.md`.
   `containers/X.jsx` holds state and fetching and renders `views/X.jsx` with formatted props
-  (`ChartContainer` → `Chart`, `DataTableContainer` → `DataTable`). Keep new state out of `views/`.
-- Function components are the default (15 of 20 views), written as anonymous default-exported
+  (`ChartContainer` → `Chart`, `DataTableContainer` → `DataTable`). Keep new data state out of
+  `views/`: a view may hold only its own UI state, with `useState`.
+- Function components are the default (18 of 22 views), written as anonymous default-exported
   arrows — `export default props => (...)` — with no `displayName` (hence `react/display-name:
   off`). Use a class only where state, refs, or lifecycle are genuinely needed: all 6 containers
-  plus `SummaryMetric.jsx` (d3 + `React.createRef`), `MetricsGraphics.jsx` (metrics-graphics +
-  `React.createRef`), `Spinner.jsx`, `MetricOverview.jsx`, `Footer.jsx`, and `LazyBoundary.jsx` (an error boundary, which must be a class component).
-- Leading underscore for private class-property handlers (`_onRegionChange`, `_drawChart`,
+  plus `ObservablePlot.jsx` (Observable Plot + `React.createRef`), `Spinner.jsx`, `MetricOverview.jsx`, `Footer.jsx`, and `LazyBoundary.jsx` (an error boundary, which must be a class component).
+- Leading underscore for private class-property handlers (`_onRegionChange`, `_onDateChange`,
   `_setChartSize`). Keep using it in new code.
 - Locals named `maybeX` hold a JSX fragment or `null` (`maybeDescription`, `maybeSummaryMetrics`,
   `maybeRegion`, `maybeGraphURL`). Keep the idiom.
@@ -120,21 +121,37 @@ built-in method outside the policy ships as-is and throws in older browsers. Tes
 CLI (`npm run build:css` / `watch:css`). Vite never sees the Stylus — this pipeline predates the
 build tool and remains fully independent of it. One `.styl` file per component (PascalCase,
 mirroring the component), plus `Application.styl` (global reset, Mozilla Headline and Mozilla
-Text `@font-face`, body type, roughly 146 lines) and shared partials `Metric.styl` and
-`LabelledSelector.styl`.
+Text `@font-face`, body type, the page's frame, roughly 210 lines) and shared partials
+`Metric.styl` and `LabelledSelector.styl`.
 
-Shared variables live in `src/components/views/styl/includes/lib.styl`, and it is nearly empty:
-`$base-tablet`, `$base-desktop`, `$link-color-normal = #0070ff`, and a `// TODO: padding/margin
-spacing.` comment. Import it per-file with `@import 'includes/lib'` — it is not globally injected.
-There is no mixins file; most colors are hardcoded hex inline (stylint's `colors` check is off).
+Shared variables and mixins live in `src/components/views/styl/includes/lib.styl`: the
+breakpoints, the focus ring's colour, the links' underline thickness, the Firefox.com design
+system's colours (named as in its Figma file), the font stacks, `$column-padding` and
+`$frame-padding` for the centred content column and the header's and footer's content, the
+dropdowns' and page buttons' heights, a mixin for each of the design's type styles, `page-title()`
+for the dashboards' and Not Found's titles, and `trim()` and `figma-gap()`. Import it per-file with
+`@import 'includes/lib'` — it is not globally injected.
+Older stylesheets still hardcode hex colours inline (stylint's `colors` check is off).
+
+Figma measures the space between two lines of text from the baseline of one to the top of the
+capitals of the next. Turn such a gap into a CSS margin with `figma-gap()`, rather than trimming
+the text with `text-box-trim`: the fallback fonts' capitals are a different height from the
+Mozilla fonts', so trimmed text would move when the fonts arrive, which `font-fallback.spec.js`
+catches. Padding is measured to the capitals too, so text right after a padding, such as a
+dashboard's title below `main`'s, needs `figma-gap(0, 0, trim(…))` as its top margin.
 
 This styling is not BEM. ID selectors carry the page landmarks — `#application`, `#main-header`,
 `#main-navigation`, `#dashboard`, `#summary-metrics`, `#region`,
 `#introduction` — with flat lowercase-dash classes for repeated pieces (`.metric-overview`,
-`.dashboard-section`, `.data-table-wrapper`, `.labelled-selector`, `.next-button`, `.striped`,
-`.highlighted`, `.bar-label`). Descendant nesting with `&` handles states; responsive rules live in
+`.dashboard-section`, `.data-table-wrapper`, `.labelled-selector`, `.page-buttons`, `.next-button`, `.striped`,
+`.bar-label`). Descendant nesting with `&` handles states; responsive rules live in
 `@media $base-tablet` / `@media $base-desktop` blocks at the bottom of each file. **Those element
 IDs are also the end-to-end test selectors — renaming one breaks those tests silently.**
+
+Inside a `@media` block, write a nested media query's selectors out in full. Stylus drops `&`
+there: `.menu-button { @media (forced-colors: active) { &::before { … } } }` inside
+`@media $menu-collapsed` compiles to a bare `::before`, which matches every element. Check the
+compiled CSS after nesting one.
 
 stylint (`.stylintrc`) runs with `maxErrors: 0` and `maxWarnings: 0`, so any finding fails the lint.
 It enforces the CSS-like Stylus dialect, not the terse indented syntax: 4-space indent, single
@@ -181,16 +198,14 @@ with `vi.spyOn(console, 'error').mockImplementation(() => {})`. The existing sty
 Containers fetch through `src/lib/withFetch.jsx`, which calls `window.fetch` with a `Request` each
 time it fetches. Stub it with `fetchMock = vi.spyOn(window, 'fetch')` in `beforeEach` and read the
 URL from `fetchMock.mock.calls[n][0].url`; `SummaryMetricContainer.test.jsx` is the simplest
-example. The setup file restores the spy after each test. Containers whose view needs real layout (`views/Chart` uses Observable Plot,
-`views/SummaryMetric` draws with d3) are tested by replacing that view with `vi.mock` and asserting
-on the props it received. Plain-markup views such as `views/DataTable` render for real.
+example. The setup file restores the spy after each test. Containers whose view needs real layout (`views/Chart` uses Observable Plot) are tested by
+replacing that view with `vi.mock` and asserting on the props it received, as
+`SummaryMetricContainer.test.jsx` also does. Plain-markup views such as `views/DataTable` render for real.
 `Chart.test.jsx` renders the real `views/Chart`, because Observable Plot draws real SVG in jsdom, and
 asserts on the drawn chart: `svg.scale('y').domain`, tick text, line strokes against legend colors,
 and the `chart-*` classes on each mark. jsdom can't hover, so the readout tests set `svg.value` and
-dispatch an `input` event, as Plot does. `SummaryMetric.test.jsx` renders the real d3 summary bar,
-with `HTMLElement.prototype.offsetWidth` spied to 490: the bar sizes itself from its `.summary-metric`
-wrapper, which jsdom reports as 0px, and at 490px the bar draws at its 450px maximum, so segment
-widths are predictable.
+dispatch an `input` event, as Plot does. `SummaryMetric.test.jsx` renders the real summary bar, which is plain
+markup: each segment's share is its inline `flex-grow`, and the tests find its tabs and panels by role.
 `Routes.test.jsx` renders `views/Application` inside `MemoryRouter` through a single `renderAt(path)`
 function, so a router upgrade changes one place. It wraps the app in react-helmet-async's `HelmetProvider`.
 Any test that renders a page with a `<Helmet>` needs that provider:
@@ -204,7 +219,7 @@ repository root. Specs are `camelCase.spec.js` or `kebab-case.spec.js` (matching
 page under test), CommonJS. Every spec except `jsDisabled.spec.js` imports `test`, `expect` and,
 where needed, `readFixture` from `tests/playwright/fixtureData.js` rather than from
 `@playwright/test` — for example `test('Page loads', async ({ page }) => { await
-expect(page.locator('#contact')).toBeVisible(); })`. Shared helpers (`formatPercent`, `linkWorks`,
+expect(page.locator('#introduction')).toBeVisible(); })`. Shared helpers (`formatPercent`, `linkWorks`,
 `linksWork`, `flagForUpdate`, `metricTitleIsCorrect`, `changeRegionAndWaitForMetrics`) live in
 `tests/playwright/utils.js`. `linkWorks` and `linksWork` check only links within the app and skip
 external URLs, which failed too often for reasons outside this repository. `flagForUpdate`
