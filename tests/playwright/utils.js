@@ -128,6 +128,50 @@ async function iconContrast(locator, pseudo = null) {
     return paintContrast(locator, 'backgroundColor', pseudo);
 }
 
+// Every visible element with text of its own whose colour falls short of WCAG
+// AA against the nearest opaque background behind it: 4.5:1, or 3:1 for text
+// at least 24px, or 18.66px and bold. Opacity on the way up blends the text
+// into that background first. Disabled controls are exempt, as WCAG allows.
+async function textContrastFailures(page) {
+    const samples = await page.evaluate(() => {
+        const opaque = color => color !== 'transparent' && !/rgba\(.*, 0\)$/.test(color);
+        const ownsText = element => [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        const found = [];
+        for (const element of document.body.querySelectorAll('*')) {
+            if (!ownsText(element) || element.closest(':disabled, [aria-hidden="true"], noscript, script, style')) continue;
+            const box = element.getBoundingClientRect();
+            if (box.width <= 1 || box.height <= 1 || !element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+            const style = getComputedStyle(element);
+            let opacity = 1;
+            let node = element;
+            while (node && !opaque(getComputedStyle(node).backgroundColor)) {
+                opacity *= Number(getComputedStyle(node).opacity);
+                node = node.parentElement;
+            }
+            for (let above = node; above; above = above.parentElement) opacity *= Number(getComputedStyle(above).opacity);
+            found.push({
+                text: element.textContent.trim().slice(0, 40),
+                color: element instanceof SVGElement ? style.fill : style.color,
+                behind: node ? getComputedStyle(node).backgroundColor : 'rgb(255, 255, 255)',
+                opacity,
+                large: parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700),
+            });
+        }
+        return found;
+    });
+    const channels = color => color.match(/[\d.]+/g).map(Number);
+    const blend = (color, behind, opacity) => {
+        const [r, g, b, alpha = 1] = channels(color);
+        const under = channels(behind);
+        const amount = alpha * opacity;
+        return `rgb(${[r, g, b].map((channel, index) => channel * amount + under[index] * (1 - amount)).join(', ')})`;
+    };
+    return samples
+        .map(sample => ({ ...sample, ratio: contrastRatio(blend(sample.color, sample.behind, sample.opacity), sample.behind) }))
+        .filter(sample => sample.ratio < (sample.large ? 3 : 4.5))
+        .map(sample => `"${sample.text}": ${sample.color} on ${sample.behind}, ${sample.ratio.toFixed(2)}:1`);
+}
+
 // Draws User Activity's first chart with eleven populations, one in each of
 // the palette's colours.
 async function routeElevenPopulations(page) {
@@ -168,6 +212,7 @@ module.exports = {
     paintContrast,
     routeElevenPopulations,
     routeSixSegments,
+    textContrastFailures,
     holdRequests,
     formatPercent,
     linkWorks,

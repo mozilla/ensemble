@@ -140,6 +140,15 @@ needs a new role with both values, taking the dark one from springfield's dark t
 that is the same in both schemes, such as the footer's, is still written directly (stylint's
 `colors` check is off).
 
+Forced colours replace an icon mask's `background-color` with the forced background, so the icon
+vanishes. Give each mask a `@media (forced-colors: active)` rule with `forced-color-adjust: none`
+and a system colour (`ButtonText`, `LinkText` or `CanvasText`). The charts' and summary bars'
+colours, written in `Chart.jsx` and `SummaryMetric.jsx`, pair any colour too dark for the dark
+panel with a lighter one in a `light-dark()` string. `dark-mode.spec.js` checks every page's text,
+icons, chart lines and summary segments in the dark scheme. `forced-colors.spec.js` and
+`forced-colors-dark.spec.js` run the tests in `tests/playwright/forcedColorsTests.js` in a light and
+a dark forced theme, so a new colour is checked in both.
+
 Figma measures the space between two lines of text from the baseline of one to the top of the
 capitals of the next. Turn such a gap into a CSS margin with `figma-gap()`, rather than trimming
 the text with `text-box-trim`: the fallback fonts' capitals are a different height from the
@@ -209,7 +218,8 @@ example. The setup file restores the spy after each test. Containers whose view 
 replacing that view with `vi.mock` and asserting on the props it received, as
 `SummaryMetricContainer.test.jsx` also does. Plain-markup views such as `views/DataTable` render for real.
 `Chart.test.jsx` renders the real `views/Chart`, because Observable Plot draws real SVG in jsdom, and
-asserts on the drawn chart: `svg.scale('y').domain`, tick text, line strokes against legend colors,
+asserts on the drawn chart: `svg.scale('y').domain`, tick text, line strokes (a palette colour's
+`light-dark()` string, as written) against legend colors,
 and the `chart-*` classes on each mark. jsdom can't hover, so the readout tests set `svg.value` and
 dispatch an `input` event, as Plot does. `SummaryMetric.test.jsx` renders the real summary bar, which is plain
 markup: each segment's share is its inline `flex-grow`, and the tests find its tabs and panels by role.
@@ -227,8 +237,9 @@ page under test), CommonJS. Every spec except `jsDisabled.spec.js` imports `test
 where needed, `readFixture` from `tests/playwright/fixtureData.js` rather than from
 `@playwright/test` — for example `test('Page loads', async ({ page }) => { await
 expect(page.locator('#introduction')).toBeVisible(); })`. Shared helpers (`formatPercent`, `linkWorks`,
-`linksWork`, `flagForUpdate`, `metricTitleIsCorrect`, `changeRegionAndWaitForMetrics`) live in
-`tests/playwright/utils.js`. `linkWorks` and `linksWork` check only links within the app and skip
+`linksWork`, `flagForUpdate`, `metricTitleIsCorrect`, `changeRegionAndWaitForMetrics`, and the
+contrast helpers `contrastRatio`, `paintContrast`, `iconContrast` and `textContrastFailures`) live
+in `tests/playwright/utils.js`. `linkWorks` and `linksWork` check only links within the app and skip
 external URLs, which failed too often for reasons outside this repository. `flagForUpdate`
 deliberately fails when an element count changes, to force a human to look. Playwright starts the
 dev server itself (`webServer: { command: 'npm start', ... }`) if one isn't already running on

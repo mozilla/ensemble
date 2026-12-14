@@ -1,11 +1,11 @@
 const { test, expect } = require('../../fixtureData');
+const { forcedColorsTests } = require('../../forcedColorsTests');
 const { paintContrast, routeElevenPopulations, routeSixSegments } = require('../../utils');
 
 
 // Chromium takes a dark forced palette from the dark scheme, and Firefox from
-// these colours. Playwright allows launchOptions only at the top of a file, so
-// the dark forced theme has a file of its own. These options replace the
-// project's, so its executablePath is repeated.
+// these colours, with the link colours of its own dark theme. These options replace the project's, so its executablePath is
+// repeated.
 test.use({
     colorScheme: 'dark',
     launchOptions: {
@@ -14,15 +14,13 @@ test.use({
             'browser.display.document_color_use': 2,
             'browser.display.background_color': '#000000',
             'browser.display.foreground_color': '#ffffff',
+            'browser.anchor_color': '#8c8cff',
+            'browser.visited_color': '#ffadff',
         },
     },
 });
 
-test.beforeEach(async ({ page }) => {
-    await page.emulateMedia({ forcedColors: 'active' });
-    await page.goto('/');
-    expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
-});
+forcedColorsTests(test);
 
 // Chromium leaves SVG marks to follow the scheme (forced-color-adjust:
 // preserve-parent-color), and the summary segments opt out of forced colours,

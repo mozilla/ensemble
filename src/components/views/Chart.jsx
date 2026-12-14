@@ -33,7 +33,7 @@ const singlePopulationColor = 'light-dark(#7543e3, #ae8aff)';
 const singlePopulationAreaColor = 'light-dark(#f1e7f8, #4c2489)';
 
 // The relative luminance of the dark panel (#150226) behind the charts.
-const darkPanelLuminance = 0.0034;
+const darkPanelLuminance = 0.00343;
 
 function contrastOnDarkPanel(color) {
     return (color.luminance() + 0.05) / (darkPanelLuminance + 0.05);

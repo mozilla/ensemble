@@ -1,5 +1,6 @@
 const { test, expect } = require('../../fixtureData');
-const { contrastRatio, iconContrast, paintContrast, routeElevenPopulations, routeSixSegments } = require('../../utils');
+const { dashboards } = require('../../../../src/config.json');
+const { contrastRatio, iconContrast, paintContrast, routeElevenPopulations, routeSixSegments, textContrastFailures } = require('../../utils');
 
 
 // WCAG asks 3:1 of an icon that carries meaning.
@@ -8,6 +9,17 @@ const iconRatio = 3;
 for (const scheme of ['light', 'dark']) {
     test.describe(`In the ${scheme} scheme`, () => {
         test.use({ colorScheme: scheme });
+
+        test('the browser\'s theme colour is the page\'s background', async ({ page }) => {
+            await page.goto('/');
+            const { theme, background } = await page.evaluate(() => {
+                const meta = [...document.querySelectorAll('meta[name="theme-color"]')].find(tag => matchMedia(tag.media).matches);
+                const probe = document.body.appendChild(document.createElement('div'));
+                probe.style.color = meta.content;
+                return { theme: getComputedStyle(probe).color, background: getComputedStyle(document.querySelector('main')).backgroundColor };
+            });
+            expect(theme).toBe(background);
+        });
 
         test('the menu button\'s icon stands out from the button, open or closed', async ({ page }) => {
             await page.setViewportSize({ width: 393, height: 852 });
@@ -66,6 +78,28 @@ for (const scheme of ['light', 'dark']) {
 // white, so only the dark ones are held to it here.
 test.describe('In the dark scheme', () => {
     test.use({ colorScheme: 'dark' });
+
+    const pages = ['/', ...dashboards.map(dashboard => `/dashboard/${dashboard.key}`), '/not-a-page'];
+    for (const size of [{ width: 1280, height: 800 }, { width: 393, height: 852 }]) {
+        for (const path of pages) {
+            test(`every text on ${path} at ${size.width}px wide meets AA contrast`, async ({ page }) => {
+                await page.setViewportSize(size);
+                await page.goto(path);
+                await expect(page.locator('h1').first()).toBeVisible();
+                await page.waitForLoadState('networkidle');
+                await expect(page.locator('.spinner')).toHaveCount(0);
+                expect(await textContrastFailures(page)).toEqual([]);
+            });
+        }
+    }
+
+    test('every text in the open phone menu meets AA contrast', async ({ page }) => {
+        await page.setViewportSize({ width: 393, height: 852 });
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Menu' }).click();
+        await expect(page.locator('#main-navigation a').first()).toBeVisible();
+        expect(await textContrastFailures(page)).toEqual([]);
+    });
 
     test('each line of an eleven-population chart stands out from its panel', async ({ page }) => {
         await routeElevenPopulations(page);
