@@ -26,6 +26,7 @@ $grey-3 = #e8e8e8;
 // The dark theme's colours, from springfield's flare-dark-theme.css. springfield
 // calls $mid-grey grey-3, which the Figma file uses for #e8e8e8.
 $dark-purple-2 = #150226;
+$dark-purple-3 = #0c0117;
 $medium-purple = #4c2489;
 $light-purple = #7543e3;
 $soft-purple-4 = #c7a8ff;
@@ -35,7 +36,7 @@ $mid-grey = #7b7a82;
 // What the stylesheets use: each role's light colour, then its dark one, as
 // springfield's dark theme pairs them. light-dark() picks by the visitor's
 // colour scheme, which :root's color-scheme lets it follow.
-$page-color = light-dark(#fff, $dark-purple);
+$page-color = light-dark(#fff, $dark-purple-3);
 $text-color = light-dark($black-4, #fff);
 $body-text-color = light-dark($black-2, #fff);
 $heading-color = light-dark($dark-purple, #fff);
@@ -43,6 +44,7 @@ $secondary-text-color = light-dark($black-1, #fff);
 $strong-text-color = light-dark(#000, #fff);
 $focus-color = light-dark($link-color-hover, $soft-purple-4);
 $rule-color = light-dark($grey-3, $light-purple);
+$heading-rule-color = light-dark($grey-3, $soft-purple-4);
 $strong-rule-color = light-dark(#000, #fff);
 $panel-color = light-dark($grey-1, $dark-purple-2);
 $card-color = light-dark($grey-2, $purple);
