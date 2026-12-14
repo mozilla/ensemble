@@ -57,12 +57,14 @@
     }
 }
 
+// Masks, so that each icon takes a colour from the scheme.
 .purpose-cards {
     li::before {
-        background: url('../img/icons/globe-24.svg') no-repeat center / 32px;
+        background-color: $secondary-text-color;
         content: '';
         flex-shrink: 0;
         height: 32px;
+        mask: url('../img/icons/globe-24.svg') no-repeat center / 32px;
         width: 32px;
     }
 
@@ -138,5 +140,27 @@ $cards-row = unquote('all and (min-width: 768px)');
         p {
             margin-bottom: figma-gap(0, trim(16px, 1.4));
         }
+    }
+}
+
+// The arrow can't be a mask, which would hide the circle behind it.
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
+    .dashboard-cards li::after {
+        background-image: url('../img/icons/forward-24-white.svg');
+    }
+}
+
+// Forced colours would paint the masks in the background colour, and the
+// arrow's circle in the card's, so the arrow becomes a mask too.
+@media (forced-colors: active) {
+    .purpose-cards li::before {
+        background-color: CanvasText;
+        forced-color-adjust: none;
+    }
+
+    .dashboard-cards li::after {
+        background: LinkText;
+        forced-color-adjust: none;
+        mask: url('../img/icons/forward-24.svg') no-repeat center / 20px;
     }
 }

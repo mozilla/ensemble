@@ -89,7 +89,42 @@ async function holdRequests(page, matcher, handler = route => route.fallback()) 
     return release;
 }
 
+// WCAG's contrast ratio between two computed colours, rgb() or rgba() strings.
+// Alpha is ignored: pass colours that are opaque.
+function contrastRatio(colorA, colorB) {
+    const luminance = color => {
+        const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3).map(channel => {
+            const value = Number(channel) / 255;
+            return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+        });
+        return .2126 * r + .7152 * g + .0722 * b;
+    };
+    const [lighter, darker] = [luminance(colorA), luminance(colorB)].sort((x, y) => y - x);
+    return (lighter + .05) / (darker + .05);
+}
+
+// An icon drawn as a mask is painted in its background colour. Measures that
+// against the nearest opaque background behind it: the element's own, for a
+// pseudo-element, or else its ancestors'. An icon with no paint scores 0.
+async function iconContrast(locator, pseudo = null) {
+    const painted = color => color !== 'transparent' && !/rgba\(.*, 0\)$/.test(color);
+    const { icon, behind } = await locator.evaluate((element, pseudoElement) => {
+        const opaque = color => color !== 'transparent' && !/rgba\(.*, 0\)$/.test(color);
+        let node = pseudoElement ? element : element.parentElement;
+        while (node && !opaque(getComputedStyle(node).backgroundColor)) {
+            node = node.parentElement;
+        }
+        return {
+            icon: getComputedStyle(element, pseudoElement).backgroundColor,
+            behind: node ? getComputedStyle(node).backgroundColor : 'rgb(255, 255, 255)',
+        };
+    }, pseudo);
+    return { icon, behind, ratio: painted(icon) ? contrastRatio(icon, behind) : 0 };
+}
+
 module.exports = {
+    contrastRatio,
+    iconContrast,
     holdRequests,
     formatPercent,
     linkWorks,
