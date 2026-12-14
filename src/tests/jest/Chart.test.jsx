@@ -126,10 +126,10 @@ it('The legend lists every population in order, in the color of its line', () =>
     const { container, svg } = renderChart({ data: twoPopulations, showLegend: true });
 
     expect(legendEntries(container)).toEqual([
-        { text: '— High', color: cssColor('#4040e8') },
+        { text: '— High', color: cssColor('light-dark(#4040e8, #5a6afe)') },
         { text: '— Low', color: cssColor('#05b378') },
     ]);
-    expect(lineStrokes(svg)).toEqual(['#4040e8', '#05b378']);
+    expect(lineStrokes(svg)).toEqual(['light-dark(#4040e8, #5a6afe)', '#05b378']);
 });
 
 it('The legend is left out when it is not shown', () => {
@@ -147,7 +147,7 @@ it('A population with no points keeps its legend entry and color, and the others
 
     expect(legendEntries(container).map(entry => entry.text)).toEqual(['— High', '— Missing', '— Low']);
     expect(legendEntries(container)[1].color).toBe(cssColor('#05b378'));
-    expect(lineStrokes(svg)).toEqual(['#4040e8', '#db4437']);
+    expect(lineStrokes(svg)).toEqual(['light-dark(#4040e8, #5a6afe)', '#db4437']);
 });
 
 it('Charts with more than 11 populations get one generated color per population, matching the legend', () => {
@@ -161,13 +161,31 @@ it('Charts with more than 11 populations get one generated color per population,
     expect(legendEntries(container).map(entry => entry.color)).toEqual(strokes.map(cssColor));
 });
 
+function relativeLuminance(hex) {
+    const [r, g, b] = [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16) / 255)
+        .map(channel => (channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4));
+    return .2126 * r + .7152 * g + .0722 * b;
+}
+
+it('Each generated color reads on the dark panel, in a light-dark() pair when it must be lightened', () => {
+    const thirtyPopulations = [...Array(30).keys()].map(index => dates.map(x => ({ x, y: 100 - index })));
+    const legend = thirtyPopulations.map((population, index) => `Population ${index + 1}`);
+    const strokes = lineStrokes(renderChart({ data: thirtyPopulations, legend, numPopulations: 30 }).svg);
+
+    const panel = relativeLuminance('#150226');
+    for (const stroke of strokes) {
+        const dark = stroke.match(/#[0-9a-f]{6}(?=\)$)|^#[0-9a-f]{6}$/)[0];
+        expect((relativeLuminance(dark) + .05) / (panel + .05)).toBeGreaterThanOrEqual(4.5);
+    }
+});
+
 it('Up to 11 populations use the site palette, the 11th being black', () => {
     const elevenPopulations = [...Array(11).keys()].map(index => dates.map(x => ({ x, y: 100 - index })));
     const legend = elevenPopulations.map((population, index) => `Population ${index + 1}`);
     const strokes = lineStrokes(renderChart({ data: elevenPopulations, legend, numPopulations: 11 }).svg);
 
-    expect(strokes[0]).toBe('#4040e8');
-    expect(strokes[10]).toBe('#000000');
+    expect(strokes[0]).toBe('light-dark(#4040e8, #5a6afe)');
+    expect(strokes[10]).toBe('light-dark(#000000, #ffffff)');
 });
 
 it('Lines are drawn in date order even when the data is not', () => {
@@ -189,8 +207,8 @@ it('A single population is drawn in purple over an opaque pale purple area, bene
     const { svg } = renderChart({ data: [twoPopulations[0]], legend: ['Only'] });
     const area = svg.querySelector('g.chart-area');
 
-    expect(lineStrokes(svg)).toEqual(['#7543e3']);
-    expect(area.getAttribute('fill')).toBe('#f1e7f8');
+    expect(lineStrokes(svg)).toEqual(['light-dark(#7543e3, #ae8aff)']);
+    expect(area.getAttribute('fill')).toBe('light-dark(#f1e7f8, #4c2489)');
     expect(area.getAttribute('fill-opacity')).toBeNull();
     expect(area.compareDocumentPosition(svg.querySelector('.chart-axis-line')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
@@ -333,7 +351,7 @@ it('A population\'s line breaks across weeks it is missing from, when other popu
         ],
     }).svg;
 
-    expect(lineSegments(svg, '#4040e8')).toBe(1);
+    expect(lineSegments(svg, 'light-dark(#4040e8, #5a6afe)')).toBe(1);
     expect(lineSegments(svg, '#05b378')).toBe(2);
     expect(svg.querySelectorAll('g.chart-point circle')).toHaveLength(0);
 });
@@ -361,7 +379,7 @@ it('A week that no population has does not break the lines', () => {
         ],
     }).svg;
 
-    expect(lineSegments(svg, '#4040e8')).toBe(1);
+    expect(lineSegments(svg, 'light-dark(#4040e8, #5a6afe)')).toBe(1);
     expect(lineSegments(svg, '#05b378')).toBe(1);
 });
 

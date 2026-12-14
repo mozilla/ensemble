@@ -10,7 +10,7 @@
     width: 100%;
 
     label {
-        color: $black-4;
+        color: $text-color;
         text-body-md();
 
         &::after {
@@ -20,10 +20,10 @@
 
     select {
         appearance: none;
-        background: $grey-1 url('../img/icons/chevron-down-20.svg') no-repeat right 24px center / 20px;
-        border: 1px solid $grey-3;
+        background: $pill-color url('../img/icons/chevron-down-20.svg') no-repeat right 24px center / 20px;
+        border: 1px solid $field-border-color;
         border-radius: 200px;
-        color: $black-4;
+        color: $text-color;
         height: $pill-height;
         margin: 0;
         min-width: 0;
@@ -31,7 +31,7 @@
         text-button-sm();
 
         &:focus-visible {
-            outline: 2px solid $link-color-hover;
+            outline: 2px solid $focus-color;
             outline-offset: 2px;
         }
     }
@@ -42,7 +42,7 @@
 
     select {
         background-image: url('../img/icons/chevron-down-20-black-1.svg');
-        color: $black-1;
+        color: $secondary-text-color;
         flex-grow: 1;
     }
 }
@@ -65,8 +65,16 @@
     }
 }
 
-// Forced colours leave the chevrons' dark fill, which a dark theme hides, so
-// there the browser draws its own arrow.
+// A <select> can't have a pseudo-element to carry a mask, so its chevron is an
+// image, with a white copy for the dark scheme.
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
+    .labelled-selector select, #region .labelled-selector select {
+        background-image: url('../img/icons/chevron-down-20-white.svg');
+    }
+}
+
+// Forced colours leave the chevrons' fill, which a dark theme hides, so there
+// the browser draws its own arrow.
 @media (forced-colors: active) {
     .labelled-selector select, #region .labelled-selector select {
         appearance: auto;

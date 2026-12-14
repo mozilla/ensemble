@@ -199,3 +199,49 @@ image-replaced() {
         }
     }
 }
+
+// Forced colours leave the white icons, which a light theme hides, so there
+// each is a mask in the links' colour. On ::before, so that the link keeps
+// its focus ring. .c-footer to outrank the classes that set each image.
+@media (forced-colors: active) {
+    .c-footer .c-footer-primary-logo a, .c-footer .c-footer-links-social a {
+        background-image: none;
+    }
+
+    .c-footer-primary-logo a::before, .c-footer-links-social a::before {
+        background-color: LinkText;
+        content: '';
+        display: block;
+        forced-color-adjust: none;
+        height: 100%;
+        mask: no-repeat center / contain;
+    }
+
+    .c-footer-primary-logo a::before {
+        mask-image: url(../img/footer/firefox-logo-white.svg);
+    }
+
+    .c-footer-links-social .bluesky::before {
+        mask-image: url(../img/footer/bluesky-white.svg);
+    }
+
+    .c-footer-links-social .instagram::before {
+        mask-image: url(../img/footer/instagram-white.svg);
+    }
+
+    .c-footer-links-social .linkedin::before {
+        mask-image: url(../img/footer/linkedin-white.svg);
+    }
+
+    .c-footer-links-social .spotify::before {
+        mask-image: url(../img/footer/spotify-white.svg);
+    }
+
+    .c-footer-links-social .tiktok::before {
+        mask-image: url(../img/footer/tiktok-white.svg);
+    }
+
+    .c-footer-links-social .youtube::before {
+        mask-image: url(../img/footer/youtube-white.svg);
+    }
+}

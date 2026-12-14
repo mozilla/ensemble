@@ -37,7 +37,7 @@
     padding: 0;
 
     li {
-        background-color: $grey-2;
+        background-color: $card-color;
         border-radius: 24px;
         display: flex;
         flex-direction: column;
@@ -47,7 +47,7 @@
 
     // The padding runs to the title's capitals.
     h3 {
-        color: $black-4;
+        color: $text-color;
         margin: figma-gap(0, 0, trim(24px, 1.1)) 0 0;
         text-title-xs();
     }
@@ -57,12 +57,14 @@
     }
 }
 
+// Masks, so that each icon takes a colour from the scheme.
 .purpose-cards {
     li::before {
-        background: url('../img/icons/globe-24.svg') no-repeat center / 32px;
+        background-color: $secondary-text-color;
         content: '';
         flex-shrink: 0;
         height: 32px;
+        mask: url('../img/icons/globe-24.svg') no-repeat center / 32px;
         width: 32px;
     }
 
@@ -75,7 +77,7 @@
     // The arrow, at the bottom right however tall the card is.
     li::after {
         align-self: flex-end;
-        background: #fff url('../img/icons/forward-24.svg') no-repeat center / 20px;
+        background: $page-color url('../img/icons/forward-24.svg') no-repeat center / 20px;
         border-radius: 8px;
         content: '';
         flex-shrink: 0;
@@ -110,14 +112,14 @@
         }
 
         &:focus-visible::after {
-            outline: 2px solid $link-color-hover;
+            outline: 2px solid $focus-color;
             outline-offset: 2px;
         }
     }
 
     // Two selectors: Stylus splits a list inside :has() as if it were two.
     li:has(a:hover), li:has(a:focus-visible) {
-        background-color: $soft-purple-1;
+        background-color: $highlight-color;
     }
 }
 
@@ -138,5 +140,27 @@ $cards-row = unquote('all and (min-width: 768px)');
         p {
             margin-bottom: figma-gap(0, trim(16px, 1.4));
         }
+    }
+}
+
+// The arrow can't be a mask, which would hide the circle behind it.
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
+    .dashboard-cards li::after {
+        background-image: url('../img/icons/forward-24-white.svg');
+    }
+}
+
+// Forced colours would paint the masks in the background colour, and the
+// arrow's circle in the card's, so the arrow becomes a mask too.
+@media (forced-colors: active) {
+    .purpose-cards li::before {
+        background-color: CanvasText;
+        forced-color-adjust: none;
+    }
+
+    .dashboard-cards li::after {
+        background: LinkText;
+        forced-color-adjust: none;
+        mask: url('../img/icons/forward-24.svg') no-repeat center / 20px;
     }
 }

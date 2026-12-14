@@ -139,7 +139,7 @@ test('The cards are in rows on a wide screen and in one column on a phone', asyn
 // there in the id Figma gave its group.
 test('Each purpose card opens with the globe', async ({ page }) => {
     await cardsShown(page);
-    const icons = await page.locator('.purpose-cards li').evaluateAll(els => els.map(el => getComputedStyle(el, '::before').backgroundImage));
+    const icons = await page.locator('.purpose-cards li').evaluateAll(els => els.map(el => getComputedStyle(el, '::before').maskImage));
     for (const icon of icons) {
         expect(icon).toContain('globe-24');
     }

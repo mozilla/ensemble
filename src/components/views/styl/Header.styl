@@ -10,7 +10,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
 // Its menu opens over the dashboard's sticky header.
 #main-header {
     align-items: center;
-    background-color: #fff;
+    background-color: $page-color;
     display: flex;
     flex-wrap: wrap;
     gap: 12px 32px;
@@ -20,7 +20,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
     z-index: 2;
 
     h1 {
-        color: $black-4;
+        color: $text-color;
         margin: 0;
         text-title-sm();
         font-size: 24px;
@@ -68,7 +68,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
     // header in index.html can't.
     a {
         align-items: center;
-        color: $black-4;
+        color: $text-color;
         display: inline-flex;
         flex-direction: column;
         text-decoration: none;
@@ -102,7 +102,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
     }
 
     .menu-button {
-        background: $soft-purple-1 url('../img/icons/app-menu-24.svg') no-repeat right 4px center / 24px;
+        background-color: $highlight-color;
         border: 0;
         border-radius: 8px;
         cursor: pointer;
@@ -112,38 +112,35 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
         padding: 0;
         width: 32px;
 
-        &[aria-expanded='true'] {
-            background-image: url('../img/icons/cross-24.svg');
-        }
-
         &:focus-visible {
-            outline: 2px solid $link-color-hover;
+            outline: 2px solid $focus-color;
             outline-offset: 2px;
         }
-    }
 
-    // Forced colours leave the icons' dark fill, which a dark theme hides, so
-    // there each icon is a mask in the button's text colour. Not a mask on the
-    // button, which would hide its focus ring too. Whole selectors, because
-    // Stylus drops & in a media query nested inside this one.
-    @media (forced-colors: active) {
-        .menu-button, .menu-button[aria-expanded='true'] {
-            background-image: none;
-        }
-
-        .menu-button::before {
-            background-color: ButtonText;
+        // A mask, so that the icon takes the text colour in either scheme. Not
+        // a mask on the button, which would hide its focus ring too.
+        &::before {
+            background-color: $text-color;
             content: '';
             display: block;
-            forced-color-adjust: none;
             height: 24px;
             margin: 4px;
             mask: url('../img/icons/app-menu-24.svg') no-repeat center / 24px;
             width: 24px;
         }
 
-        .menu-button[aria-expanded='true']::before {
+        &[aria-expanded='true']::before {
             mask-image: url('../img/icons/cross-24.svg');
+        }
+    }
+
+    // Forced colours would paint the mask in the button's background colour.
+    // Whole selectors, because Stylus drops & in a media query nested inside
+    // this one.
+    @media (forced-colors: active) {
+        .menu-button::before {
+            background-color: ButtonText;
+            forced-color-adjust: none;
         }
     }
 
@@ -151,10 +148,10 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
         display: none;
     }
 
-    // The open menu: a white panel filling the window below the header, with
+    // The open menu: a panel filling the window below the header, with
     // a rule at its top and the links centred in the space below that.
     #main-navigation {
-        background-color: #fff;
+        background-color: $page-color;
         display: flex;
         flex-direction: column;
         height: calc(100svh - 56px);
@@ -165,7 +162,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
         top: 100%;
 
         &::before {
-            border-top: 1px solid $grey-3;
+            border-top: 1px solid $rule-color;
             content: '';
         }
 
@@ -214,6 +211,31 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
 
         .nav-hardware a::before {
             background-image: url('../img/icons/local-network-16.svg');
+        }
+    }
+
+    // Forced colours leave the icons' purple, too faint on a light theme, so
+    // there each is a mask in the links' colour.
+    @media (forced-colors: active) {
+        #main-navigation a::before {
+            background: LinkText;
+            forced-color-adjust: none;
+            mask: no-repeat center / 16px;
+        }
+
+        #main-navigation .nav-user-activity a::before {
+            background-image: none;
+            mask-image: url('../img/icons/activity-72.svg');
+        }
+
+        #main-navigation .nav-usage-behavior a::before {
+            background-image: none;
+            mask-image: url('../img/icons/cursor-arrow-24.svg');
+        }
+
+        #main-navigation .nav-hardware a::before {
+            background-image: none;
+            mask-image: url('../img/icons/local-network-16.svg');
         }
     }
 }

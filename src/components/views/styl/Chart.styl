@@ -1,3 +1,5 @@
+@import 'includes/lib';
+
 /* A fixed single line whose text can't widen the chart around it, so that
    showing or clearing the hovered value never moves anything on the page.
    When the line is too long, only the population name is cut short. */
@@ -25,7 +27,7 @@
 }
 
 .chart-marker-label text {
-    fill: #000;
+    fill: $strong-text-color;
     font-size: .8rem;
     opacity: .6;
 }
@@ -36,7 +38,7 @@
 
 .chart-svg {
     g[aria-label$='tick label'] text {
-        fill: #000;
+        fill: $strong-text-color;
         font-size: .9rem;
         opacity: .6;
     }

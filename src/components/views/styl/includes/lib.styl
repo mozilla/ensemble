@@ -5,7 +5,7 @@ $base-desktop = unquote('all and (min-width: 1200px)');
 $below-tablet = unquote('all and (max-width: 549.98px)');
 
 // Colours
-// Protocol's $color-link-hover token, which the focus rings use.
+// Protocol's $color-link-hover token, the focus rings' light colour.
 $link-color-hover = #0250bb;
 
 // Text links and the header's links on hover.
@@ -22,6 +22,38 @@ $black-1 = #42414d;
 $grey-1 = #f9f9fb;
 $grey-2 = #efeff1;
 $grey-3 = #e8e8e8;
+
+// The dark theme's colours, from springfield's flare-dark-theme.css. springfield
+// calls $mid-grey grey-3, which the Figma file uses for #e8e8e8.
+$dark-purple-2 = #150226;
+$dark-purple-3 = #0c0117;
+$medium-purple = #4c2489;
+$light-purple = #7543e3;
+$soft-purple-4 = #c7a8ff;
+$soft-purple-5 = #ae8aff;
+$mid-grey = #7b7a82;
+
+// What the stylesheets use: each role's light colour, then its dark one, as
+// springfield's dark theme pairs them. light-dark() picks by the visitor's
+// colour scheme, which :root's color-scheme lets it follow.
+$page-color = light-dark(#fff, $dark-purple-3);
+$text-color = light-dark($black-4, #fff);
+$body-text-color = light-dark($black-2, #fff);
+$heading-color = light-dark($dark-purple, #fff);
+$secondary-text-color = light-dark($black-1, #fff);
+$strong-text-color = light-dark(#000, #fff);
+$focus-color = light-dark($link-color-hover, $soft-purple-4);
+$rule-color = light-dark($grey-3, $light-purple);
+$heading-rule-color = light-dark($grey-3, $soft-purple-4);
+$strong-rule-color = light-dark(#000, #fff);
+$panel-color = light-dark($grey-1, $dark-purple-2);
+$card-color = light-dark($grey-2, $purple);
+$stripe-color = light-dark($grey-2, $dark-purple);
+$highlight-color = light-dark($soft-purple-1, $medium-purple);
+$pill-color = light-dark($grey-1, $medium-purple);
+$pill-border-color = light-dark($grey-2, $purple);
+$pill-hover-color = light-dark($black-1, $light-purple);
+$field-border-color = light-dark($grey-3, $purple);
 
 // Side padding that centres a column of at most this width, with at least
 // 16px either side of it. A percentage of the window's width: put it on a box
@@ -138,7 +170,7 @@ figma-gap($gap, $above = 0, $below = 0) {
 // A page's title, as on the dashboards. main's padding runs to its capitals,
 // as in the design.
 page-title() {
-    color: $black-4;
+    color: $text-color;
     margin: figma-gap(0, 0, trim(32px, 1)) 0 0;
     text-title-md();
 
