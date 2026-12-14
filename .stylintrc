@@ -8,6 +8,7 @@
     "cssLiteral": "never",
     "customProperties": [
         "aspect-ratio",
+        "color-scheme",
         "contain",
         "container-type",
         "forced-color-adjust",

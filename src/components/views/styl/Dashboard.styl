@@ -40,7 +40,7 @@ $region-description-gap = figma-gap(24px, 0, trim(16px, 1.4));
 }
 
 #dashboard-description {
-    color: $black-4;
+    color: $text-color;
     margin: $phone-description-gap 0 figma-gap(80px, trim(16px, 1.4), trim(32px, 1));
 
     p:first-child {
@@ -127,13 +127,13 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
     }
 }
 
-// The header's white background runs the width of the window, as an image
+// The header's background runs the width of the window, as an image
 // outside its box, which doesn't widen the page. Its padding makes room above
 // and below once it's stuck, and its margins take that back where it sits in
 // the page. Above the dashboard's summary bars, and below the header's menu.
 @media $header-sticks {
     .dashboard-header {
-        border-image: linear-gradient(#fff, #fff) 0 fill / 0 / 0 100vmax;
+        border-image: linear-gradient($page-color, $page-color) 0 fill / 0 / 0 100vmax;
         margin-bottom: (- $header-padding);
         margin-top: round($phone-title-trim - $header-padding, 2);
         padding: $header-padding 0;
@@ -147,9 +147,9 @@ $summary-row-gap = figma-gap(24px, trim(16px, 1.4), trim(24px, 1.1));
         margin-top: 0;
     }
 
-    // A grey rule along its bottom once stuck.
+    // A rule along its bottom once stuck.
     .dashboard-header.stuck {
-        border-image-source: linear-gradient(#fff calc(100% - 1px), $grey-3 0);
+        border-image-source: linear-gradient($page-color calc(100% - 1px), $rule-color 0);
 
         #dashboard-title {
             font-size: 24px;

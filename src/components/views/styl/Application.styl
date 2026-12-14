@@ -1,7 +1,9 @@
 @import 'includes/lib';
 
+// Light or dark as the visitor's settings ask, which light-dark() follows.
 html {
     box-sizing: border-box;
+    color-scheme: light dark;
 }
 
 // Only woff2: every browser that can run this app supports it.
@@ -98,7 +100,7 @@ html {
 }
 
 body {
-    color: $black-2;
+    color: $body-text-color;
     text-body-sm();
     margin: 0;
     padding: 0;
@@ -118,9 +120,9 @@ body {
     position: relative;
 }
 
-// The page itself: a white card, with the content in a centred column.
+// The page itself: a card, with the content in a centred column.
 main {
-    background-color: #fff;
+    background-color: $page-color;
     border-radius: 0 0 48px 48px;
     flex-grow: 1;
     padding: 80px $column-padding;
@@ -163,7 +165,7 @@ a:hover, a:focus-visible {
 }
 
 a:focus-visible {
-    outline: 2px solid $link-color-hover;
+    outline: 2px solid $focus-color;
     outline-offset: 2px;
 }
 
@@ -179,7 +181,7 @@ sup {
 }
 
 h1, h2, h3, h4, h5, h6 {
-    color: $dark-purple;
+    color: $heading-color;
     font-family: $font-family-headline;
 }
 

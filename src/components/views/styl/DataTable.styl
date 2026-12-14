@@ -8,11 +8,11 @@
 
 .data-table {
     border-collapse: collapse;
-    color: $black-4;
+    color: $text-color;
     width: 100%;
 
     th {
-        border-bottom: 1px solid #000;
+        border-bottom: 1px solid $strong-rule-color;
         padding: figma-gap(16px, trim(16px, 1.1)) 16px;
         text-title-xxxs();
     }
@@ -55,7 +55,7 @@
         max-width: 145px;
     }
     tbody tr:nth-child(even) td {
-        background-color: $grey-2;
+        background-color: $card-color;
     }
 }
 

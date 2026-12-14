@@ -10,7 +10,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
 // Its menu opens over the dashboard's sticky header.
 #main-header {
     align-items: center;
-    background-color: #fff;
+    background-color: $page-color;
     display: flex;
     flex-wrap: wrap;
     gap: 12px 32px;
@@ -20,7 +20,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
     z-index: 2;
 
     h1 {
-        color: $black-4;
+        color: $text-color;
         margin: 0;
         text-title-sm();
         font-size: 24px;
@@ -68,7 +68,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
     // header in index.html can't.
     a {
         align-items: center;
-        color: $black-4;
+        color: $text-color;
         display: inline-flex;
         flex-direction: column;
         text-decoration: none;
@@ -102,7 +102,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
     }
 
     .menu-button {
-        background: $soft-purple-1 url('../img/icons/app-menu-24.svg') no-repeat right 4px center / 24px;
+        background: $highlight-color url('../img/icons/app-menu-24.svg') no-repeat right 4px center / 24px;
         border: 0;
         border-radius: 8px;
         cursor: pointer;
@@ -117,7 +117,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
         }
 
         &:focus-visible {
-            outline: 2px solid $link-color-hover;
+            outline: 2px solid $focus-color;
             outline-offset: 2px;
         }
     }
@@ -151,10 +151,10 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
         display: none;
     }
 
-    // The open menu: a white panel filling the window below the header, with
+    // The open menu: a panel filling the window below the header, with
     // a rule at its top and the links centred in the space below that.
     #main-navigation {
-        background-color: #fff;
+        background-color: $page-color;
         display: flex;
         flex-direction: column;
         height: calc(100svh - 56px);
@@ -165,7 +165,7 @@ $menu-collapsed = unquote('all and (max-width: 789.98px) and (scripting: enabled
         top: 100%;
 
         &::before {
-            border-top: 1px solid $grey-3;
+            border-top: 1px solid $rule-color;
             content: '';
         }
 

@@ -37,7 +37,7 @@
     padding: 0;
 
     li {
-        background-color: $grey-2;
+        background-color: $card-color;
         border-radius: 24px;
         display: flex;
         flex-direction: column;
@@ -47,7 +47,7 @@
 
     // The padding runs to the title's capitals.
     h3 {
-        color: $black-4;
+        color: $text-color;
         margin: figma-gap(0, 0, trim(24px, 1.1)) 0 0;
         text-title-xs();
     }
@@ -75,7 +75,7 @@
     // The arrow, at the bottom right however tall the card is.
     li::after {
         align-self: flex-end;
-        background: #fff url('../img/icons/forward-24.svg') no-repeat center / 20px;
+        background: $page-color url('../img/icons/forward-24.svg') no-repeat center / 20px;
         border-radius: 8px;
         content: '';
         flex-shrink: 0;
@@ -110,14 +110,14 @@
         }
 
         &:focus-visible::after {
-            outline: 2px solid $link-color-hover;
+            outline: 2px solid $focus-color;
             outline-offset: 2px;
         }
     }
 
     // Two selectors: Stylus splits a list inside :has() as if it were two.
     li:has(a:hover), li:has(a:focus-visible) {
-        background-color: $soft-purple-1;
+        background-color: $highlight-color;
     }
 }
 

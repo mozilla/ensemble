@@ -125,13 +125,20 @@ Text `@font-face`, body type, the page's frame, roughly 210 lines) and shared pa
 `Metric.styl` and `LabelledSelector.styl`.
 
 Shared variables and mixins live in `src/components/views/styl/includes/lib.styl`: the
-breakpoints, the focus ring's colour, the links' underline thickness, the Firefox.com design
-system's colours (named as in its Figma file), the font stacks, `$column-padding` and
+breakpoints, the links' underline thickness, the Firefox.com design system's colours (named as in
+its Figma file) and the dark theme's (from springfield's `flare-dark-theme.css`), the role colours
+built from them, the font stacks, `$column-padding` and
 `$frame-padding` for the centred content column and the header's and footer's content, the
 dropdowns' and page buttons' heights, a mixin for each of the design's type styles, `page-title()`
 for the dashboards' and Not Found's titles, and `trim()` and `figma-gap()`. Import it per-file with
 `@import 'includes/lib'` — it is not globally injected.
-Older stylesheets still hardcode hex colours inline (stylint's `colors` check is off).
+
+Colour things with a role (`$page-color`, `$text-color`, `$focus-color`, `$pill-color`, …), not a
+named colour or a hex value. Each role is `light-dark(<light>, <dark>)`, and `html`'s
+`color-scheme: light dark` makes it follow the visitor's light or dark setting. So a new colour
+needs a new role with both values, taking the dark one from springfield's dark theme. A colour
+that is the same in both schemes, such as the footer's, is still written directly (stylint's
+`colors` check is off).
 
 Figma measures the space between two lines of text from the baseline of one to the top of the
 capitals of the next. Turn such a gap into a CSS margin with `figma-gap()`, rather than trimming
