@@ -6,8 +6,16 @@ import './css/SummaryMetric.css';
 
 
 // The design's light purple, red, orange +1 and yellow -1, then its purple and
-// black 1 for bars with more segments than the design draws.
-const colors = ['#7543e3', '#ff453f', '#ff9456', '#ffe500', '#3a0f6e', '#42414d'];
+// black 1 for bars with more segments than the design draws. Those two would
+// vanish on the dark page, so it gets soft purple 4 and a mid grey instead.
+const colors = [
+    '#7543e3',
+    '#ff453f',
+    '#ff9456',
+    '#ffe500',
+    'light-dark(#3a0f6e, #c7a8ff)',
+    'light-dark(#42414d, #7b7a82)',
+];
 
 // The pointer is wider than a segment under this percentage of the bar.
 const arrowIgnoreThreshold = 4;

@@ -1,5 +1,5 @@
 const { test, expect } = require('../../fixtureData');
-const { iconContrast } = require('../../utils');
+const { contrastRatio, iconContrast, paintContrast, routeElevenPopulations, routeSixSegments } = require('../../utils');
 
 
 // WCAG asks 3:1 of an icon that carries meaning.
@@ -61,3 +61,41 @@ for (const scheme of ['light', 'dark']) {
         });
     });
 }
+
+// The light colours predate dark mode, and some of them fall short of 3:1 on
+// white, so only the dark ones are held to it here.
+test.describe('In the dark scheme', () => {
+    test.use({ colorScheme: 'dark' });
+
+    test('each line of an eleven-population chart stands out from its panel', async ({ page }) => {
+        await routeElevenPopulations(page);
+        await page.goto('/dashboard/user-activity');
+        const lines = page.locator('#metric-overview-1 g.chart-line path');
+        await expect(lines).toHaveCount(11);
+        for (const line of await lines.all()) {
+            expect((await paintContrast(line, 'stroke')).ratio).toBeGreaterThanOrEqual(iconRatio);
+        }
+    });
+
+    test('a single population\'s line stands out from its panel and from the quieter area below it', async ({ page }) => {
+        await page.goto('/dashboard/user-activity');
+        const chart = page.locator('.chart-svg').filter({ has: page.locator('g.chart-area') }).first();
+        const line = chart.locator('g.chart-line path');
+        await expect(line).toHaveCount(1);
+        const { paint: stroke, behind: panel, ratio } = await paintContrast(line, 'stroke');
+        expect(ratio).toBeGreaterThanOrEqual(iconRatio);
+        const area = await chart.locator('g.chart-area path').evaluate(path => getComputedStyle(path).fill);
+        expect(contrastRatio(stroke, area)).toBeGreaterThanOrEqual(iconRatio);
+        expect(contrastRatio(area, panel)).toBeLessThan(ratio);
+    });
+
+    test('each summary segment stands out from the page', async ({ page }) => {
+        await routeSixSegments(page);
+        await page.goto('/dashboard/hardware');
+        const segments = page.locator('#summary-metrics .summary-bar').first().getByRole('tab');
+        await expect(segments).toHaveCount(6);
+        for (const segment of await segments.all()) {
+            expect((await paintContrast(segment, 'backgroundColor')).ratio).toBeGreaterThanOrEqual(iconRatio);
+        }
+    });
+});

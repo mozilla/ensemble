@@ -11,25 +11,42 @@ import './css/Metric.css';
 
 // The colors the site has always used for the first eleven populations. Charts
 // with more populations than this get a generated color for each population
-// instead.
+// instead. A color too dark for the dark panel is paired with a lighter one of
+// the same hue, at least 4.5:1 on it.
 const paletteForUpToElevenPopulations = [
-    '#4040e8',
+    'light-dark(#4040e8, #5a6afe)',
     '#05b378',
     '#db4437',
     '#f8b128',
-    '#5c5c5c',
+    'light-dark(#5c5c5c, #797979)',
     '#4682b4',
     '#f673bf',
-    '#0b73b0',
-    '#006400',
-    '#92514f',
-    '#000000',
+    'light-dark(#0b73b0, #4ba3e3)',
+    'light-dark(#006400, #368a32)',
+    'light-dark(#92514f, #aa6764)',
+    'light-dark(#000000, #ffffff)',
 ];
 
 // A chart with a single population draws it in Firefox purple over a pale
 // purple area.
-const singlePopulationColor = '#7543e3';
-const singlePopulationAreaColor = '#f1e7f8';
+const singlePopulationColor = 'light-dark(#7543e3, #ae8aff)';
+const singlePopulationAreaColor = 'light-dark(#f1e7f8, #4c2489)';
+
+// The relative luminance of the dark panel (#150226) behind the charts.
+const darkPanelLuminance = 0.0034;
+
+function contrastOnDarkPanel(color) {
+    return (color.luminance() + 0.05) / (darkPanelLuminance + 0.05);
+}
+
+// The same hue, lightened until it reads on the dark panel.
+function forDarkPanel(color) {
+    let lighter = color;
+    for (let lightness = color.get('hcl.l'); contrastOnDarkPanel(lighter) < 4.5 && lightness < 100; lightness += 1) {
+        lighter = color.set('hcl.l', lightness);
+    }
+    return lighter.hex() === color.hex() ? color.hex() : `light-dark(${color.hex()}, ${lighter.hex()})`;
+}
 
 // Generating a palette takes several milliseconds, and the chart renders again
 // on every legend hover and focus, so each size is generated only once.
@@ -41,13 +58,14 @@ function paletteFor(numPopulations) {
     }
     if (!generatedPalettes.has(numPopulations)) {
         // The settings passed to distinctColors were chosen such that the
-        // generated colors will be readable on a white background.
+        // generated colors will be readable on a white background, and
+        // forDarkPanel pairs each with one readable on the dark panel.
         generatedPalettes.set(numPopulations, distinctColors({
             count: numPopulations,
             lightMin: 30,
             lightMax: 85,
             chromaMin: 10,
-        }).map(color => color.hex()));
+        }).map(forDarkPanel));
     }
     return generatedPalettes.get(numPopulations);
 }

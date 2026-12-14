@@ -1,5 +1,7 @@
 const { expect } = require('@playwright/test');
 
+const { readFixture, readDashboardFixture } = require('./fixtureData');
+
 
 // External links aren't checked: third-party bot walls, outages, and rate
 // limits made them fail for reasons unrelated to this repository's code.
@@ -106,25 +108,66 @@ function contrastRatio(colorA, colorB) {
 // An icon drawn as a mask is painted in its background colour. Measures that
 // against the nearest opaque background behind it: the element's own, for a
 // pseudo-element, or else its ancestors'. An icon with no paint scores 0.
-async function iconContrast(locator, pseudo = null) {
-    const painted = color => color !== 'transparent' && !/rgba\(.*, 0\)$/.test(color);
-    const { icon, behind } = await locator.evaluate((element, pseudoElement) => {
+async function paintContrast(locator, property, pseudo = null) {
+    const painted = color => color !== 'transparent' && color !== 'none' && !/rgba\(.*, 0\)$/.test(color);
+    const { paint, behind } = await locator.evaluate((element, [paintProperty, pseudoElement]) => {
         const opaque = color => color !== 'transparent' && !/rgba\(.*, 0\)$/.test(color);
         let node = pseudoElement ? element : element.parentElement;
         while (node && !opaque(getComputedStyle(node).backgroundColor)) {
             node = node.parentElement;
         }
         return {
-            icon: getComputedStyle(element, pseudoElement).backgroundColor,
+            paint: getComputedStyle(element, pseudoElement)[paintProperty],
             behind: node ? getComputedStyle(node).backgroundColor : 'rgb(255, 255, 255)',
         };
-    }, pseudo);
-    return { icon, behind, ratio: painted(icon) ? contrastRatio(icon, behind) : 0 };
+    }, [property, pseudo]);
+    return { paint, behind, ratio: painted(paint) ? contrastRatio(paint, behind) : 0 };
+}
+
+async function iconContrast(locator, pseudo = null) {
+    return paintContrast(locator, 'backgroundColor', pseudo);
+}
+
+// Draws User Activity's first chart with eleven populations, one in each of
+// the palette's colours.
+async function routeElevenPopulations(page) {
+    const dashboard = readDashboardFixture('user-activity');
+    const slug = dashboard.metrics[0];
+    const file = `user-activity/${dashboard.defaultCategory}/${slug}/index.json`;
+    const metric = readFixture(file);
+    const populations = Object.fromEntries([...Array(11).keys()].map(index => (
+        [`Population ${index + 1}`, dashboard.dates.map((date, dateIndex) => ({ x: date, y: 100 * (index + 1) + (dateIndex % 2) * 50 }))]
+    )));
+    await page.route(
+        url => decodeURIComponent(url.pathname).endsWith(`/${file}`),
+        route => route.fulfill({ json: { ...metric, axes: {}, data: { populations } } })
+    );
+}
+
+// Gives Hardware's first summary bar six segments, one in each of its colours.
+async function routeSixSegments(page) {
+    const dashboard = readDashboardFixture('hardware');
+    const file = `hardware/default/${dashboard.summaryMetrics[0]}/index.json`;
+    const metric = readFixture(file);
+    const onActiveDate = value => [{ x: dashboard.dates[0], y: value }];
+    const shares = [40, 20, 15, 10, 8, 7];
+    await page.route(
+        url => decodeURIComponent(url.pathname).endsWith(`/${file}`),
+        route => route.fulfill({
+            json: {
+                ...metric,
+                data: { populations: Object.fromEntries(shares.map((share, index) => [`Vendor ${index + 1}`, onActiveDate(share)])) },
+            },
+        })
+    );
 }
 
 module.exports = {
     contrastRatio,
     iconContrast,
+    paintContrast,
+    routeElevenPopulations,
+    routeSixSegments,
     holdRequests,
     formatPercent,
     linkWorks,
