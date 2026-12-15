@@ -8,7 +8,7 @@ const { dashboards } = require('../../src/config.json');
 // Recorded by scripts/recordPlaywrightFixtures.js, mirroring the URL paths
 // under datasetsPrefix.
 const fixturesDirectory = path.join(__dirname, 'fixtures');
-const datasetsPrefix = 'https://data.firefox.com/datasets/desktop/';
+const datasetsPrefix = 'https://data.firefox.com/datasets_v2/desktop/';
 
 function fixturePath(url) {
     return path.join(fixturesDirectory, decodeURIComponent(new URL(url).pathname.slice(new URL(datasetsPrefix).pathname.length)));

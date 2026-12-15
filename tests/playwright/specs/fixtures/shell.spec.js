@@ -83,16 +83,16 @@ test('The header in index.html is styled before the scripts run', async ({ page 
 test('A header link focused before the scripts run keeps focus when React takes over', async ({ page }) => {
     const releaseScripts = await holdRequests(page, url => url.pathname === '/src/index.jsx');
     await page.goto('/', { waitUntil: 'commit' });
-    const shellLink = page.locator('.app-shell #main-navigation a', { hasText: 'Usage Behavior' });
+    const shellLink = page.locator('.app-shell #main-navigation a', { hasText: 'Hardware' });
     await shellLink.focus();
     await expect(shellLink).toBeFocused();
 
     releaseScripts();
     await expect(page.locator('#application')).toBeAttached();
 
-    await expect(page.locator('#application #main-navigation a', { hasText: 'Usage Behavior' })).toBeFocused();
+    await expect(page.locator('#application #main-navigation a', { hasText: 'Hardware' })).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL('/dashboard/usage-behavior');
+    await expect(page).toHaveURL('/dashboard/hardware');
 });
 
 test('On a phone, a menu button focused before the scripts run keeps focus when React takes over', async ({ page }) => {

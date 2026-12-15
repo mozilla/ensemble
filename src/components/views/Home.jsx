@@ -48,15 +48,11 @@ export default () => {
                 </section>
                 <section id="content">
                     <StripedHeader tag="h2" label="Content" />
-                    <p>The report is split into three sections:</p>
+                    <p>The report is split into two sections:</p>
                     <ul className="cards dashboard-cards">
                         <li>
                             <h3><Link to="/dashboard/user-activity">User Activity</Link></h3>
-                            <p>Metrics for the the overall Firefox Desktop user population.</p>
-                        </li>
-                        <li>
-                            <h3><Link to="/dashboard/usage-behavior">Usage Behavior</Link></h3>
-                            <p>The ways in which Firefox Desktop is being used.</p>
+                            <p>How many people use Firefox, and which languages Firefox Desktop users choose.</p>
                         </li>
                         <li>
                             <h3><Link to="/dashboard/hardware">Hardware Across the Web</Link></h3>

@@ -178,7 +178,8 @@ jobs:
               # names with no rewrite rule, so deep links only work because each
               # route path holds a copy of index.html. The routes come from
               # src/config.json; keep this in step with Main.jsx. /contact,
-              # which was a page, gets a page that sends visitors home.
+              # which was a page, gets a page that sends visitors home, and
+              # /dashboard/usage-behavior one that sends them to User Activity.
               run: |
                   gcloud storage cp \
                       --cache-control='no-cache, max-age=0, must-revalidate' \
@@ -194,6 +195,10 @@ jobs:
                       --content-type='text/html' \
                       --cache-control='no-cache, max-age=0, must-revalidate' \
                       build/contact.html "gs://$BUCKET/contact"
+                  gcloud storage cp \
+                      --content-type='text/html' \
+                      --cache-control='no-cache, max-age=0, must-revalidate' \
+                      build/usage-behavior.html "gs://$BUCKET/dashboard/usage-behavior"
 
             - name: Check the deployed site
               env:
@@ -209,8 +214,9 @@ jobs:
                   # Then through the public URL. The CDN can keep serving the
                   # previous index.html for a while after an upload, so wait,
                   # within a bound, until the root page and every route copy
-                  # reference this build's bundle, and /contact sends visitors
-                  # home. The smoke test that follows must run against the new
+                  # reference this build's bundle, /contact sends visitors
+                  # home, and /dashboard/usage-behavior sends them to User
+                  # Activity. The smoke test that follows must run against the new
                   # build, not the old one.
                   bundle="$(grep -o 'assets/index-[^"]*\.js' build/index.html)"
                   routes="/ $(node -p "require('./src/config.json').dashboards.map(d => '/dashboard/' + d.key).join(' ')")"
@@ -221,6 +227,7 @@ jobs:
                           curl -fsS --max-time 20 "$URL$path" | grep -q "$bundle" || stale="$stale $path"
                       done
                       curl -fsS --max-time 20 "$URL/contact" | grep -q 'http-equiv="refresh" content="0; url=/"' || stale="$stale /contact"
+                      curl -fsS --max-time 20 "$URL/dashboard/usage-behavior" | grep -q 'http-equiv="refresh" content="0; url=/dashboard/user-activity"' || stale="$stale /dashboard/usage-behavior"
                       if [ -z "$stale" ]; then
                           echo "all routes serve $bundle"
                           break

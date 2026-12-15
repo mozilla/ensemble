@@ -11,7 +11,7 @@ const { dashboards } = require(path.join(__dirname, '..', 'src', 'config.json'))
 
 
 const fixturesDirectory = path.join(__dirname, '..', 'tests', 'playwright', 'fixtures');
-const datasetsPrefix = 'https://data.firefox.com/datasets/desktop/';
+const datasetsPrefix = 'https://data.firefox.com/datasets_v2/desktop/';
 
 // Besides the default region, record this one so region changes can be tested.
 const secondRegion = 'Germany';

@@ -121,8 +121,6 @@
     }
 }
 
-// Three cards in a row would leave too little room for their text below this,
-// so it is wider than $base-tablet.
 $cards-row = unquote('all and (min-width: 768px)');
 
 @media $cards-row {
@@ -131,7 +129,7 @@ $cards-row = unquote('all and (min-width: 768px)');
     }
 
     .dashboard-cards {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
 
         // The cards are as tall as the tallest, whose arrow starts right at
         // its sentence's last baseline.

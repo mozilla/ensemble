@@ -10,19 +10,19 @@ to build, test, and change this code, see `CONTRIBUTING.md` at the repository ro
 Confirmed by reading the file directly: `src/config.json` has two arrays, and almost every
 structural change to this application starts by editing one of them.
 
-`dashboards` currently has three entries (`user-activity`, `usage-behavior`, `hardware`), each
+`dashboards` currently has two entries (`user-activity`, `hardware`), each
 shaped `{ key, menuTitle, source, supportsRegions }`, plus an optional `hiddenMetrics` list of
 metric slugs the transposer still publishes but the dashboard leaves out (`hardware` hides
 `hasFlash`). `key` drives the route
 `/dashboard/<key>` in `src/components/views/Main.jsx` and the navigation entry in
-`src/components/views/Header.jsx`; `source` is an absolute production URL — confirmed, all three
-currently point at `https://data.firefox.com/datasets/desktop/<key>`, which is exactly the bucket
-path `data-pipeline.md` describes the transposer writing to. There is no environment variable for
+`src/components/views/Header.jsx`; `source` is an absolute production URL. Both currently point at
+`https://data.firefox.com/datasets_v2/desktop/<key>`, the transposer's v2 output, beside the
+`datasets/` path `data-pipeline.md` describes it writing to. There is no environment variable for
 the data source: you cannot point this application at a local transposer instance without editing
 this file directly. **Adding a dashboard is adding one entry to this array**, plus an icon for its
 link in the phone menu, a `.nav-<key> a::before` rule in `Header.styl`.
 
-`nextButtons` has three entries shaped `{ from, to, text }`, each driving one "Proceed to …"
+`nextButtons` has two entries shaped `{ from, to, text }`, each driving one "Proceed to …"
 link via `src/components/decorators/withPageButtons.jsx`. `previousButtons` has the same shape and
 drives the "Return to …" link that the same decorator puts beside it.
 
@@ -37,7 +37,7 @@ and `LazyBoundary`), plus one `sessionStorage` key,
 | Container | Fetches | Notes |
 |---|---|---|
 | `containers/DashboardContainer.jsx` | `${source}/index.json` | title, description, metaDescription, sections, dates, metrics, summaryMetrics, `categories` (the region list), defaultCategory |
-| `containers/MetricOverviewContainer.jsx` | `${dashboardSource}/${activeRegion}/${slug}/index.json` | title, description, `type: 'line'` or `'table'`, axes, columns, data, annotations |
+| `containers/MetricOverviewContainer.jsx` | `${dashboardSource}/${activeRegion}/${slug}/index.json` | title, description, `type: 'line'`, axes, data, annotations |
 | `containers/SummaryMetricContainer.jsx` | the same per-metric endpoint | buckets any population under 5% into an "Other" bucket |
 
 `src/lib/withFetch.jsx` is the entire data-fetching layer, used in exactly those three files. It is
@@ -55,9 +55,8 @@ handles those states itself: `DashboardContainer` renders `views/Spinner.jsx` wh
 two metric containers render a placeholder the size of what will replace it
 (`views/MetricOverviewPlaceholder.jsx`, `views/SummaryMetricPlaceholder.jsx`), and all three render
 `views/Error.jsx` on rejection. All reshaping of fetched data happens client-side, in the
-`formatData` method of `ChartContainer`, `DataTableContainer`, and `SummaryMetricContainer` — `ChartContainer` sorts
-its populations by maximum y-value and drops nulls; `DataTableContainer` sorts rows by value,
-descending.
+`formatData` method of `ChartContainer` and `SummaryMetricContainer` — `ChartContainer` sorts
+its populations by maximum y-value and drops nulls.
 
 ## Moving between pages
 
@@ -148,7 +147,7 @@ build time and in the dev server, so the header paints as soon as the stylesheet
 replaces it on its first render. Every path serves the same `index.html`, so the copy can't mark
 the current page's link: only React's header sets `aria-current`, and each link reserves the width
 of its current-page style so that nothing moves when it does. The header's images are CSS
-backgrounds, because Vite rewrites image paths in stylesheets but not in the copy. Below 790px the
+backgrounds, because Vite rewrites image paths in stylesheets but not in the copy. Below 640px the
 links sit behind a menu button that React controls. The copy has the same button, closed and
 doing nothing until React renders, so that the header doesn't change shape, and when scripts are
 off, `@media (scripting: enabled)` in `Header.styl` lets the links show under the title instead. `src/index.jsx` renders that first time synchronously and, if a

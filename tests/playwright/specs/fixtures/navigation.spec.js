@@ -7,7 +7,6 @@ const loadingSelector = '.spinner, .metric-overview-placeholder, .summary-metric
 const pages = {
     'Hardware': '/dashboard/hardware',
     'User Activity': '/dashboard/user-activity',
-    'Usage Behavior': '/dashboard/usage-behavior',
     'Home': '/',
 };
 
@@ -22,7 +21,7 @@ async function waitUntilShown(page, linkText) {
     const metricCount = dashboard.sections
         ? dashboard.sections.flatMap(section => section.metrics).length
         : dashboard.metrics.length;
-    await expect(page.locator('.metric-and-legend').locator('svg.chart-svg, .customizable-date')).toHaveCount(metricCount);
+    await expect(page.locator('.metric-and-legend svg.chart-svg')).toHaveCount(metricCount);
     await expect(page.locator('#summary-metrics .summary-metric:not([aria-hidden]):has(.bar)')).toHaveCount((dashboard.summaryMetrics || []).length);
     await expect(page.locator(loadingSelector)).toHaveCount(0);
 }
@@ -38,7 +37,7 @@ async function navigateTo(page, linkText) {
 test('Going back to a page already visited shows it without loading anything', async ({ page }) => {
     const datasetRequests = [];
     page.on('request', request => {
-        if (request.url().includes('/datasets/')) datasetRequests.push(request.url());
+        if (request.url().includes('/datasets_v2/')) datasetRequests.push(request.url());
     });
 
     await page.goto(pages['Hardware']);
@@ -73,7 +72,7 @@ test('Going back to a page already visited shows it without loading anything', a
 test('The Next button opens the next page at the top, even when it was visited before', async ({ page }) => {
     await page.goto(pages['Hardware']);
     await waitUntilShown(page, 'Hardware');
-    await navigateTo(page, 'Usage Behavior');
+    await navigateTo(page, 'User Activity');
 
     const nextButton = page.getByRole('link', { name: 'Proceed to Hardware' });
     await nextButton.scrollIntoViewIfNeeded();
@@ -128,8 +127,8 @@ test('A page with no heading of its own gives focus to main', async ({ page }) =
 });
 
 test('On a first visit, main holds focus until the dashboard\'s heading arrives and takes it', async ({ page }) => {
-    await page.goto(pages['Usage Behavior']);
-    await waitUntilShown(page, 'Usage Behavior');
+    await page.goto(pages['User Activity']);
+    await waitUntilShown(page, 'User Activity');
     const releaseDashboard = await holdRequests(page, url => decodeURIComponent(url.pathname).endsWith('/hardware/index.json'));
 
     await page.getByRole('link', { name: 'Proceed to Hardware' }).click();
@@ -161,7 +160,7 @@ test('A heading that arrives after the reader has moved focus leaves focus where
 test('On a revisit, the Next button moves focus straight to the heading, and Back focuses the earlier page\'s heading without scrolling to the top', async ({ page }) => {
     await page.goto(pages['Hardware']);
     await waitUntilShown(page, 'Hardware');
-    await navigateTo(page, 'Usage Behavior');
+    await navigateTo(page, 'User Activity');
 
     const nextButton = page.getByRole('link', { name: 'Proceed to Hardware' });
     await nextButton.scrollIntoViewIfNeeded();
@@ -170,8 +169,8 @@ test('On a revisit, the Next button moves focus straight to the heading, and Bac
     await expect(page.locator(loadingSelector)).toHaveCount(0);
 
     await page.goBack();
-    await waitUntilShown(page, 'Usage Behavior');
-    await expect(page.locator('#dashboard-title')).toHaveText(readFixture('usage-behavior/index.json').title);
+    await waitUntilShown(page, 'User Activity');
+    await expect(page.locator('#dashboard-title')).toHaveText(readFixture('user-activity/index.json').title);
     await expect(page.locator('#dashboard-title')).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });

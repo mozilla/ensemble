@@ -60,11 +60,11 @@ plain text, so a real credential never belongs in one, and this `.env` file deli
   `initPlausible` in `lib/measure.js`, and `unregister` in `registerServiceWorker.js`.
 - The container/view split is the organizing principle — see `docs/architecture/frontend.md`.
   `containers/X.jsx` holds state and fetching and renders `views/X.jsx` with formatted props
-  (`ChartContainer` → `Chart`, `DataTableContainer` → `DataTable`). Keep new data state out of
+  (`ChartContainer` → `Chart`). Keep new data state out of
   `views/`: a view may hold only its own UI state, with `useState`.
-- Function components are the default (18 of 22 views), written as anonymous default-exported
+- Function components are the default (16 of 20 views), written as anonymous default-exported
   arrows — `export default props => (...)` — with no `displayName` (hence `react/display-name:
-  off`). Use a class only where state, refs, or lifecycle are genuinely needed: all 6 containers
+  off`). Use a class only where state, refs, or lifecycle are genuinely needed: all 5 containers
   plus `ObservablePlot.jsx` (Observable Plot + `React.createRef`), `Spinner.jsx`, `MetricOverview.jsx`, `Footer.jsx`, and `LazyBoundary.jsx` (an error boundary, which must be a class component).
 - Leading underscore for private class-property handlers (`_onRegionChange`, `_onDateChange`,
   `_setChartSize`). Keep using it in new code.
@@ -143,7 +143,7 @@ dashboard's title below `main`'s, needs `figma-gap(0, 0, trim(…))` as its top 
 This styling is not BEM. ID selectors carry the page landmarks — `#application`, `#main-header`,
 `#main-navigation`, `#dashboard`, `#summary-metrics`, `#region`,
 `#introduction` — with flat lowercase-dash classes for repeated pieces (`.metric-overview`,
-`.dashboard-section`, `.data-table-wrapper`, `.labelled-selector`, `.page-buttons`, `.next-button`, `.striped`,
+`.dashboard-section`, `.labelled-selector`, `.page-buttons`, `.next-button`, `.striped`,
 `.bar-label`). Descendant nesting with `&` handles states; responsive rules live in
 `@media $base-tablet` / `@media $base-desktop` blocks at the bottom of each file. **Those element
 IDs are also the end-to-end test selectors — renaming one breaks those tests silently.**
@@ -200,7 +200,7 @@ time it fetches. Stub it with `fetchMock = vi.spyOn(window, 'fetch')` in `before
 URL from `fetchMock.mock.calls[n][0].url`; `SummaryMetricContainer.test.jsx` is the simplest
 example. The setup file restores the spy after each test. Containers whose view needs real layout (`views/Chart` uses Observable Plot) are tested by
 replacing that view with `vi.mock` and asserting on the props it received, as
-`SummaryMetricContainer.test.jsx` also does. Plain-markup views such as `views/DataTable` render for real.
+`SummaryMetricContainer.test.jsx` also does. Plain-markup views render for real.
 `Chart.test.jsx` renders the real `views/Chart`, because Observable Plot draws real SVG in jsdom, and
 asserts on the drawn chart: `svg.scale('y').domain`, tick text, line strokes against legend colors,
 and the `chart-*` classes on each mark. jsdom can't hover, so the readout tests set `svg.value` and

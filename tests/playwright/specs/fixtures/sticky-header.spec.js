@@ -46,11 +46,11 @@ for (const { key, menuTitle } of dashboards) {
 
 for (const [width, height] of [[1280, 800], [393, 852]]) {
     test(`In a ${width}×${height} window, a dashboard without a description still stays put when its header sticks`, async ({ page }) => {
-        const index = readFixture('usage-behavior/index.json');
+        const index = readFixture('user-activity/index.json');
         delete index.description;
-        await page.route(url => url.pathname.endsWith('/usage-behavior/index.json'), route => route.fulfill({ json: index }));
+        await page.route(url => url.pathname.endsWith('/user-activity/index.json'), route => route.fulfill({ json: index }));
         await page.setViewportSize({ width, height });
-        await page.goto('/dashboard/usage-behavior');
+        await page.goto('/dashboard/user-activity');
         const metrics = page.locator('#metrics-heading + *');
         await expect(metrics.locator('.metric-overview').first()).toBeVisible();
         await expect(page.locator('#dashboard-description')).toBeEmpty();
@@ -64,7 +64,7 @@ for (const [width, height] of [[1280, 800], [393, 852]]) {
 
 test('From 720px wide the sticky header holds just the title and the region dropdown, on one row', async ({ page }) => {
     await page.setViewportSize({ width: 720, height: 800 });
-    await page.goto('/dashboard/usage-behavior');
+    await page.goto('/dashboard/user-activity');
     const header = page.locator('.dashboard-header');
     await expect(header.locator('#region-selector')).toBeVisible();
     await expect(header.locator('#dashboard-description')).toHaveCount(0);
@@ -81,7 +81,7 @@ test('From 720px wide the sticky header holds just the title and the region drop
 for (const width of [375, 600]) {
     test(`At ${width}px wide the region dropdown is below the title, with the description below that, and stays below the title once stuck`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto('/dashboard/usage-behavior');
+        await page.goto('/dashboard/user-activity');
         await expect(page.locator('#region-selector')).toBeVisible();
 
         const title = await box(page.locator('#dashboard-title'));
@@ -101,7 +101,7 @@ for (const width of [375, 600]) {
 for (const [width, height] of [[393, 600], [852, 393]]) {
     test(`In a ${width}×${height} window the header scrolls away with the page`, async ({ page }) => {
         await page.setViewportSize({ width, height });
-        await page.goto('/dashboard/usage-behavior');
+        await page.goto('/dashboard/user-activity');
         const header = page.locator('.dashboard-header');
         const title = page.locator('#dashboard-title');
         await expect(page.locator('#region-selector')).toBeVisible();
@@ -116,8 +116,8 @@ for (const [width, height] of [[393, 600], [852, 393]]) {
 }
 
 test('The open menu covers the sticky header', async ({ page }) => {
-    await page.setViewportSize({ width: 760, height: 700 });
-    await page.goto('/dashboard/usage-behavior');
+    await page.setViewportSize({ width: 600, height: 700 });
+    await page.goto('/dashboard/user-activity');
     await expect(page.locator('.dashboard-header')).toHaveCSS('position', 'sticky');
     await page.locator('.menu-button').click();
     await expect(page.locator('#main-navigation')).toBeVisible();
@@ -134,13 +134,13 @@ test('The open menu covers the sticky header', async ({ page }) => {
 for (const [width, height] of [[1280, 600], [393, 852]]) {
     test(`In a ${width}×${height} window, focus that moves to a control under the sticky header brings it out`, async ({ page }) => {
         await page.setViewportSize({ width, height });
-        await page.goto('/dashboard/usage-behavior');
+        await page.goto('/dashboard/user-activity');
         const lastLegendEntry = page.locator('.legend-entry').last();
         await expect(lastLegendEntry).toBeVisible();
 
         await scrollPage(page, (await box(lastLegendEntry)).pageTop - 20);
         await expect(page.locator('#dashboard-title')).toHaveCSS('font-size', '24px');
-        await page.locator('#date-selector').evaluate(select => select.focus({ preventScroll: true }));
+        await page.locator('.previous-button a').evaluate(link => link.focus({ preventScroll: true }));
         await page.keyboard.press('Shift+Tab');
         await expect(lastLegendEntry).toBeFocused();
         await expect.poll(async () => (await box(lastLegendEntry)).top)

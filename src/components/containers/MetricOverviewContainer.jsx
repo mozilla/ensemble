@@ -43,7 +43,6 @@ class MetricOverviewContainer extends React.Component {
                     description={dataFetch.value.description}
                     type={dataFetch.value.type}
                     axes={dataFetch.value.axes || {}}
-                    columns={dataFetch.value.columns}
                     data={dataFetch.value.data}
                     annotations={dataFetch.value.annotations}
                     inSection={props.inSection}

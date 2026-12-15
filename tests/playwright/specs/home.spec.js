@@ -45,12 +45,11 @@ test('Each section opens with the dashboards\' heading and rule', async ({ page 
 // Home is loaded lazily, and evaluateAll doesn't wait for it.
 async function cardsShown(page) {
     await expect(page.locator('.purpose-cards li')).toHaveCount(2);
-    await expect(page.locator('.dashboard-cards li')).toHaveCount(3);
+    await expect(page.locator('.dashboard-cards li')).toHaveCount(2);
 }
 
 const dashboardCards = [
     { name: 'User Activity', path: '/dashboard/user-activity' },
-    { name: 'Usage Behavior', path: '/dashboard/usage-behavior' },
     { name: 'Hardware Across the Web', path: '/dashboard/hardware' },
 ];
 
@@ -122,6 +121,7 @@ test('The cards are in rows on a wide screen and in one column on a phone', asyn
     for (const card of dashboards.slice(1)) {
         expect(card.top).toBe(dashboards[0].top);
         expect(card.height).toBe(dashboards[0].height);
+        expect(card.width).toBeCloseTo(dashboards[0].width, 1);
     }
 
     await page.setViewportSize({ width: 375, height: 800 });

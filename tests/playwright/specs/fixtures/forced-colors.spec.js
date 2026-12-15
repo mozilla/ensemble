@@ -48,7 +48,7 @@ test('A focused summary segment is outlined in the focus colour', async ({ page 
 // Below 550px wide the arrows are all the page buttons show.
 test('On a phone, the page buttons\' arrows are the colour of their text, not their background', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto('/dashboard/usage-behavior');
+    await page.goto('/dashboard/user-activity');
     const links = page.locator('.previous-button a, .next-button a');
     await expect(links).toHaveCount(2);
 
@@ -89,7 +89,7 @@ test('On a phone, the menu button\'s icon is the colour of its text, open or clo
 });
 
 test('The dropdowns show the browser\'s own arrow', async ({ page }) => {
-    for (const [path, select] of [['/dashboard/hardware', '#date-selector'], ['/dashboard/usage-behavior', '#region-selector']]) {
+    for (const [path, select] of [['/dashboard/hardware', '#date-selector'], ['/dashboard/user-activity', '#region-selector']]) {
         await page.goto(path);
         await expect(page.locator(select)).toBeVisible();
         await expect(page.locator(select)).toHaveCSS('appearance', 'auto');
@@ -101,7 +101,7 @@ test('The dropdowns show the browser\'s own arrow', async ({ page }) => {
 test('The stuck header hides what scrolls under it, in the theme\'s background colour', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/dashboard/usage-behavior');
+    await page.goto('/dashboard/user-activity');
     await expect(page.locator('.metric-overview').first()).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 1500));
     const header = page.locator('.dashboard-header');

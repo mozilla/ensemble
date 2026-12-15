@@ -1,5 +1,4 @@
 const { test, expect, readFixture, readDashboardFixture } = require('../../fixtureData');
-const { formatPercent } = require('../../utils');
 
 test('Choosing another summary date redraws the summary bars with that date\'s values', async ({ page }) => {
     const dashboard = readDashboardFixture('hardware');
@@ -30,26 +29,4 @@ test('Choosing another summary date redraws the summary bars with that date\'s v
 
     await expect(bar.locator('.bar-label:visible')).toHaveText(['AMD (70%)']);
     await expect(bar.locator('.bar-label')).toHaveText(['AMD (70%)', 'Intel (30%)']);
-});
-
-test('Choosing another table date shows that date\'s complete ranking', async ({ page }) => {
-    const dashboard = readFixture('usage-behavior/index.json');
-    const tableNumber = dashboard.metrics.indexOf('top10addons') + 1;
-    const metric = readFixture(`usage-behavior/${dashboard.defaultCategory}/top10addons/index.json`);
-    const olderDate = Object.keys(metric.data.dates).sort().reverse()[1];
-    const expectedRows = metric.data.dates[olderDate].rows.slice()
-        .sort((a, b) => b.value - a.value)
-        .map((row, index) => [String(index + 1), row.name, formatPercent(row.value)]);
-
-    await page.goto('/dashboard/usage-behavior');
-    const table = page.locator(`#metric-overview-${tableNumber}`);
-    await expect(table.locator('tbody tr')).not.toHaveCount(0);
-
-    await table.locator('#date-selector').selectOption(olderDate);
-
-    const rows = table.locator('tbody tr');
-    await expect(rows).toHaveCount(expectedRows.length);
-    for (const [index, cells] of expectedRows.entries()) {
-        await expect(rows.nth(index).locator('td')).toHaveText(cells);
-    }
 });
