@@ -42,10 +42,10 @@ test.describe('On a phone', () => {
     test.use({ viewport: { width: 375, height: 800 } });
 
     test('The page buttons show only their arrows, and keep their text as their names', async ({ page }) => {
-        await page.goto('/dashboard/usage-behavior');
+        await page.goto('/dashboard/user-activity');
         for (const [selector, { text }] of [
-            ['.previous-button a', previousButtons.find(button => button.from === '/dashboard/usage-behavior')],
-            ['.next-button a', nextButtons.find(button => button.from === '/dashboard/usage-behavior')],
+            ['.previous-button a', previousButtons.find(button => button.from === '/dashboard/user-activity')],
+            ['.next-button a', nextButtons.find(button => button.from === '/dashboard/user-activity')],
         ]) {
             const link = page.locator(selector);
             await expect(link).toBeVisible();

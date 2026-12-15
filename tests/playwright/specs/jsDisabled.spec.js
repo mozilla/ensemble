@@ -28,10 +28,9 @@ test('index.html has an og:title for crawlers that do not run JavaScript', async
 test('The header and its links show when JavaScript is disabled', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'Firefox Public Data Report' })).toHaveAttribute('href', '/');
     const links = page.locator('#main-navigation a');
-    await expect(links).toHaveText(['User Activity', 'Usage Behavior', 'Hardware']);
+    await expect(links).toHaveText(['User Activity', 'Hardware']);
     expect(await links.evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute('href')))).toEqual([
         '/dashboard/user-activity',
-        '/dashboard/usage-behavior',
         '/dashboard/hardware',
     ]);
 });
@@ -43,7 +42,7 @@ test('The header\'s logo loads when JavaScript is disabled', async ({ page }) =>
     page.on('response', response => {
         if (response.request().resourceType() === 'image' && response.status() >= 400) brokenImages.push(response.url());
     });
-    await page.goto('/dashboard/usage-behavior');
+    await page.goto('/dashboard/user-activity');
     expect(await page.locator('#main-header h1 a').evaluate(link => getComputedStyle(link, '::before').backgroundImage)).toContain('url(');
     expect(brokenImages).toEqual([]);
 });

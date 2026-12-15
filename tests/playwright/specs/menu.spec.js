@@ -8,10 +8,9 @@ test.beforeEach(async ({ page }) => {
 
 test('The correct menu links appear in the correct order', async ({ page }) => {
     await expect(page.locator('#main-navigation li:nth-child(1) a')).toHaveText('User Activity');
-    await expect(page.locator('#main-navigation li:nth-child(2) a')).toHaveText('Usage Behavior');
-    await expect(page.locator('#main-navigation li:nth-child(3) a')).toHaveText('Hardware');
+    await expect(page.locator('#main-navigation li:nth-child(2) a')).toHaveText('Hardware');
 
-    await flagForUpdate(page, '#main-navigation li a', 'menu items', 3);
+    await flagForUpdate(page, '#main-navigation li a', 'menu items', 2);
 });
 
 test('All menu links work', async ({ page }) => {
@@ -23,7 +22,7 @@ test('Only the current page\'s link is marked as the current page', async ({ pag
     await expect(page.locator('#application #main-header')).toBeAttached();
     await expect(page.locator('#main-navigation a[aria-current]')).toHaveCount(0);
 
-    for (const path of ['/dashboard/user-activity', '/dashboard/usage-behavior', '/dashboard/hardware']) {
+    for (const path of ['/dashboard/user-activity', '/dashboard/hardware']) {
         await page.goto(path);
         await expect(current).toHaveAttribute('href', path);
         await expect(page.locator('#main-navigation a[aria-current]')).toHaveCount(1);
@@ -44,7 +43,7 @@ test.describe('On a phone', () => {
 
         await button.click();
         await expect(button).toHaveAttribute('aria-expanded', 'true');
-        await expect(links).toHaveCount(3);
+        await expect(links).toHaveCount(2);
         for (const link of await links.all()) await expect(link).toBeVisible();
 
         await links.filter({ hasText: 'Hardware' }).click();
@@ -57,8 +56,8 @@ test.describe('On a phone', () => {
     // second time neither the path nor the kind of navigation changes.
     test('Following the current page\'s link closes the menu too, and focus goes to the page\'s heading each time', async ({ page }) => {
         const button = page.getByRole('button', { name: 'Menu' });
-        const link = page.locator('#main-navigation a', { hasText: 'Usage Behavior' });
-        await page.goto('/dashboard/usage-behavior');
+        const link = page.locator('#main-navigation a', { hasText: 'User Activity' });
+        await page.goto('/dashboard/user-activity');
         await expect(page.locator('#dashboard-title')).toBeVisible();
 
         for (let time = 0; time < 2; time++) {
@@ -82,15 +81,15 @@ test.describe('On a phone', () => {
 
     test('Going Back to the page the menu was opened on leaves it closed', async ({ page }) => {
         const button = page.getByRole('button', { name: 'Menu' });
-        await page.goto('/dashboard/usage-behavior');
+        await page.goto('/dashboard/user-activity');
         await button.click();
         await page.locator('#main-navigation a', { hasText: 'Hardware' }).click();
         await expect(page).toHaveURL('/dashboard/hardware');
         await expect(button).toHaveAttribute('aria-expanded', 'false');
 
         await page.goBack();
-        await expect(page).toHaveURL('/dashboard/usage-behavior');
-        await expect(page.locator('#dashboard-title')).toHaveText('Usage Behavior');
+        await expect(page).toHaveURL('/dashboard/user-activity');
+        await expect(page.locator('#dashboard-title')).toHaveText('User Activity');
         await expect(button).toHaveAttribute('aria-expanded', 'false');
     });
 
@@ -98,7 +97,7 @@ test.describe('On a phone', () => {
     test('Tab past the last link closes the menu, and focus within it or a tap on its blank space doesn\'t', async ({ page }) => {
         const button = page.getByRole('button', { name: 'Menu' });
         const links = page.locator('#main-navigation a');
-        await page.goto('/dashboard/usage-behavior');
+        await page.goto('/dashboard/user-activity');
         await expect(page.locator('#region-selector')).toBeVisible();
         await button.focus();
         await page.keyboard.press('Enter');

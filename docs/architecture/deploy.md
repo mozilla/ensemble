@@ -57,10 +57,11 @@ objects themselves, the deploy workflow sets the headers listed under "How deplo
 at the edge and cannot be achieved by object metadata alone while `FORCE_CACHE_ALL` is set.
 
 **Deep links.** The URL map has no rewrite rules. Deep links work because the bucket holds objects
-named `dashboard/hardware`, `dashboard/user-activity` and `dashboard/usage-behavior`, each a copy
-of `index.html`. The deploy workflow re-uploads them on every deploy; any other deploy process has
+named `dashboard/hardware` and `dashboard/user-activity`, each a copy of `index.html`. The deploy workflow re-uploads them on every deploy; any other deploy process has
 to recreate these copies, one per route in `src/config.json`. The object `contact`, where there used
-to be a page, holds `public/contact.html`, which sends visitors to the home page.
+to be a page, holds `public/contact.html`, which sends visitors to the home page. The object
+`dashboard/usage-behavior`, where there used to be a dashboard, holds `public/usage-behavior.html`,
+which sends visitors to User Activity, where its Top Languages chart moved.
 
 **404s.** Unknown paths and trailing-slash variants (`/dashboard/hardware/`) return GCS's XML 404
 with HTTP status 404. The bucket's website configuration names `404.html`, but load-balancer backend
@@ -145,7 +146,8 @@ maps), authenticates with Workload Identity Federation (no secrets in the repo),
    sees a new page before its assets exist.
 4. A copy of `index.html` at `dashboard/<key>` for each dashboard in `src/config.json`, with an
    explicit `text/html` content type. These are the deep links. `contact.html` goes to `contact` the
-   same way, and sends anyone who follows an old link to the Contact page home.
+   same way, and sends anyone who follows an old link to the Contact page home. `usage-behavior.html`
+   goes to `dashboard/usage-behavior`, and sends old Usage Behavior links to User Activity.
 
 The build gets `VITE_PLAUSIBLE_SCRIPT_URL` from the `PLAUSIBLE_SCRIPT_URL` variable of the GitHub environment it deploys to, which is how stage and prod report to different Plausible sites. The variable must be a per-site script on `pa.firefox.com` (`https://pa.firefox.com/js/pa-<id>.js`); the build step fails if it is unset or anything else, because the app would otherwise deploy with analytics silently off. After the upload, the site check confirms that script is served as JavaScript. Neither check confirms that page views are recorded; after changing the variable, visit stage and look for the visit in its Plausible site.
 
@@ -153,7 +155,7 @@ Nothing is deleted: no rsync, no delete flags. `datasets/` is never touched, and
 stay in the bucket because the CDN can serve a stale `index.html` for a while after an upload.
 
 The workflow then checks `version.json` straight from the bucket, waits (bounded at five minutes) for
-the public URL to serve the new bundle at the root and every route and the redirect at `/contact`,
+the public URL to serve the new bundle at the root and every route and the redirects at `/contact` and `/dashboard/usage-behavior`,
 checks an unknown path still 404s and the hardware dataset still answers.
 
 A separate `smoke-test` job then checks the public URL serves this run's commit, waiting up to two

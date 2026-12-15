@@ -66,14 +66,6 @@ async function changeRegionAndWaitForMetrics(page, index, numMetrics) {
     await metricsLoaded;
 }
 
-// How the app shows a percentage (prettifyNumber plus the unit): floats get
-// exactly three decimal places, integers none.
-function formatPercent(value) {
-    return Number.isInteger(value)
-        ? `${value.toLocaleString('en-US')}%`
-        : `${value.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%`;
-}
-
 // A request that waits until the test lets it through, so the test can look
 // at the page while it is still loading. Returns the function that lets it
 // through.
@@ -91,7 +83,6 @@ async function holdRequests(page, matcher, handler = route => route.fallback()) 
 
 module.exports = {
     holdRequests,
-    formatPercent,
     linkWorks,
     linksWork,
     flagForUpdate,

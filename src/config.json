@@ -7,12 +7,6 @@
             "supportsRegions": true
         },
         {
-            "key": "usage-behavior",
-            "menuTitle": "Usage Behavior",
-            "source": "https://data.firefox.com/datasets_v2/desktop/usage-behavior",
-            "supportsRegions": true
-        },
-        {
             "key": "hardware",
             "menuTitle": "Hardware",
             "source": "https://data.firefox.com/datasets_v2/desktop/hardware",
@@ -28,11 +22,6 @@
         },
         {
             "from": "/dashboard/user-activity",
-            "to": "/dashboard/usage-behavior",
-            "text": "Proceed to Usage Behavior"
-        },
-        {
-            "from": "/dashboard/usage-behavior",
             "to": "/dashboard/hardware",
             "text": "Proceed to Hardware"
         }
@@ -44,14 +33,9 @@
             "text": "Return to Home"
         },
         {
-            "from": "/dashboard/usage-behavior",
+            "from": "/dashboard/hardware",
             "to": "/dashboard/user-activity",
             "text": "Return to User Activity"
-        },
-        {
-            "from": "/dashboard/hardware",
-            "to": "/dashboard/usage-behavior",
-            "text": "Return to Usage Behavior"
         }
     ]
 }

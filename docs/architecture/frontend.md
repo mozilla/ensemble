@@ -10,19 +10,19 @@ to build, test, and change this code, see `CONTRIBUTING.md` at the repository ro
 Confirmed by reading the file directly: `src/config.json` has two arrays, and almost every
 structural change to this application starts by editing one of them.
 
-`dashboards` currently has three entries (`user-activity`, `usage-behavior`, `hardware`), each
+`dashboards` currently has two entries (`user-activity`, `hardware`), each
 shaped `{ key, menuTitle, source, supportsRegions }`, plus an optional `hiddenMetrics` list of
 metric slugs the transposer still publishes but the dashboard leaves out (`hardware` hides
 `hasFlash`). `key` drives the route
 `/dashboard/<key>` in `src/components/views/Main.jsx` and the navigation entry in
-`src/components/views/Header.jsx`; `source` is an absolute production URL — confirmed, all three
-currently point at `https://data.firefox.com/datasets/desktop/<key>`, which is exactly the bucket
-path `data-pipeline.md` describes the transposer writing to. There is no environment variable for
+`src/components/views/Header.jsx`; `source` is an absolute production URL. Both currently point at
+`https://data.firefox.com/datasets_v2/desktop/<key>`, the transposer's v2 output, beside the
+`datasets/` path `data-pipeline.md` describes it writing to. There is no environment variable for
 the data source: you cannot point this application at a local transposer instance without editing
 this file directly. **Adding a dashboard is adding one entry to this array**, plus an icon for its
 link in the phone menu, a `.nav-<key> a::before` rule in `Header.styl`.
 
-`nextButtons` has three entries shaped `{ from, to, text }`, each driving one "Proceed to …"
+`nextButtons` has two entries shaped `{ from, to, text }`, each driving one "Proceed to …"
 link via `src/components/decorators/withPageButtons.jsx`. `previousButtons` has the same shape and
 drives the "Return to …" link that the same decorator puts beside it.
 

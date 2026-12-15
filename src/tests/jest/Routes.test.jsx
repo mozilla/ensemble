@@ -42,6 +42,7 @@ it.each([
     '/dashboard/not-a-dashboard',
     '/dashboard/hardware/extra',
     '/contact',
+    '/dashboard/usage-behavior',
 ])('%s shows Not Found', async path => {
     const { container } = renderAt(path);
 

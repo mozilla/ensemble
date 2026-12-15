@@ -22,12 +22,9 @@ test('Dashboard title is correct', async ({ page }) => {
 
 test('Chart titles and order are correct', async ({ page }) => {
     await metricTitleIsCorrect(page, '#metric-overview-1 h4', 'Monthly Active Users');
-    await metricTitleIsCorrect(page, '#metric-overview-2 h4', 'Daily Usage');
-    await metricTitleIsCorrect(page, '#metric-overview-3 h4', 'Average Intensity');
-    await metricTitleIsCorrect(page, '#metric-overview-4 h4', 'New Profile Rate');
-    await metricTitleIsCorrect(page, '#metric-overview-5 h4', 'Latest Version');
+    await metricTitleIsCorrect(page, '#metric-overview-2 h4', 'Top Languages');
 
-    await flagForUpdate(page, '.metric-overview', 'metrics in the activity dashboard', 5);
+    await flagForUpdate(page, '.metric-overview', 'metrics in the activity dashboard', 2);
 });
 
 // Any drawn line counts: a population with a single data point draws a
@@ -40,16 +37,7 @@ test('Charts render', async ({ page }) => {
     await expect(page.locator('#metric-overview-2 svg')).toBeVisible();
     await expect(page.locator('#metric-overview-2 g.chart-line path').filter({ visible: true }).first()).toBeVisible();
 
-    await expect(page.locator('#metric-overview-3 svg')).toBeVisible();
-    await expect(page.locator('#metric-overview-3 g.chart-line path').filter({ visible: true }).first()).toBeVisible();
-
-    await expect(page.locator('#metric-overview-4 svg')).toBeVisible();
-    await expect(page.locator('#metric-overview-4 g.chart-line path').filter({ visible: true }).first()).toBeVisible();
-
-    await expect(page.locator('#metric-overview-5 svg')).toBeVisible();
-    await expect(page.locator('#metric-overview-5 g.chart-line path').filter({ visible: true }).first()).toBeVisible();
-
-    await flagForUpdate(page, '.metric', 'metrics in the activity dashboard', 5);
+    await flagForUpdate(page, '.metric', 'metrics in the activity dashboard', 2);
 });
 
 test('The "proceed button" appears', async ({ page }) => {
@@ -57,7 +45,7 @@ test('The "proceed button" appears', async ({ page }) => {
 });
 
 test('The "proceed button" text is correct', async ({ page }) => {
-    await expect(page.locator('.next-button')).toHaveText('Proceed to Usage Behavior');
+    await expect(page.locator('.next-button')).toHaveText('Proceed to Hardware');
 });
 
 test('The "proceed button" works', async ({ page }) => {
@@ -68,12 +56,12 @@ test('The "proceed button" works', async ({ page }) => {
 test('Page does not crash when region selector is used', async ({ page }) => {
     await expect(page.locator('#region-selector')).toBeVisible();
 
-    await changeRegionAndWaitForMetrics(page, 0, 5);
+    await changeRegionAndWaitForMetrics(page, 0, 2);
     await expect(page.locator('#dashboard')).toBeVisible();
 
-    await changeRegionAndWaitForMetrics(page, 1, 5);
+    await changeRegionAndWaitForMetrics(page, 1, 2);
     await expect(page.locator('#dashboard')).toBeVisible();
 
-    await changeRegionAndWaitForMetrics(page, 2, 5);
+    await changeRegionAndWaitForMetrics(page, 2, 2);
     await expect(page.locator('#dashboard')).toBeVisible();
 });
