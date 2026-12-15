@@ -38,7 +38,7 @@ async function navigateTo(page, linkText) {
 test('Going back to a page already visited shows it without loading anything', async ({ page }) => {
     const datasetRequests = [];
     page.on('request', request => {
-        if (request.url().includes('/datasets/')) datasetRequests.push(request.url());
+        if (request.url().includes('/datasets_v2/')) datasetRequests.push(request.url());
     });
 
     await page.goto(pages['Hardware']);

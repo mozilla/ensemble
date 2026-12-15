@@ -7,7 +7,7 @@ test.use({ allowedErrors: /status of (500|404)|Internal Server Error|Not Found/ 
 const internalServerError = { status: 500, json: { error: 'Internal Server Error' } };
 
 test('A dashboard whose data fails to load shows #dashboard-fetch-error', async ({ page }) => {
-    await page.route('https://data.firefox.com/datasets/desktop/user-activity/index.json', route => route.fulfill(internalServerError));
+    await page.route('https://data.firefox.com/datasets_v2/desktop/user-activity/index.json', route => route.fulfill(internalServerError));
 
     await page.goto('/dashboard/user-activity');
 

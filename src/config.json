@@ -3,19 +3,19 @@
         {
             "key": "user-activity",
             "menuTitle": "User Activity",
-            "source": "https://data.firefox.com/datasets/desktop/user-activity",
+            "source": "https://data.firefox.com/datasets_v2/desktop/user-activity",
             "supportsRegions": true
         },
         {
             "key": "usage-behavior",
             "menuTitle": "Usage Behavior",
-            "source": "https://data.firefox.com/datasets/desktop/usage-behavior",
+            "source": "https://data.firefox.com/datasets_v2/desktop/usage-behavior",
             "supportsRegions": true
         },
         {
             "key": "hardware",
             "menuTitle": "Hardware",
-            "source": "https://data.firefox.com/datasets/desktop/hardware",
+            "source": "https://data.firefox.com/datasets_v2/desktop/hardware",
             "supportsRegions": false,
             "hiddenMetrics": ["hasFlash"]
         }
