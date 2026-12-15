@@ -121,6 +121,7 @@ test('The cards are in rows on a wide screen and in one column on a phone', asyn
     for (const card of dashboards.slice(1)) {
         expect(card.top).toBe(dashboards[0].top);
         expect(card.height).toBe(dashboards[0].height);
+        expect(card.width).toBeCloseTo(dashboards[0].width, 1);
     }
 
     await page.setViewportSize({ width: 375, height: 800 });

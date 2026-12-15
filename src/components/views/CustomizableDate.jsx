@@ -2,7 +2,6 @@ import React from 'react';
 
 import dateformat from 'dateformat';
 
-import './css/CustomizableDate.css';
 import './css/Metric.css';
 import './css/LabelledSelector.css';
 
@@ -19,13 +18,8 @@ export default props => {
         childrenWithProps = React.cloneElement(props.children, {...childProps});
     }
 
-    const classes = ['customizable-date'];
-    if (props.metric) {
-        classes.push('metric');
-    }
-
     return (
-        <div className={classes.join(' ')}>
+        <div className="customizable-date">
             {props.titleComponent}
             <div className="labelled-selector">
                 <label htmlFor="date-selector">Date</label>

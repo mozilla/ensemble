@@ -116,7 +116,7 @@ for (const [width, height] of [[393, 600], [852, 393]]) {
 }
 
 test('The open menu covers the sticky header', async ({ page }) => {
-    await page.setViewportSize({ width: 760, height: 700 });
+    await page.setViewportSize({ width: 600, height: 700 });
     await page.goto('/dashboard/user-activity');
     await expect(page.locator('.dashboard-header')).toHaveCSS('position', 'sticky');
     await page.locator('.menu-button').click();

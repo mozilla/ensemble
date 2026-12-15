@@ -10,12 +10,10 @@ import StripedHeader from './StripedHeader';
 import './css/MetricOverview.css';
 
 
-// These start loading with the dashboard page's code, which every page loads
+// This starts loading with the dashboard page's code, which every page loads
 // up front, so a visitor's first dashboard doesn't wait for the chart code
 // after its data arrives.
 const ChartContainer = lazyLoad(() => import('../containers/ChartContainer'));
-const CustomizableDateContainer = lazyLoad(() => import('../containers/CustomizableDateContainer'));
-const DataTableContainer = lazyLoad(() => import('../containers/DataTableContainer'));
 
 class MetricOverview extends React.Component {
     constructor(props) {
@@ -72,25 +70,13 @@ class MetricOverview extends React.Component {
                     numPopulations={numPopulations}
                 />
             );
-        } else if (props.type === 'table') {
-            // We're omitting titleComponent here since the title is set in a previous sibling.
-            MetricContainer = (
-                <CustomizableDateContainer
-                    dates={Object.keys(props.data.dates).sort().reverse()}
-                    metric={true}>
-                    <DataTableContainer
-                        data={props.data}
-                        columns={props.columns}
-                    />
-                </CustomizableDateContainer>
-            );
         }
 
         return (
             <div id={props.identifier} className="metric-overview">
                 <StripedHeader tag={props.inSection ? 'h5' : 'h4'} label={props.title} />
                 {maybeMetricDescription}
-                <div className={props.type === 'line' ? 'metric-and-legend chart-panel' : 'metric-and-legend'}>
+                <div className="metric-and-legend chart-panel">
                     <LazyBoundary>
                         {MetricContainer}
                     </LazyBoundary>
